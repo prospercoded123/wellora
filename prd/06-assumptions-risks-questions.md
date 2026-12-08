@@ -30,7 +30,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="a-22"></a>A-22 | Paystack split payments also apply to charge-authorization (recurring) charges and to refunds | Unverified | Ask Paystack ([Q-10](#q-10)) | — |
 | <a id="a-23"></a>A-23 | Daily is well reviewed for reliability and call quality (G2 4.5/5, 64 reviews; SaaSworthy 4.7/5, 55 ratings) | Verified (review sites; small samples) | [G2](https://www.g2.com/compare/daily-co-vs-zoom), [SaaSworthy](https://www.saasworthy.com/product/daily-co), [Cadence](https://cadence.withremote.ai/blog/daily-co-review) | 2026-12-08 |
 | <a id="a-25"></a>A-25 | Daily has a media server in or near Africa | **Contradicted**: no African region found; nearest are European (e.g. Frankfurt); room `geo` can pin a region | [Global Mesh Network](https://docs.daily.co/docs/guides/architecture-and-monitoring/global-mesh-network), [EU region](https://www.daily.co/blog/how-our-new-european-call-server-region-can-benefit-call-performance/) | 2026-12-08 |
-| <a id="a-26"></a>A-26 | Call latency from Nigeria via Daily's European servers is acceptable for therapy conversations (~100–150 ms each way) | Unverified (estimate from a Lagos→London hop of ~93 ms RTT); to be measured in [M5-T0](04-requirements.md#m5-t0) | [LowEndTalk Lagos benchmark](https://lowendtalk.com/discussion/177301/terrahosts-new-nigeria-location-benchmark-mini-review/p1), [Daily mesh blog](https://www.daily.co/blog/global-mesh-network/) | 2026-12-08 |
+| <a id="a-26"></a>A-26 | Call latency from Nigeria via Daily's European servers is acceptable for therapy conversations (~100–150 ms each way) | Unverified (estimate from a Lagos→London hop of ~93 ms RTT); to be measured in [M5-T0](05-delivery-plan.md#m5-t0) | [LowEndTalk Lagos benchmark](https://lowendtalk.com/discussion/177301/terrahosts-new-nigeria-location-benchmark-mini-review/p1), [Daily mesh blog](https://www.daily.co/blog/global-mesh-network/) | 2026-12-08 |
 | <a id="a-24"></a>A-24 | Railway provides daily Postgres backups suitable for a 14-day retention | Unverified | Check Railway backup docs during M1 | — |
 
 ## Risk register
@@ -43,28 +43,28 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="r-4"></a>R-4 | Too few verified practitioners at launch to give clients real choice | Medium | High | Recruit cohort during the build; pilot in one or two cities | Operations |
 | <a id="r-5"></a>R-5 | Video costs grow faster than expected | Low | Medium | Monitor minutes; provider interface allows switching | Engineering |
 | <a id="r-6"></a>R-6 | Refunds after the practitioner's share has settled leave Eunoia out of pocket | Medium | Medium | Ledger of amounts owed by practitioners, deducted from future earnings; confirm Paystack behaviour ([Q-10](#q-10)) | Engineering + finance |
-| <a id="r-7"></a>R-7 | Missing or delayed attendance webhooks produce wrong session outcomes and wrong refunds | Medium | Medium | Fallback participant query and "needs review" state ([UP-35](03-architecture.md#up-35)) | Engineering |
+| <a id="r-7"></a>R-7 | Missing or delayed attendance webhooks produce wrong session outcomes and wrong refunds | Medium | Medium | Fallback participant query and "needs review" state ([UP-35](04-architecture.md#up-35)) | Engineering |
 | <a id="r-8"></a>R-8 | A client discloses suicidal thoughts in a test or chat and nobody acts in time | Low | Very high | Immediate crisis contacts; psychologist alert within 1 minute; written escalation protocol with staffed hours ([GW-4](01-overview.md#groundwork)) | Clinical governance lead |
 | <a id="r-9"></a>R-9 | Running our own auth (Better Auth) introduces a security flaw | Low | High | Use library defaults, keep it updated, security review in M9 | Engineering |
 | <a id="r-10"></a>R-10 | Resend free tier's 100 emails/day cap is hit as reminders grow | Medium | Low | Cap alert at 80%; move to the $20 plan before launch if pilot volume needs it | Engineering |
-| <a id="r-12"></a>R-12 | Video quality from Nigeria is poor because Daily has no African server and mobile networks are congested | Medium | High | Measure real calls from Lagos in week one of M5 ([M5-T0](04-requirements.md#m5-t0)); pin the room region that tests best; low-bandwidth settings and camera-off option; switch provider via the interface if needed | Engineering |
+| <a id="r-12"></a>R-12 | Video quality from Nigeria is poor because Daily has no African server and mobile networks are congested | Medium | High | Measure real calls from Lagos in week one of M5 ([M5-T0](05-delivery-plan.md#m5-t0)); pin the room region that tests best; low-bandwidth settings and camera-off option; switch provider via the interface if needed | Engineering |
 | <a id="r-11"></a>R-11 | Single API instance becomes a bottleneck for chat | Low | Medium | Load test at 10x; add Socket.IO adapter and a second instance if needed | Engineering |
 
 ## Open questions
 
 | ID | Question | Why it matters | Owner / evidence path | Needed by |
 | :---- | :---- | :---- | :---- | :---- |
-| <a id="q-1"></a>Q-1 | How do target practitioners currently find clients, take payment and run follow-ups? | Validates A-4 and onboarding design | Interview 5–8 pilot practitioners | Before [M2](04-requirements.md#milestone-m2-practitioner-onboarding-and-verification) |
-| <a id="q-2"></a>Q-2 | What evidence will Eunoia accept to verify a psychologist? | No single statutory register (A-5) | Clinical governance lead + legal | Before [M2-T3](04-requirements.md#m2-t3) |
-| <a id="q-3"></a>Q-3 | Commission rate per session and per test | Needed to configure split payments | Business owner | Before [M2-T8](04-requirements.md#m2-t8) |
-| <a id="q-4"></a>Q-4 | Client prices: set by practitioner within a range, or fixed by Eunoia? | Affects profile, booking and payment design | Business owner | Before [M2-T6](04-requirements.md#m2-t6) |
+| <a id="q-1"></a>Q-1 | How do target practitioners currently find clients, take payment and run follow-ups? | Validates A-4 and onboarding design | Interview 5–8 pilot practitioners | Before [M2](05-delivery-plan.md#milestone-m2-practitioner-onboarding-and-verification) |
+| <a id="q-2"></a>Q-2 | What evidence will Eunoia accept to verify a psychologist? | No single statutory register (A-5) | Clinical governance lead + legal | Before [M2-T3](05-delivery-plan.md#m2-t3) |
+| <a id="q-3"></a>Q-3 | Commission rate per session and per test | Needed to configure split payments | Business owner | Before [M2-T8](05-delivery-plan.md#m2-t8) |
+| <a id="q-4"></a>Q-4 | Client prices: set by practitioner within a range, or fixed by Eunoia? | Affects profile, booking and payment design | Business owner | Before [M2-T6](05-delivery-plan.md#m2-t6) |
 | <a id="q-5"></a>Q-5 | Adults only at launch? (assumed yes) | Minors need consent and guardian flows | Business owner + legal | Before launch |
 | <a id="q-6"></a>Q-6 | Launch cities for the pilot | Recruitment and crisis contacts | Business owner | Before pilot |
-| <a id="q-7"></a>Q-7 | Which test instruments are in the pilot (beyond PHQ-9 and GAD-7)? | Licences and build effort per test | Clinical governance lead | Before [M8](04-requirements.md#milestone-m8-online-testing-and-certificates) |
+| <a id="q-7"></a>Q-7 | Which test instruments are in the pilot (beyond PHQ-9 and GAD-7)? | Licences and build effort per test | Clinical governance lead | Before [M8](05-delivery-plan.md#milestone-m8-online-testing-and-certificates) |
 | <a id="q-8"></a>Q-8 | Are the proposed pilot metric targets right? | Sets success criteria | Business owner | Before pilot |
 | <a id="q-9"></a>Q-9 | Is hosting in the EU acceptable under NDPA/GAID, and what transfer instrument is needed? | R-2 | Legal | Before handling real client data |
-| <a id="q-10"></a>Q-10 | Does Paystack apply split payments to charge-authorization charges, and how are refunds on split transactions funded (main balance vs subaccount)? | Recurring billing and refund accounting ([UP-14](03-architecture.md#up-14)) | Engineering: ask Paystack support, test in test mode | Before M4-T6 and M7 |
-| <a id="q-11"></a>Q-11 | How long must financial, verification and audit records be kept? | Retention rules ([NFR-10](03-architecture.md#nfr-10)) | Legal | Before M9 |
+| <a id="q-10"></a>Q-10 | Does Paystack apply split payments to charge-authorization charges, and how are refunds on split transactions funded (main balance vs subaccount)? | Recurring billing and refund accounting ([UP-14](04-architecture.md#up-14)) | Engineering: ask Paystack support, test in test mode | Before M4-T6 and M7 |
+| <a id="q-11"></a>Q-11 | How long must financial, verification and audit records be kept? | Retention rules ([NFR-10](03-requirements.md#nfr-10)) | Legal | Before M9 |
 | <a id="q-12"></a>Q-12 | Who is on call for safety escalations, during which hours, and what are the verified crisis contacts? | Risk alerts from tests and chat need a human ([R-8](#r-8)) | Clinical governance lead | Before pilot |
 | <a id="q-13"></a>Q-13 | Session length and buffer per service (e.g. 50 min + 10 min buffer)? | Slot generation | Clinical governance lead + practitioners | Before M2-T7 |
 

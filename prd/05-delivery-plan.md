@@ -1,4 +1,6 @@
-# Requirements
+# Delivery plan
+
+Tasks build the [requirements](03-requirements.md) using the [architecture](04-architecture.md). Acceptance criteria link to requirements rather than repeating them; a task adds only what the requirement doesn't say (test method, load numbers, tooling).
 
 Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S** ≈ 1–2 days, **M** ≈ 3–5 days, **L** ≈ 6–10 days (one developer).
 
@@ -10,7 +12,7 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 | 2–4 | [M2 Practitioner onboarding](#milestone-m2-practitioner-onboarding-and-verification), [M3 Discovery](#milestone-m3-discovery) (parallel) | Practitioners must exist and be verified before anyone can book; recruitment runs alongside |
 | 4–7 | [M4 Booking and payments](#milestone-m4-booking-and-payments), [M5 Video and attendance](#milestone-m5-video-sessions-and-attendance) | The core paid journey |
 | 6–8 | [M6 Chat](#milestone-m6-chat) (parallel) | Independent of payments once bookings exist |
-| 8–10 | [M7 Recurring schedules](#milestone-m7-recurring-schedules-and-monthly-billing), [M8 Online testing](#milestone-m8-online-testing-and-certificates) (parallel) | Built last so they can slip without blocking the pilot ([R-1](05-assumptions-risks-questions.md#r-1)) |
+| 8–10 | [M7 Recurring schedules](#milestone-m7-recurring-schedules-and-monthly-billing), [M8 Online testing](#milestone-m8-online-testing-and-certificates) (parallel) | Built last so they can slip without blocking the pilot ([R-1](06-assumptions-risks-questions.md#r-1)) |
 | 10–12 | [M9 Launch readiness](#milestone-m9-launch-readiness-and-deployment), [M10 Documentation](#milestone-m10-documentation) | Security, load, legal, restore drill, cutover |
 
 **First vertical slice (end of week ~6):** an admin invites and approves one practitioner → the practitioner sets availability and a bank account → a client finds them, books a single session, pays with a Paystack test card → both join the Daily room → the outcome is recorded. This proves M1, a thin M2, M3, M4 and M5 together.
@@ -24,7 +26,7 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 **Goal:** a deployable, secure skeleton every other milestone builds on.
 **Definition of done:** staging and production run on Railway; users can sign up, verify, sign in and delete their account; roles and ownership checks are enforced and tested; emails send; errors reach Sentry.
 **Depends on:** Railway, Resend, Sentry accounts.
-**Covers:** [FR-1](03-architecture.md#fr-1)–[FR-6](03-architecture.md#fr-6), [FR-51](03-architecture.md#fr-51), [FR-52](03-architecture.md#fr-52) (service), [NFR-1](03-architecture.md#nfr-1), [NFR-5](03-architecture.md#nfr-5)–[NFR-8](03-architecture.md#nfr-8), [NFR-12](03-architecture.md#nfr-12)–[NFR-15](03-architecture.md#nfr-15), [UP-20](03-architecture.md#up-20)–[UP-23](03-architecture.md#up-23), [UP-27](03-architecture.md#up-27), [UP-29](03-architecture.md#up-29), [UP-30](03-architecture.md#up-30), [UP-36](03-architecture.md#up-36)
+**Covers:** [FR-1](03-requirements.md#fr-1)–[FR-6](03-requirements.md#fr-6), [FR-51](03-requirements.md#fr-51), [FR-52](03-requirements.md#fr-52) (service), [NFR-1](03-requirements.md#nfr-1), [NFR-5](03-requirements.md#nfr-5)–[NFR-8](03-requirements.md#nfr-8), [NFR-12](03-requirements.md#nfr-12)–[NFR-15](03-requirements.md#nfr-15), [UP-20](04-architecture.md#up-20)–[UP-23](04-architecture.md#up-23), [UP-27](04-architecture.md#up-27), [UP-29](04-architecture.md#up-29), [UP-30](04-architecture.md#up-30), [UP-36](04-architecture.md#up-36)
 
 <a id="m1-t1"></a>
 ### M1-T1 Monorepo and tooling (S)
@@ -37,7 +39,7 @@ Acceptance: `pnpm build`, `pnpm lint`, `pnpm typecheck` pass from the root.
 ### M1-T2 Continuous integration (S)
 - [ ] M1-T2.1 GitHub Actions: lint, typecheck, unit and integration tests (Postgres service), build
 - [ ] M1-T2.2 Dependency audit and Dependabot
-- [ ] M1-T2.3 Lighthouse CI budget for public pages ([NFR-1](03-architecture.md#nfr-1))
+- [ ] M1-T2.3 Lighthouse CI budget for public pages ([NFR-1](03-requirements.md#nfr-1))
 Acceptance: a failing test or budget blocks merge.
 
 <a id="m1-t3"></a>
@@ -53,23 +55,23 @@ Acceptance: a merge reaches staging without manual steps; rollback restores the 
 - [ ] M1-T4.1 Drizzle schema for users, profiles, audit log, notifications (other entities added by their milestones)
 - [ ] M1-T4.2 Migration workflow (expand then contract), seed script with fake data
 - [ ] M1-T4.3 pg-boss set up in the worker
-- [ ] M1-T4.4 Shared helpers: money as integer kobo, times in UTC with timezone display ([NFR-14](03-architecture.md#nfr-14))
+- [ ] M1-T4.4 Shared helpers: money as integer kobo, times in UTC with timezone display ([NFR-14](03-requirements.md#nfr-14))
 Acceptance: migrations run in CI and on deploy; seed produces a usable dev environment.
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
 - [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies
-- [ ] M1-T5.2 Rate limiting and lockout ([NFR-6](03-architecture.md#nfr-6)); breached-password check
+- [ ] M1-T5.2 Rate limiting and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
 - [ ] M1-T5.3 Roles (client, practitioner, admin); 2FA required for admins
-- [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](03-architecture.md#up-22))
+- [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](04-architecture.md#up-22))
 - [ ] M1-T5.5 Tests for each flow
-Acceptance: FR-1, FR-2, FR-4 criteria pass in integration tests.
+Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-4](03-requirements.md#fr-4) and [NFR-6](03-requirements.md#nfr-6) criteria pass in integration tests.
 
 <a id="m1-t6"></a>
 ### M1-T6 Authorization layer (M)
 - [ ] M1-T6.1 Route guards by role
 - [ ] M1-T6.2 Resource ownership helpers (client owns booking, participant owns conversation, etc.)
-- [ ] M1-T6.3 Cross-account access test harness that every later milestone extends ([UP-20](03-architecture.md#up-20))
+- [ ] M1-T6.3 Cross-account access test harness that every later milestone extends ([UP-20](04-architecture.md#up-20))
 Acceptance: harness proves user A gets 404/403 on user B's resources for every resource type added.
 
 <a id="m1-t7"></a>
@@ -83,29 +85,29 @@ Acceptance: audit rows can't be updated or deleted through the app.
 ### M1-T8 Notification service (S)
 - [ ] M1-T8.1 `EmailProvider` interface + Resend adapter; templates
 - [ ] M1-T8.2 In-app notifications table and bell UI
-- [ ] M1-T8.3 Send through a pg-boss queue with retries; daily-cap counter with alert at 80% ([UP-29](03-architecture.md#up-29))
-- [ ] M1-T8.4 Content rules: no health or message content in any notification ([FR-52](03-architecture.md#fr-52))
+- [ ] M1-T8.3 Send through a pg-boss queue with retries; daily-cap counter with alert at 80% ([UP-29](04-architecture.md#up-29))
+- [ ] M1-T8.4 Content rules: no health or message content in any notification ([FR-52](03-requirements.md#fr-52))
 Acceptance: a failed send retries and is visible in job metrics.
 
 <a id="m1-t9"></a>
 ### M1-T9 Observability (S)
 - [ ] M1-T9.1 Sentry in web, API, worker with data scrubbing
-- [ ] M1-T9.2 pino structured logs with redaction list ([NFR-8](03-architecture.md#nfr-8))
-- [ ] M1-T9.3 Uptime checks; job-delay alert ([UP-36](03-architecture.md#up-36))
+- [ ] M1-T9.2 pino structured logs with redaction list ([NFR-8](03-requirements.md#nfr-8))
+- [ ] M1-T9.3 Uptime checks; job-delay alert ([UP-36](04-architecture.md#up-36))
 Acceptance: a test error appears in Sentry without personal data; a redaction test passes.
 
 <a id="m1-t10"></a>
 ### M1-T10 Web shell and design system (M)
 - [ ] M1-T10.1 Load the `design-system` skill before starting UI work; define tokens, typography, colour, components
 - [ ] M1-T10.2 Next.js layouts for public, client, practitioner and admin areas
-- [ ] M1-T10.3 Mobile-first, 320 px minimum, accessible components ([NFR-12](03-architecture.md#nfr-12))
+- [ ] M1-T10.3 Mobile-first, 320 px minimum, accessible components ([NFR-12](03-requirements.md#nfr-12))
 - [ ] M1-T10.4 Persistent crisis link in the header of every page
 Acceptance: axe shows no serious violations; initial JS within budget.
 
 <a id="m1-t11"></a>
 ### M1-T11 Account settings and deletion (M)
-- [ ] M1-T11.1 Contact details and notification preferences ([FR-5](03-architecture.md#fr-5))
-- [ ] M1-T11.2 Deletion flow: explain what's deleted, block while bookings or schedules are active ([UP-23](03-architecture.md#up-23))
+- [ ] M1-T11.1 Contact details and notification preferences ([FR-5](03-requirements.md#fr-5))
+- [ ] M1-T11.2 Deletion flow: explain what's deleted, block while bookings or schedules are active ([UP-23](04-architecture.md#up-23))
 - [ ] M1-T11.3 Deletion job: remove personal data, anonymise financial rows; later milestones register their own deletion steps
 Acceptance: after deletion, no personal data for that user remains (checked by a test query across tables).
 
@@ -115,60 +117,60 @@ Acceptance: after deletion, no personal data for that user remains (checked by a
 
 **Goal:** admins can bring verified practitioners onto the platform, and practitioners can get ready to be booked.
 **Definition of done:** a practitioner goes from invite to published profile with availability and a verified payout account; expiry and suspension work automatically.
-**Depends on:** M1; verification checklist agreed ([Q-2](05-assumptions-risks-questions.md#q-2)); Paystack test account.
-**Covers:** [FR-40](03-architecture.md#fr-40)–[FR-49](03-architecture.md#fr-49), [UP-6](03-architecture.md#up-6), [UP-24](03-architecture.md#up-24)–[UP-26](03-architecture.md#up-26), [UP-31](03-architecture.md#up-31), [UP-34](03-architecture.md#up-34)
+**Depends on:** M1; verification checklist agreed ([Q-2](06-assumptions-risks-questions.md#q-2)); Paystack test account.
+**Covers:** [FR-40](03-requirements.md#fr-40)–[FR-49](03-requirements.md#fr-49), [UP-6](04-architecture.md#up-6), [UP-24](04-architecture.md#up-24)–[UP-26](04-architecture.md#up-26), [UP-31](04-architecture.md#up-31), [UP-34](04-architecture.md#up-34)
 
 <a id="m2-t1"></a>
 ### M2-T1 Invitations (S)
-- [ ] M2-T1.1 Admin creates invite (name, email, profession); single-use link, 7-day expiry
+- [ ] M2-T1.1 Admin creates invite (name, email, profession) per [FR-45](03-requirements.md#fr-45)
 - [ ] M2-T1.2 Practitioner accepts, sets password; resend and revoke
-Acceptance: no route creates a practitioner without an invite ([FR-45](03-architecture.md#fr-45)).
+Acceptance: [FR-45](03-requirements.md#fr-45) criteria pass; no API route creates a practitioner without an invite.
 
 <a id="m2-t2"></a>
 ### M2-T2 Evidence upload (M)
-- [ ] M2-T2.1 R2 private bucket; signed upload URLs; PDF/JPG/PNG only, 10 MB max ([UP-25](03-architecture.md#up-25))
+- [ ] M2-T2.1 R2 private bucket; signed upload URLs; PDF/JPG/PNG only, 10 MB max ([UP-25](04-architecture.md#up-25))
 - [ ] M2-T2.2 Evidence types per profession (configurable)
 - [ ] M2-T2.3 Admin viewer via short-lived signed download URLs
 Acceptance: disallowed types and sizes are rejected server-side; URLs expire within 10 minutes.
 
 <a id="m2-t3"></a>
 ### M2-T3 Verification checklist and decisions (M)
-- [ ] M2-T3.1 Checklist per profession (occupational therapist: MRTB licence, expiry 31 Dec; psychologist: per [Q-2](05-assumptions-risks-questions.md#q-2))
-- [ ] M2-T3.2 Decisions: approve, more evidence, reject, suspend, reactivate, each with reason and confirmation ([UP-26](03-architecture.md#up-26))
-- [ ] M2-T3.3 Record reviewer, evidence checked, licence expiry, next review date ([FR-46](03-architecture.md#fr-46))
-Acceptance: a practitioner without a recorded approval can't be published; all transitions in the audit log.
+- [ ] M2-T3.1 Checklist per profession (occupational therapist: MRTB licence, expiry 31 Dec; psychologist: per [Q-2](06-assumptions-risks-questions.md#q-2))
+- [ ] M2-T3.2 Decisions: approve, more evidence, reject, suspend, reactivate, each with reason and confirmation ([UP-26](04-architecture.md#up-26))
+- [ ] M2-T3.3 Record reviewer, evidence checked, licence expiry, next review date ([FR-46](03-requirements.md#fr-46))
+Acceptance: [FR-46](03-requirements.md#fr-46) and [FR-47](03-requirements.md#fr-47) criteria pass.
 
 <a id="m2-t4"></a>
 ### M2-T4 Licence expiry monitoring (S)
-- [ ] M2-T4.1 Daily job: reminders at 30 and 7 days; hide and block new bookings on expiry
-- [ ] M2-T4.2 Existing bookings after expiry handled the same as suspension ([UP-6](03-architecture.md#up-6))
-Acceptance: tested with a fixed clock across the expiry date.
+- [ ] M2-T4.1 Daily job for reminders and hiding on expiry ([FR-48](03-requirements.md#fr-48))
+- [ ] M2-T4.2 Existing bookings after expiry handled the same as suspension ([UP-6](04-architecture.md#up-6))
+Acceptance: [FR-48](03-requirements.md#fr-48) criteria pass, tested with a fixed clock across the expiry date.
 
 <a id="m2-t5"></a>
 ### M2-T5 Suspension effects (M)
 - [ ] M2-T5.1 Cancel future bookings with full refunds (uses M4 refund service; stub until M4)
 - [ ] M2-T5.2 End recurring schedules; notify clients with alternative practitioners
 - [ ] M2-T5.3 Chat stays readable but closed to new messages
-Acceptance: [FR-49](03-architecture.md#fr-49) criteria pass in an integration test.
+Acceptance: [FR-49](03-requirements.md#fr-49) criteria pass in an integration test.
 
 <a id="m2-t6"></a>
 ### M2-T6 Profile and services editor (M)
 - [ ] M2-T6.1 Bio, photo, languages, specialties
-- [ ] M2-T6.2 Services with fee (within admin fee range, [Q-4](05-assumptions-risks-questions.md#q-4)) and duration
+- [ ] M2-T6.2 Services with fee (within admin fee range, [Q-4](06-assumptions-risks-questions.md#q-4)) and duration
 - [ ] M2-T6.3 Credential fields read-only to practitioners
-Acceptance: [FR-40](03-architecture.md#fr-40) criteria pass.
+Acceptance: [FR-40](03-requirements.md#fr-40) criteria pass.
 
 <a id="m2-t7"></a>
 ### M2-T7 Availability (M)
-- [ ] M2-T7.1 Weekly rules and one-off blocks, stored in UTC with the practitioner's timezone ([UP-24](03-architecture.md#up-24))
+- [ ] M2-T7.1 Weekly rules and one-off blocks, stored in UTC with the practitioner's timezone ([UP-24](04-architecture.md#up-24))
 - [ ] M2-T7.2 Slot generation by service duration, with buffer between sessions
-- [ ] M2-T7.3 Blocking a booked slot: confirm, cancel and refund ([UP-31](03-architecture.md#up-31))
+- [ ] M2-T7.3 Blocking a booked slot: confirm, cancel and refund ([UP-31](04-architecture.md#up-31))
 Acceptance: unit tests for slot generation across timezones and DST-free WAT.
 
 <a id="m2-t8"></a>
 ### M2-T8 Payout account (S)
-- [ ] M2-T8.1 Bank list and account-number resolution via Paystack ([UP-34](03-architecture.md#up-34))
-- [ ] M2-T8.2 Create Paystack subaccount with Eunoia's commission percentage ([Q-3](05-assumptions-risks-questions.md#q-3))
+- [ ] M2-T8.1 Bank list and account-number resolution via Paystack ([UP-34](04-architecture.md#up-34))
+- [ ] M2-T8.2 Create Paystack subaccount with Eunoia's commission percentage ([Q-3](06-assumptions-risks-questions.md#q-3))
 - [ ] M2-T8.3 Block publication until a subaccount exists
 Acceptance: a test-mode subaccount is created and stored.
 
@@ -185,33 +187,33 @@ Acceptance: both render with seed data.
 **Goal:** clients understand Eunoia and find a suitable practitioner.
 **Definition of done:** public pages live; a client with or without preferences sees a ranked, filtered directory with reasons; profiles show next slots.
 **Depends on:** M1; M2 data (can use seed data in parallel).
-**Covers:** [FR-7](03-architecture.md#fr-7)–[FR-11](03-architecture.md#fr-11), [UP-33](03-architecture.md#up-33)
+**Covers:** [FR-7](03-requirements.md#fr-7)–[FR-11](03-requirements.md#fr-11), [UP-33](04-architecture.md#up-33)
 
 <a id="m3-t1"></a>
 ### M3-T1 Public pages (M)
 - [ ] M3-T1.1 Home, services (psychology, occupational therapy, online testing), how verification works
 - [ ] M3-T1.2 Pricing, refund policy, privacy notice, terms (content from [GW-9](01-overview.md#groundwork))
-- [ ] M3-T1.3 Crisis page with verified contacts ([UP-33](03-architecture.md#up-33), [GW-4](01-overview.md#groundwork))
+- [ ] M3-T1.3 Crisis page with verified contacts ([UP-33](04-architecture.md#up-33), [GW-4](01-overview.md#groundwork))
 Acceptance: crisis page reachable in one tap from every page; Lighthouse budget met.
 
 <a id="m3-t2"></a>
 ### M3-T2 Guided preferences (S)
 - [ ] M3-T2.1 Short skippable questionnaire; editable later
 - [ ] M3-T2.2 Stored privately; never sent to analytics
-Acceptance: [FR-8](03-architecture.md#fr-8) criteria pass.
+Acceptance: [FR-8](03-requirements.md#fr-8) criteria pass.
 
 <a id="m3-t3"></a>
 ### M3-T3 Directory and filters (M)
 - [ ] M3-T3.1 Query only approved, non-expired, published practitioners
 - [ ] M3-T3.2 Filters: service, specialty, language, availability window, fee range
 - [ ] M3-T3.3 Empty states and "no match" suggestions
-Acceptance: suspended or expired practitioners never appear (test).
+Acceptance: [FR-9](03-requirements.md#fr-9) criteria pass.
 
 <a id="m3-t4"></a>
 ### M3-T4 Profile page (S)
 - [ ] M3-T4.1 Verified badge, credentials, services and fees, cancellation terms
 - [ ] M3-T4.2 Next available slots per service
-Acceptance: [FR-10](03-architecture.md#fr-10) criteria pass.
+Acceptance: [FR-10](03-requirements.md#fr-10) criteria pass.
 
 <a id="m3-t5"></a>
 ### M3-T5 Ranking and explanation (S)
@@ -232,15 +234,15 @@ Acceptance: event schema review shows no sensitive properties.
 **Goal:** clients book and pay for single sessions and tests; money is always correct.
 **Definition of done:** end-to-end booking with Paystack test cards, split recorded, confirmations sent, cancellations and refunds working, daily reconciliation clean.
 **Depends on:** M1, M2 (subaccounts, availability); Paystack test keys; refund policy text ([GW-9](01-overview.md#groundwork)).
-**Covers:** [FR-12](03-architecture.md#fr-12)–[FR-18](03-architecture.md#fr-18), [FR-23](03-architecture.md#fr-23), [FR-44](03-architecture.md#fr-44), [FR-50](03-architecture.md#fr-50), [UP-1](03-architecture.md#up-1)–[UP-5](03-architecture.md#up-5), [UP-14](03-architecture.md#up-14)
+**Covers:** [FR-12](03-requirements.md#fr-12)–[FR-18](03-requirements.md#fr-18), [FR-23](03-requirements.md#fr-23), [FR-44](03-requirements.md#fr-44), [FR-50](03-requirements.md#fr-50), [UP-1](04-architecture.md#up-1)–[UP-5](04-architecture.md#up-5), [UP-14](04-architecture.md#up-14)
 
 <a id="m4-t1"></a>
 ### M4-T1 Slot hold and booking creation (M)
-- [ ] M4-T1.1 `POST /bookings` with idempotency key; 10-minute hold ([UP-4](03-architecture.md#up-4), [UP-5](03-architecture.md#up-5))
+- [ ] M4-T1.1 `POST /bookings` with idempotency key and slot hold ([FR-12](03-requirements.md#fr-12), [UP-4](04-architecture.md#up-4), [UP-5](04-architecture.md#up-5))
 - [ ] M4-T1.2 Database constraint preventing two active bookings for one practitioner slot
-- [ ] M4-T1.3 Review screen: time in client timezone with label, total price, refund policy, consent ([FR-13](03-architecture.md#fr-13))
+- [ ] M4-T1.3 Review screen: time in client timezone with label, total price, refund policy, consent ([FR-13](03-requirements.md#fr-13))
 - [ ] M4-T1.4 Hold expiry job
-Acceptance: concurrent booking test (20 parallel requests) yields exactly one hold.
+Acceptance: [FR-12](03-requirements.md#fr-12) and [FR-13](03-requirements.md#fr-13) criteria pass; a concurrent test with 20 parallel requests yields exactly one hold.
 
 <a id="m4-t2"></a>
 ### M4-T2 Paystack checkout with split (M)
@@ -251,18 +253,18 @@ Acceptance: test-mode payment shows correct split in Paystack dashboard and in o
 
 <a id="m4-t3"></a>
 ### M4-T3 Payment webhooks and verification (M)
-- [ ] M4-T3.1 Signature check on raw body; store event first; unique event ID ([UP-2](03-architecture.md#up-2), [UP-3](03-architecture.md#up-3))
+- [ ] M4-T3.1 Signature check on raw body; store event first; unique event ID ([UP-2](04-architecture.md#up-2), [UP-3](04-architecture.md#up-3))
 - [ ] M4-T3.2 Re-verify transaction via API before confirming
-- [ ] M4-T3.3 Pending-payment re-check job: every 5 min for 1 h, then flag admin ([UP-1](03-architecture.md#up-1))
+- [ ] M4-T3.3 Pending-payment re-check job: every 5 min for 1 h, then flag admin ([UP-1](04-architecture.md#up-1))
 - [ ] M4-T3.4 Forward-only booking status machine
 Acceptance: replayed, reordered and forged webhook fixtures are handled correctly in tests.
 
 <a id="m4-t4"></a>
 ### M4-T4 Confirmation and receipts (S)
 - [ ] M4-T4.1 Confirmation email and in-app notice to both parties
-- [ ] M4-T4.2 Receipt with amount, service, practitioner, reference ([FR-18](03-architecture.md#fr-18))
+- [ ] M4-T4.2 Receipt with amount, service, practitioner, reference ([FR-18](03-requirements.md#fr-18))
 - [ ] M4-T4.3 Add-to-calendar file (.ics) without health details
-Acceptance: emails contain no health information (template test).
+Acceptance: [FR-15](03-requirements.md#fr-15), [FR-18](03-requirements.md#fr-18) and [FR-52](03-requirements.md#fr-52) criteria pass (template tests).
 
 <a id="m4-t5"></a>
 ### M4-T5 Cancel and reschedule (M)
@@ -273,22 +275,22 @@ Acceptance: unit tests for every policy row in the [source PRD refund policy](..
 <a id="m4-t6"></a>
 ### M4-T6 Refund requests and admin processing (M)
 - [ ] M4-T6.1 Client request with reason; status tracking
-- [ ] M4-T6.2 Admin queue with suggested policy outcome; approve/decline with reason; second confirmation ([UP-26](03-architecture.md#up-26))
+- [ ] M4-T6.2 Admin queue with suggested policy outcome; approve/decline with reason; second confirmation ([UP-26](04-architecture.md#up-26))
 - [ ] M4-T6.3 Paystack refund with idempotency; pending → processed via webhook
-- [ ] M4-T6.4 Practitioner-owed ledger entry when the share has already settled ([UP-14](03-architecture.md#up-14), [Q-10](05-assumptions-risks-questions.md#q-10))
+- [ ] M4-T6.4 Practitioner-owed ledger entry when the share has already settled ([UP-14](04-architecture.md#up-14), [Q-10](06-assumptions-risks-questions.md#q-10))
 Acceptance: refund appears in Paystack test dashboard and in the client's receipts.
 
 <a id="m4-t7"></a>
 ### M4-T7 Reconciliation (S)
 - [ ] M4-T7.1 Daily job comparing Paystack transactions and refunds to internal records
-- [ ] M4-T7.2 Admin report and mismatch alert ([FR-23](03-architecture.md#fr-23))
+- [ ] M4-T7.2 Admin report and mismatch alert ([FR-23](03-requirements.md#fr-23))
 Acceptance: an injected mismatch is flagged.
 
 <a id="m4-t8"></a>
 ### M4-T8 Client and practitioner booking views (S)
 - [ ] M4-T8.1 Client: upcoming, past, cancel, reschedule, request refund
-- [ ] M4-T8.2 Practitioner: upcoming, past, earnings per session ([FR-44](03-architecture.md#fr-44))
-- [ ] M4-T8.3 Admin booking actions ([FR-50](03-architecture.md#fr-50))
+- [ ] M4-T8.2 Practitioner: upcoming, past, earnings per session ([FR-44](03-requirements.md#fr-44))
+- [ ] M4-T8.3 Admin booking actions ([FR-50](03-requirements.md#fr-50))
 Acceptance: access-control harness extended to bookings and payments.
 
 <a id="m4-t9"></a>
@@ -304,20 +306,20 @@ Acceptance: suite runs in CI on every merge.
 **Goal:** booked sessions happen privately and their outcome is recorded automatically.
 **Definition of done:** both parties join the call inside Eunoia in the window; attendance webhooks set outcomes; reminders send; outage path works.
 **Depends on:** M4; Daily account with card on file (webhooks). M5-T0 can run as early as week 2, since it needs only a Daily account.
-**Covers:** [FR-24](03-architecture.md#fr-24)–[FR-28](03-architecture.md#fr-28), [UP-7](03-architecture.md#up-7)–[UP-10](03-architecture.md#up-10), [UP-35](03-architecture.md#up-35)
+**Covers:** [FR-24](03-requirements.md#fr-24)–[FR-28](03-requirements.md#fr-28), [UP-7](04-architecture.md#up-7)–[UP-10](04-architecture.md#up-10), [UP-35](04-architecture.md#up-35)
 
 <a id="m5-t0"></a>
 ### M5-T0 Video quality spike from Nigeria (S, do first)
 - [ ] M5-T0.1 Create Daily rooms pinned to two or three candidate regions (e.g. Frankfurt, Ireland) plus automatic selection
 - [ ] M5-T0.2 Run 50-minute test calls between two people in Lagos (and one other city) on MTN, Airtel and Glo mobile data and on home broadband, on low-end Android phones
 - [ ] M5-T0.3 Record round-trip time, packet loss, video freezes and audio quality (Daily network stats in the call), and practitioner/client impressions
-- [ ] M5-T0.4 Choose the room region; set low-bandwidth defaults; go/no-go note ([R-12](05-assumptions-risks-questions.md#r-12), [A-26](05-assumptions-risks-questions.md#a-26))
+- [ ] M5-T0.4 Choose the room region; set low-bandwidth defaults; go/no-go note ([R-12](06-assumptions-risks-questions.md#r-12), [A-26](06-assumptions-risks-questions.md#a-26))
 Acceptance: median round trip under 300 ms and no call dropped for more than 30 seconds on at least two of three networks; otherwise escalate the provider decision before building M5-T1 onward.
 
 <a id="m5-t1"></a>
 ### M5-T1 Video provider adapter (M)
 - [ ] M5-T1.1 `VideoProvider` interface: create room, create join token, fetch participants
-- [ ] M5-T1.2 Daily adapter: private room, recording and transcription off ([FR-28](03-architecture.md#fr-28)), room expiry after the window
+- [ ] M5-T1.2 Daily adapter: private room, recording and transcription off ([FR-28](03-requirements.md#fr-28)), room expiry after the window
 - [ ] M5-T1.3 Create room on booking confirmation, with retries
 Acceptance: room created in Daily dev account for a confirmed test booking.
 
@@ -325,17 +327,17 @@ Acceptance: room created in Daily dev account for a confirmed test booking.
 ### M5-T2 Join flow (S)
 - [ ] M5-T2.1 `GET /bookings/:id/join` returns room URL and personal token only inside the window
 - [ ] M5-T2.2 Session page with a `VideoCall` component that embeds Daily's ready-made call screen (Prebuilt) using `@daily-co/daily-js`
-- [ ] M5-T2.3 Token expiry at window end with eject; rejoin from the session page ([UP-10](03-architecture.md#up-10))
+- [ ] M5-T2.3 Token expiry at window end with eject; rejoin from the session page ([UP-10](04-architecture.md#up-10))
 - [ ] M5-T2.4 Pre-join check: camera/mic permissions, low-bandwidth tips, camera-off option
-Acceptance: the call runs inside Eunoia; a token for another booking or outside the window doesn't admit.
+Acceptance: [FR-24](03-requirements.md#fr-24) and [FR-25](03-requirements.md#fr-25) criteria pass with the call running inside Eunoia.
 
 <a id="m5-t3"></a>
 ### M5-T3 Attendance and outcomes (M)
-- [ ] M5-T3.1 Daily webhook receiver with signature check and dedupe ([UP-2](03-architecture.md#up-2), [UP-3](03-architecture.md#up-3))
-- [ ] M5-T3.2 Outcome rules after end + 15 min: completed, client no-show, practitioner no-show, technical failure ([UP-7](03-architecture.md#up-7), [UP-8](03-architecture.md#up-8))
-- [ ] M5-T3.3 Fallback participant query, else "needs review" ([UP-35](03-architecture.md#up-35))
-- [ ] M5-T3.4 Automatic refund/rebook offer on practitioner no-show or technical failure ([FR-27](03-architecture.md#fr-27))
-Acceptance: unit tests for each outcome rule with fixture event sequences.
+- [ ] M5-T3.1 Daily webhook receiver with signature check and dedupe ([UP-2](04-architecture.md#up-2), [UP-3](04-architecture.md#up-3))
+- [ ] M5-T3.2 Outcome rules after end + 15 min: completed, client no-show, practitioner no-show, technical failure ([UP-7](04-architecture.md#up-7), [UP-8](04-architecture.md#up-8))
+- [ ] M5-T3.3 Fallback participant query, else "needs review" ([UP-35](04-architecture.md#up-35))
+- [ ] M5-T3.4 Automatic refund/rebook offer on practitioner no-show or technical failure ([FR-27](03-requirements.md#fr-27))
+Acceptance: [FR-26](03-requirements.md#fr-26) and [FR-27](03-requirements.md#fr-27) criteria pass; unit tests cover each outcome rule with fixture event sequences.
 
 <a id="m5-t4"></a>
 ### M5-T4 Reminders (S)
@@ -344,7 +346,7 @@ Acceptance: rescheduling moves the reminders (test).
 
 <a id="m5-t5"></a>
 ### M5-T5 Provider outage handling (S)
-- [ ] M5-T5.1 If no room exists at window open, notify both and offer free rebook or refund; alert admin ([UP-9](03-architecture.md#up-9))
+- [ ] M5-T5.1 If no room exists at window open, notify both and offer free rebook or refund; alert admin ([UP-9](04-architecture.md#up-9))
 Acceptance: simulated Daily failure produces the right notices.
 
 <a id="m5-t6"></a>
@@ -360,39 +362,39 @@ Acceptance: same join, token and attendance behaviour as M5-T2; no regressions i
 **Goal:** clients and their practitioners can message each other safely.
 **Definition of done:** real-time text chat with offline delivery, safety notice, reporting, and deletion cascade.
 **Depends on:** M1, M4 (bookings define who can chat).
-**Covers:** [FR-29](03-architecture.md#fr-29)–[FR-33](03-architecture.md#fr-33), [NFR-3](03-architecture.md#nfr-3), [UP-15](03-architecture.md#up-15), [UP-16](03-architecture.md#up-16), [UP-23](03-architecture.md#up-23)
+**Covers:** [FR-29](03-requirements.md#fr-29)–[FR-33](03-requirements.md#fr-33), [NFR-3](03-requirements.md#nfr-3), [UP-15](04-architecture.md#up-15), [UP-16](04-architecture.md#up-16), [UP-23](04-architecture.md#up-23)
 
 <a id="m6-t1"></a>
 ### M6-T1 Chat data model (S)
 - [ ] M6-T1.1 Conversation per client–practitioner pair, created on first booking
 - [ ] M6-T1.2 Messages with unique client message ID; read receipts
-Acceptance: no conversation can be created without a booking (test).
+Acceptance: [FR-29](03-requirements.md#fr-29) criteria pass.
 
 <a id="m6-t2"></a>
 ### M6-T2 Socket.IO server (M)
 - [ ] M6-T2.1 Socket auth from session cookie; join only own conversation rooms
-- [ ] M6-T2.2 `message:send` → persist → `message:ack` + `message:new`; dedupe by client message ID ([UP-15](03-architecture.md#up-15))
+- [ ] M6-T2.2 `message:send` → persist → `message:ack` + `message:new`; dedupe by client message ID ([UP-15](04-architecture.md#up-15))
 - [ ] M6-T2.3 History endpoint with pagination
-Acceptance: 200-socket load test meets [NFR-3](03-architecture.md#nfr-3).
+Acceptance: 200-socket load test meets [NFR-3](03-requirements.md#nfr-3).
 
 <a id="m6-t3"></a>
 ### M6-T3 Chat UI (M)
 - [ ] M6-T3.1 Conversation list with unread counts; message thread
 - [ ] M6-T3.2 Client-side outbox with retry and sent/delivered/read states
 - [ ] M6-T3.3 Reconnect and catch up after offline
-Acceptance: Playwright test sending while offline delivers once after reconnect.
+Acceptance: [FR-30](03-requirements.md#fr-30) and [FR-31](03-requirements.md#fr-31) criteria pass; a Playwright test sending while offline delivers once after reconnect.
 
 <a id="m6-t4"></a>
 ### M6-T4 Message notifications (S)
-- [ ] M6-T4.1 In-app badge; email "You have a new message" (no content), at most one per conversation per hour ([FR-33](03-architecture.md#fr-33))
-Acceptance: template test shows no message content.
+- [ ] M6-T4.1 In-app badge; email "You have a new message" (no content), at most one per conversation per hour ([FR-33](03-requirements.md#fr-33))
+Acceptance: [FR-33](03-requirements.md#fr-33) criteria pass (template test).
 
 <a id="m6-t5"></a>
 ### M6-T5 Safety and reporting (S)
-- [ ] M6-T5.1 Permanent crisis notice in every conversation ([FR-31](03-architecture.md#fr-31))
-- [ ] M6-T5.2 Report message/conversation → admin case showing only reported messages ([FR-32](03-architecture.md#fr-32))
-- [ ] M6-T5.3 Practitioner guidance link to the escalation protocol ([UP-16](03-architecture.md#up-16))
-Acceptance: admin can't open unreported conversations (test).
+- [ ] M6-T5.1 Permanent crisis notice in every conversation ([FR-31](03-requirements.md#fr-31))
+- [ ] M6-T5.2 Report message/conversation → admin case showing only reported messages ([FR-32](03-requirements.md#fr-32))
+- [ ] M6-T5.3 Practitioner guidance link to the escalation protocol ([UP-16](04-architecture.md#up-16))
+Acceptance: [FR-32](03-requirements.md#fr-32) criteria pass; admins can't open unreported conversations (test).
 
 <a id="m6-t6"></a>
 ### M6-T6 Chat deletion cascade (S)
@@ -405,8 +407,8 @@ Acceptance: after client deletion, their messages are gone for both sides.
 
 **Goal:** clients keep a regular slot and pay monthly without rebooking.
 **Definition of done:** schedules create reserved bookings; monthly charges run idempotently; failures retry and pause; changes and cancellations work.
-**Depends on:** M4; confirmation that Paystack split works with charge-authorization ([Q-10](05-assumptions-risks-questions.md#q-10)).
-**Covers:** [FR-19](03-architecture.md#fr-19)–[FR-22](03-architecture.md#fr-22), [UP-11](03-architecture.md#up-11)–[UP-13](03-architecture.md#up-13), [UP-32](03-architecture.md#up-32)
+**Depends on:** M4; confirmation that Paystack split works with charge-authorization ([Q-10](06-assumptions-risks-questions.md#q-10)).
+**Covers:** [FR-19](03-requirements.md#fr-19)–[FR-22](03-requirements.md#fr-22), [UP-11](04-architecture.md#up-11)–[UP-13](04-architecture.md#up-13), [UP-32](04-architecture.md#up-32)
 
 <a id="m7-t1"></a>
 ### M7-T1 Schedule model and setup (M)
@@ -414,27 +416,27 @@ Acceptance: after client deletion, their messages are gone for both sides.
 - [ ] M7-T1.2 Calendar UI showing the practitioner's available recurring slots
 - [ ] M7-T1.3 First payment via checkout; store reusable authorization (reject if not reusable)
 - [ ] M7-T1.4 Reserve slots for the next period
-Acceptance: other clients can't book reserved slots.
+Acceptance: [FR-19](03-requirements.md#fr-19) criteria pass.
 
 <a id="m7-t2"></a>
 ### M7-T2 Monthly billing job (M)
 - [ ] M7-T2.1 On charge date: compute sessions until next charge, charge authorization with split
-- [ ] M7-T2.2 Idempotency key per schedule + period; unique constraint ([UP-32](03-architecture.md#up-32))
+- [ ] M7-T2.2 Idempotency key per schedule + period; unique constraint ([UP-32](04-architecture.md#up-32))
 - [ ] M7-T2.3 Confirm bookings for the period; receipt
-Acceptance: running the job twice charges once (test).
+Acceptance: [FR-20](03-requirements.md#fr-20) criteria pass; running the job twice charges once (test).
 
 <a id="m7-t3"></a>
 ### M7-T3 Failed charges and card updates (M)
-- [ ] M7-T3.1 Retry daily for 3 days with notices; then release slots and pause ([UP-11](03-architecture.md#up-11))
-- [ ] M7-T3.2 Card-expiry warning 7 days before charge date ([UP-12](03-architecture.md#up-12))
+- [ ] M7-T3.1 Retry, notify, release and pause per [FR-21](03-requirements.md#fr-21) ([UP-11](04-architecture.md#up-11))
+- [ ] M7-T3.2 Card-expiry warning 7 days before charge date ([UP-12](04-architecture.md#up-12))
 - [ ] M7-T3.3 Update card flow and resume
-Acceptance: fixed-clock test across the 3-day retry.
+Acceptance: [FR-21](03-requirements.md#fr-21) criteria pass, tested with a fixed clock across the retry period.
 
 <a id="m7-t4"></a>
 ### M7-T4 Changes, pause and cancel (M)
 - [ ] M7-T4.1 Pause, resume, change time, cancel schedule; cancel one session (policy applies)
-- [ ] M7-T4.2 Fee changes don't affect existing schedules until the client accepts ([UP-13](03-architecture.md#up-13))
-Acceptance: [FR-22](03-architecture.md#fr-22) criteria pass.
+- [ ] M7-T4.2 Fee changes don't affect existing schedules until the client accepts ([UP-13](04-architecture.md#up-13))
+Acceptance: [FR-22](03-requirements.md#fr-22) criteria pass.
 
 <a id="m7-t5"></a>
 ### M7-T5 Practitioner-side effects (S)
@@ -454,8 +456,8 @@ Acceptance: suite runs in CI.
 
 **Goal:** psychologists run approved tests online and clients receive certificates.
 **Definition of done:** PHQ-9 and GAD-7 can be booked, taken, scored, interpreted and certified; risk alerts work.
-**Depends on:** M4; clinical governance approval of instruments and risk thresholds ([GW-5](01-overview.md#groundwork), [Q-7](05-assumptions-risks-questions.md#q-7)).
-**Covers:** [FR-34](03-architecture.md#fr-34)–[FR-39](03-architecture.md#fr-39), [UP-17](03-architecture.md#up-17)–[UP-19](03-architecture.md#up-19)
+**Depends on:** M4; clinical governance approval of instruments and risk thresholds ([GW-5](01-overview.md#groundwork), [Q-7](06-assumptions-risks-questions.md#q-7)).
+**Covers:** [FR-34](03-requirements.md#fr-34)–[FR-39](03-requirements.md#fr-39), [UP-17](04-architecture.md#up-17)–[UP-19](04-architecture.md#up-19)
 
 <a id="m8-t1"></a>
 ### M8-T1 Instrument engine (M)
@@ -465,29 +467,29 @@ Acceptance: scoring unit tests match published scoring for sample answer sets.
 
 <a id="m8-t2"></a>
 ### M8-T2 Instrument approval and test booking (S)
-- [ ] M8-T2.1 Admin approves instruments per psychologist ([FR-34](03-architecture.md#fr-34))
-- [ ] M8-T2.2 Test service listing, consent with version ([FR-35](03-architecture.md#fr-35)); payment reuses M4
-Acceptance: unapproved tests can't be listed.
+- [ ] M8-T2.1 Admin approves instruments per psychologist ([FR-34](03-requirements.md#fr-34))
+- [ ] M8-T2.2 Test service listing, consent with version ([FR-35](03-requirements.md#fr-35)); payment reuses M4
+Acceptance: [FR-34](03-requirements.md#fr-34) and [FR-35](03-requirements.md#fr-35) criteria pass.
 
 <a id="m8-t3"></a>
 ### M8-T3 Test taking (M)
-- [ ] M8-T3.1 Accessible one-question-per-screen form; autosave per answer; resume ([UP-18](03-architecture.md#up-18))
+- [ ] M8-T3.1 Accessible one-question-per-screen form; autosave per answer; resume ([UP-18](04-architecture.md#up-18))
 - [ ] M8-T3.2 Test window; expiry; psychologist can reopen
-Acceptance: closing the browser mid-test loses nothing (Playwright).
+Acceptance: [FR-36](03-requirements.md#fr-36) criteria pass (Playwright test closing the browser mid-test).
 
 <a id="m8-t4"></a>
 ### M8-T4 Scoring, risk alerts and visibility (M)
-- [ ] M8-T4.1 Score on submit; store; psychologist-only endpoint ([UP-19](03-architecture.md#up-19))
-- [ ] M8-T4.2 Risk item handling: crisis contacts to client immediately; psychologist alert within 1 minute ([UP-17](03-architecture.md#up-17))
+- [ ] M8-T4.1 Score on submit; store; psychologist-only endpoint ([UP-19](04-architecture.md#up-19))
+- [ ] M8-T4.2 Risk item handling per [FR-38](03-requirements.md#fr-38) ([UP-17](04-architecture.md#up-17))
 - [ ] M8-T4.3 Psychologist review screen
-Acceptance: client endpoints never return scores (access-control test); risk alert test.
+Acceptance: [FR-37](03-requirements.md#fr-37) and [FR-38](03-requirements.md#fr-38) criteria pass (access-control and alert tests).
 
 <a id="m8-t5"></a>
 ### M8-T5 Completion and certificate (S)
 - [ ] M8-T5.1 Psychologist marks complete
-- [ ] M8-T5.2 PDF certificate (react-pdf): name, "psychological assessment", date, psychologist, unique ID; stored in R2
+- [ ] M8-T5.2 PDF certificate with react-pdf, contents per [FR-39](03-requirements.md#fr-39); stored in R2
 - [ ] M8-T5.3 Register test data in the deletion job
-Acceptance: certificate contains no test name or results.
+Acceptance: [FR-39](03-requirements.md#fr-39) criteria pass.
 
 ---
 
@@ -495,36 +497,36 @@ Acceptance: certificate contains no test name or results.
 
 **Goal:** safe to put real clients on the platform.
 **Definition of done:** all launch checks below pass and the pilot cohort is live.
-**Depends on:** M1–M6 (M7, M8 if shipping); legal sign-off ([Q-9](05-assumptions-risks-questions.md#q-9)); live Paystack account ([GW-6](01-overview.md#groundwork)).
-**Covers:** [NFR-2](03-architecture.md#nfr-2)–[NFR-4](03-architecture.md#nfr-4), [NFR-9](03-architecture.md#nfr-9), [NFR-10](03-architecture.md#nfr-10)–[NFR-13](03-architecture.md#nfr-13), [NFR-16](03-architecture.md#nfr-16), [NFR-17](03-architecture.md#nfr-17), [UP-28](03-architecture.md#up-28), [UP-30](03-architecture.md#up-30)
+**Depends on:** M1–M6 (M7, M8 if shipping); legal sign-off ([Q-9](06-assumptions-risks-questions.md#q-9)); live Paystack account ([GW-6](01-overview.md#groundwork)).
+**Covers:** [NFR-2](03-requirements.md#nfr-2)–[NFR-4](03-requirements.md#nfr-4), [NFR-9](03-requirements.md#nfr-9), [NFR-10](03-requirements.md#nfr-10)–[NFR-13](03-requirements.md#nfr-13), [NFR-16](03-requirements.md#nfr-16), [NFR-17](03-requirements.md#nfr-17), [UP-28](04-architecture.md#up-28), [UP-30](04-architecture.md#up-30)
 
 <a id="m9-t1"></a>
 ### M9-T1 Security review (M)
-- [ ] M9-T1.1 Review auth, webhooks, access control, file handling against the [threat model](03-architecture.md#threat-model)
+- [ ] M9-T1.1 Review auth, webhooks, access control, file handling against the [threat model](04-architecture.md#threat-model)
 - [ ] M9-T1.2 OWASP ZAP baseline scan; fix findings
 - [ ] M9-T1.3 Secrets rotation procedure tested
 Acceptance: no high or critical findings open.
 
 <a id="m9-t2"></a>
 ### M9-T2 Load and reliability test (S)
-- [ ] M9-T2.1 k6: 50 concurrent API users, 500 chat sockets ([NFR-2](03-architecture.md#nfr-2), [NFR-3](03-architecture.md#nfr-3), [NFR-17](03-architecture.md#nfr-17))
+- [ ] M9-T2.1 k6: 50 concurrent API users, 500 chat sockets ([NFR-2](03-requirements.md#nfr-2), [NFR-3](03-requirements.md#nfr-3), [NFR-17](03-requirements.md#nfr-17))
 Acceptance: targets met on production-sized staging.
 
 <a id="m9-t3"></a>
 ### M9-T3 Accessibility and device testing (S)
-- [ ] M9-T3.1 Screen-reader pass on core journeys; device matrix ([NFR-13](03-architecture.md#nfr-13)); throttled network ([UP-30](03-architecture.md#up-30))
+- [ ] M9-T3.1 Screen-reader pass on core journeys; device matrix ([NFR-13](03-requirements.md#nfr-13)); throttled network ([UP-30](04-architecture.md#up-30))
 Acceptance: no blocking issues on a low-end Android over 3G.
 
 <a id="m9-t4"></a>
 ### M9-T4 Backup restore drill (S)
-- [ ] M9-T4.1 Restore latest backup to a scratch environment; time it ([NFR-11](03-architecture.md#nfr-11), [UP-28](03-architecture.md#up-28))
+- [ ] M9-T4.1 Restore latest backup to a scratch environment; time it ([NFR-11](03-requirements.md#nfr-11), [UP-28](04-architecture.md#up-28))
 Acceptance: restore completes within 4 hours with data intact.
 
 <a id="m9-t5"></a>
 ### M9-T5 Legal and policy content (S)
 - [ ] M9-T5.1 Privacy notice, terms, refund policy, practitioner agreement, consent texts published ([GW-9](01-overview.md#groundwork))
-- [ ] M9-T5.2 Deletion and data-access request paths verified ([NFR-10](03-architecture.md#nfr-10))
-- [ ] M9-T5.3 Data inventory review: every stored field has a purpose ([NFR-9](03-architecture.md#nfr-9))
+- [ ] M9-T5.2 Deletion and data-access request paths verified ([NFR-10](03-requirements.md#nfr-10))
+- [ ] M9-T5.3 Data inventory review: every stored field has a purpose ([NFR-9](03-requirements.md#nfr-9))
 Acceptance: legal sign-off recorded.
 
 <a id="m9-t6"></a>
@@ -542,7 +544,7 @@ Acceptance: first real paid session completes and reconciles.
 **Goal:** a new developer, admin or practitioner can work without asking.
 **Definition of done:** docs below exist and were tried by someone who didn't write them.
 **Depends on:** each milestone (written alongside).
-**Covers:** [UP-27](03-architecture.md#up-27)
+**Covers:** [UP-27](04-architecture.md#up-27)
 
 <a id="m10-t1"></a>
 ### M10-T1 Developer documentation (S)
@@ -552,7 +554,7 @@ Acceptance: a new developer runs the app locally in under an hour.
 
 <a id="m10-t2"></a>
 ### M10-T2 Operations runbooks (S)
-- [ ] M10-T2.1 Deploy and rollback ([UP-27](03-architecture.md#up-27)); payment mismatch; Daily outage; suspension; deletion request; security incident
+- [ ] M10-T2.1 Deploy and rollback ([UP-27](04-architecture.md#up-27)); payment mismatch; Daily outage; suspension; deletion request; security incident
 Acceptance: each runbook rehearsed once on staging.
 
 <a id="m10-t3"></a>

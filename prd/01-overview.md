@@ -6,7 +6,7 @@ Source documents: [product requirements v1.3](../Eunoia_Product_Requirements_Doc
 
 ## Problem and opportunity
 
-Mental health need in Nigeria far outstrips specialist supply. Estimates put the number of psychiatrists at roughly 150–350 for over 200 million people, about 0.1–0.16 per 100,000, and fewer than 10% of people with a mental health condition are estimated to get appropriate care ([A-1](05-assumptions-risks-questions.md#a-1)). Psychologists and occupational therapists help fill the gap, but people struggle to:
+Mental health need in Nigeria far outstrips specialist supply. Estimates put the number of psychiatrists at roughly 150–350 for over 200 million people, about 0.1–0.16 per 100,000, and fewer than 10% of people with a mental health condition are estimated to get appropriate care ([A-1](06-assumptions-risks-questions.md#a-1)). Psychologists and occupational therapists help fill the gap, but people struggle to:
 
 - know which practitioners are genuinely qualified
 - find one who fits their need, language, schedule and budget
@@ -15,23 +15,23 @@ Mental health need in Nigeria far outstrips specialist supply. Estimates put the
 
 Practitioners, for their part, need dependable scheduling, payment collection and a safe way to see and talk to clients remotely.
 
-**Why now:** broadband penetration crossed 50% in late 2025 and data use rose about 35% in 2025 ([A-2](05-assumptions-risks-questions.md#a-2)), so video sessions are realistic for a large share of urban Nigerians. Several local platforms already prove people will pay for online therapy ([market](#market-and-competitors)), but trust in who is behind the screen is still the weak point.
+**Why now:** broadband penetration crossed 50% in late 2025 and data use rose about 35% in 2025 ([A-2](06-assumptions-risks-questions.md#a-2)), so video sessions are realistic for a large share of urban Nigerians. Several local platforms already prove people will pay for online therapy ([market](#market-and-competitors)), but trust in who is behind the screen is still the weak point.
 
 ## Target audience
 
 | Segment | Pain | Current workaround | Evidence |
 | :---- | :---- | :---- | :---- |
-| Adults seeking care (primary), urban, smartphone users, first-time therapy clients | Don't know who to trust or what therapy costs; stigma makes privacy essential | Word of mouth, hospital clinics, Instagram therapists, existing apps | [A-1](05-assumptions-risks-questions.md#a-1), [A-3](05-assumptions-risks-questions.md#a-3) |
-| Returning clients | Need continuity with one practitioner without rebooking each week | Ad-hoc WhatsApp arrangements with their therapist, paid by transfer | [A-4](05-assumptions-risks-questions.md#a-4) |
-| Psychologists | Need clients, scheduling, payment collection and a credible platform | Private practice, hospital jobs, referrals, social media | Practitioner interviews needed ([Q-1](05-assumptions-risks-questions.md#q-1)) |
-| Occupational therapists | Same as psychologists; few platforms list OT at all | Hospital and private practice | [A-6](05-assumptions-risks-questions.md#a-6) |
+| Adults seeking care (primary), urban, smartphone users, first-time therapy clients | Don't know who to trust or what therapy costs; stigma makes privacy essential | Word of mouth, hospital clinics, Instagram therapists, existing apps | [A-1](06-assumptions-risks-questions.md#a-1), [A-3](06-assumptions-risks-questions.md#a-3) |
+| Returning clients | Need continuity with one practitioner without rebooking each week | Ad-hoc WhatsApp arrangements with their therapist, paid by transfer | [A-4](06-assumptions-risks-questions.md#a-4) |
+| Psychologists | Need clients, scheduling, payment collection and a credible platform | Private practice, hospital jobs, referrals, social media | Practitioner interviews needed ([Q-1](06-assumptions-risks-questions.md#q-1)) |
+| Occupational therapists | Same as psychologists; few platforms list OT at all | Hospital and private practice | [A-6](06-assumptions-risks-questions.md#a-6) |
 | Eunoia admins and support | Must verify practitioners and resolve booking and refund issues with an audit trail | No tooling yet | Internal |
 
-Adults only at launch; minors need separate consent and guardian design ([Q-5](05-assumptions-risks-questions.md#q-5)).
+Adults only at launch; minors need separate consent and guardian design ([Q-5](06-assumptions-risks-questions.md#q-5)).
 
 ## Market and competitors
 
-Prices are the platforms' own published figures where found ([A-3](05-assumptions-risks-questions.md#a-3)).
+Prices are the platforms' own published figures where found ([A-3](06-assumptions-risks-questions.md#a-3)).
 
 | Competitor | What they do well | Gaps Eunoia can target | Pricing | Source |
 | :---- | :---- | :---- | :---- | :---- |
@@ -40,7 +40,7 @@ Prices are the platforms' own published figures where found ([A-3](05-assumption
 | TherapyOngo (formerly Cloud Therapy NG) | Per-minute billing; full refund if a therapist doesn't show | Per-minute model can feel transactional | From ₦400/minute | [cloudtherapy.ng](https://cloudtherapy.ng/) |
 | Blueroomcare | Video, voice, text and in-app messaging; HMO partnership (RelianceHMO) | Subscription plans rather than per-practitioner choice | Weekly plans (₦4,160/week Basic, unverified) | [TechCabal](https://techcabal.com/2022/06/20/blueroomcare-is-making-therapy-accessible-and-affordable-for-everyone/) |
 | Nguvu Health | Text, audio and video therapy; free screening | Little public information | Not found | [Pulse](https://www.pulse.ng/story/best-mental-health-platforms-nigeria-2025071623035510968) |
-| Substitutes: hospital clinics, private practices, free lines (for example MANI on WhatsApp) | Free or familiar | Waiting lists, stigma of attending in person, limited hours | Free to ₦80,000 per session (median ₦20,000 reported) | [A-3](05-assumptions-risks-questions.md#a-3) |
+| Substitutes: hospital clinics, private practices, free lines (for example MANI on WhatsApp) | Free or familiar | Waiting lists, stigma of attending in person, limited hours | Free to ₦80,000 per session (median ₦20,000 reported) | [A-3](06-assumptions-risks-questions.md#a-3) |
 
 ## Positioning and ship plan
 
@@ -59,15 +59,15 @@ Prices are the platforms' own published figures where found ([A-3](05-assumption
 
 ## Groundwork
 
-Settle these before or during the build. Each has an owner in [Open questions](05-assumptions-risks-questions.md#open-questions).
+Settle these before or during the build. Each has an owner in [Open questions](06-assumptions-risks-questions.md#open-questions).
 
 | ID | Item | Why | Status |
 | :---- | :---- | :---- | :---- |
-| GW-1 | Legal review under the Nigeria Data Protection Act 2023 and GAID 2025: lawful basis and consent for health data, privacy notice, data protection impact assessment, and cross-border transfer (hosting will be outside Nigeria) | Health data is sensitive personal data; transfers need adequacy or an approved instrument ([A-7](05-assumptions-risks-questions.md#a-7)) | Not started |
-| GW-2 | NDPC registration as a data controller of major importance, if Eunoia qualifies | Registration tiers and fees exist; health-sector placement unclear ([A-8](05-assumptions-risks-questions.md#a-8)) | Not started |
-| GW-3 | Practitioner verification checklist per profession: occupational therapists via the Medical Rehabilitation Therapists Board (licence renews every 31 December); psychologists via the applicable register | OT licensing is clear ([A-6](05-assumptions-risks-questions.md#a-6)); the statutory route for psychologists is not ([A-5](05-assumptions-risks-questions.md#a-5)) | Not started |
+| GW-1 | Legal review under the Nigeria Data Protection Act 2023 and GAID 2025: lawful basis and consent for health data, privacy notice, data protection impact assessment, and cross-border transfer (hosting will be outside Nigeria) | Health data is sensitive personal data; transfers need adequacy or an approved instrument ([A-7](06-assumptions-risks-questions.md#a-7)) | Not started |
+| GW-2 | NDPC registration as a data controller of major importance, if Eunoia qualifies | Registration tiers and fees exist; health-sector placement unclear ([A-8](06-assumptions-risks-questions.md#a-8)) | Not started |
+| GW-3 | Practitioner verification checklist per profession: occupational therapists via the Medical Rehabilitation Therapists Board (licence renews every 31 December); psychologists via the applicable register | OT licensing is clear ([A-6](06-assumptions-risks-questions.md#a-6)); the statutory route for psychologists is not ([A-5](06-assumptions-risks-questions.md#a-5)) | Not started |
 | GW-4 | Clinical governance lead appointed; risk-escalation protocol written; crisis contacts verified | Launch blocker in the source PRD | Not started |
-| GW-5 | Online test instruments approved, with licences. PHQ-9 and GAD-7 (English) are free to use ([A-9](05-assumptions-risks-questions.md#a-9)); others need licence checks | Licensing and validity | Not started |
+| GW-5 | Online test instruments approved, with licences. PHQ-9 and GAD-7 (English) are free to use ([A-9](06-assumptions-risks-questions.md#a-9)); others need licence checks | Licensing and validity | Not started |
 | GW-6 | Payment provider merchant account approved (business registration, KYC) | Needed before any live payment | Not started |
 | GW-7 | Video provider account and data-processing terms | Vendor assessment | Not started |
 | GW-8 | Brand checks: trademark, CAC business name, domain for "Eunoia" | From source PRD | Not started |
@@ -99,7 +99,7 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 
 ### Success metrics
 
-There's no baseline yet (new product). Targets are proposed for the **first 8 weeks of the pilot** and should be revisited with pilot data ([Q-8](05-assumptions-risks-questions.md#q-8)).
+There's no baseline yet (new product). Targets are proposed for the **first 8 weeks of the pilot** and should be revisited with pilot data ([Q-8](06-assumptions-risks-questions.md#q-8)).
 
 | Metric | Baseline | Target | Timeframe | How measured |
 | :---- | :---- | :---- | :---- | :---- |
