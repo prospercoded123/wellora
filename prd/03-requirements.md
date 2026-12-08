@@ -157,7 +157,7 @@ Planned right after pilot launch ([M12](05-delivery-plan.md#milestone-m12-ai-pra
 | <a id="nfr-14"></a>NFR-14 | Localisation | Times stored in UTC, shown in the user's timezone with label (default WAT); money stored as integer kobo, shown as ₦ | Unit tests |
 | <a id="nfr-15"></a>NFR-15 | Observability | Errors to Sentry with user ID only (no names or content); structured logs; alerts for webhook failures, job failures and payment mismatches | Alert test |
 | <a id="nfr-16"></a>NFR-16 | Compliance | NDPA 2023/GAID 2025 obligations from the legal review are met before real client data is collected ([GW-1](01-overview.md#groundwork)) | Legal sign-off |
-| <a id="nfr-17"></a>NFR-17 | Scalability | Handles 10x pilot load (1,500 sessions/month, ~500 concurrent chat connections) with no redesign; scaling beyond one API instance needs only a Socket.IO adapter | Load test at 10x |
+| <a id="nfr-17"></a>NFR-17 | Scalability | Handles 10x pilot load (1,500 sessions/month, ~500 concurrent chat connections) with no redesign; scaling beyond one API instance needs only the Socket.IO Redis adapter | Load test at 10x |
 | <a id="nfr-18"></a>NFR-18 | AI performance | Recommendations return within 6 s at p95; if an AI service fails or takes over 10 s, the client is shown filter-based results instead | Load test with mocked slow and failing providers |
 
 ## Use case diagram

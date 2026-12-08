@@ -17,7 +17,8 @@ flowchart LR
   subgraph Railway["Railway (EU West, Amsterdam)"]
     WEB["Web app (Next.js)"]
     API["API (Fastify + Socket.IO)"]
-    WRK["Worker (pg-boss jobs)"]
+    WRK["Worker (BullMQ jobs)"]
+    RD[("Redis: jobs and cache")]
     DB[("PostgreSQL")]
   end
 
@@ -39,6 +40,8 @@ flowchart LR
   P -.->|"WebSocket chat"| API
   API --> DB
   WRK --> DB
+  API -->|"outbox relay, cache, rate limits"| RD
+  WRK -->|"take jobs"| RD
   API -->|"checkout, refunds, subaccounts"| PS
   PS -->|"webhooks"| API
   API -->|"create rooms, tokens"| DY
@@ -62,7 +65,8 @@ flowchart LR
 | Web (Next.js) | All screens for clients, practitioners and admins; public pages rendered on the server | Talks only to the API; holds no secrets except public keys |
 | API (Fastify) | Business rules, auth (Better Auth), REST endpoints, Socket.IO chat, webhook receivers | The only service that writes to the database on user request |
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
-| PostgreSQL | System of record, including job queue (pg-boss) | Accessed only by API and worker |
+| PostgreSQL | System of record, including the job outbox table | Accessed only by API and worker; always wins over the cache |
+| Redis | BullMQ job queue, short-lived cache (directory, slot lists), rate-limit counters; later the Socket.IO adapter | `noeviction` with persistence; every cache key has an expiry time; memory alert at 70% |
 | Paystack | Card payments, split settlement, saved-card charges, refunds, subaccounts | Behind `PaymentProvider` interface |
 | Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
 | Resend | Transactional email | Behind `EmailProvider` interface |
@@ -642,6 +646,8 @@ erDiagram
 | Webhooks in | `POST /webhooks/paystack`: verify `x-paystack-signature` (HMAC-SHA512 of raw body with secret key), then re-verify the transaction via Paystack's verify endpoint before acting · `POST /webhooks/daily`: verify Daily's webhook signature; dedupe on event type + session ID |
 | Outbound | Paystack: initialize transaction (with `subaccount`), charge authorization, refund, create subaccount, resolve account number · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Resend: send email |
 
+**Job outbox rule:** any job that must not be lost (room creation, outcome check, reminders, monthly charge, refund) is written to an outbox table in the same Postgres transaction as the change that needs it. A relay moves outbox rows into BullMQ and marks them sent; BullMQ job IDs come from the outbox row, so a job pushed twice runs once.
+
 **Webhook processing rule:** store every incoming event (provider, event ID, payload hash) first; process inside a transaction; a unique constraint on the provider event ID makes duplicates no-ops; respond 200 only after storing.
 
 ## User flows
@@ -811,6 +817,9 @@ flowchart TD
 | <a id="up-45"></a>UP-45 | Embedding model changes or is retired | Old and new vectors don't compare | Model version stored per vector; re-embed all profiles in a job before switching | [M12-T1](05-delivery-plan.md#m12-t1) |
 | <a id="up-46"></a>UP-46 | Abuse or a bug runs up AI costs | Budget overrun | Per-user limit (e.g. 5 matches per day); monthly budget cap with alert; kill switch | [M12-T2](05-delivery-plan.md#m12-t2), [M12-T6](05-delivery-plan.md#m12-t6) |
 | <a id="up-47"></a>UP-47 | OpenRouter routes a request to a provider that keeps data | Privacy breach | Adapter always sends `zdr: true` and `data_collection: "deny"`; test asserts both on every request | [M12-T2](05-delivery-plan.md#m12-t2) |
+| <a id="up-48"></a>UP-48 | A booking is saved but its job never reaches the queue, or Redis is down | Missing room, reminder, outcome or charge | Outbox in the same transaction; relay retries until Redis is back; reconciliation jobs check for confirmed bookings without rooms or outcomes | [M1-T4](05-delivery-plan.md#m1-t4) |
+| <a id="up-49"></a>UP-49 | Redis memory fills up | Jobs and cache writes fail | Every cache key has an expiry; alert at 70% memory; split the cache into its own Redis if it grows | [M1-T4](05-delivery-plan.md#m1-t4), [M1-T9](05-delivery-plan.md#m1-t9) |
+| <a id="up-50"></a>UP-50 | Cache shows a slot or profile that has changed | Client sees outdated availability | Short expiry (60 s); cache cleared on booking and availability changes; booking always re-checked in Postgres | [M3-T3](05-delivery-plan.md#m3-t3) |
 
 ## Security, privacy, and compliance
 
@@ -849,7 +858,7 @@ Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy no
 - **Errors:** Sentry on web, API and worker; personal data scrubbing on.
 - **Metrics and alerts:** webhook failures, Paystack verify failures, unreconciled payments older than 1 hour, job queue delay over 10 minutes, failed monthly charges, Daily room creation errors, uptime checks on web and API health endpoints. Alerts go to a team email/Slack channel.
 - **Deploys:** GitHub → Railway, staging first, then production after checks pass. Rollback is redeploying the previous build. Database migrations follow expand-then-contract so the previous build keeps working.
-- **Backups:** daily Postgres backups (Railway), 14-day retention, plus a weekly logical dump to the storage bucket; restore drill before launch.
+- **Backups:** Redis holds only queue state and cache, rebuildable from Postgres and the outbox; daily Postgres backups (Railway), 14-day retention, plus a weekly logical dump to the storage bucket; restore drill before launch.
 - **Runbooks:** payment mismatch, Daily outage, practitioner suspension, data deletion request, security incident ([M10-T2](05-delivery-plan.md#m10-t2)).
 
 ## Testing strategy

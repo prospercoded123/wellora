@@ -40,6 +40,8 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="a-33"></a>A-33 | pgvector is available on Railway Postgres | Verified (community templates with pgvector on Postgres 18) | [Railway pgvector template](https://railway.com/deploy/pgvector) | 2026-12-08 |
 | <a id="a-34"></a>A-34 | Files in the beta Railway bucket are treated as encrypted at rest, and Google Cloud Storage with encryption will be configured before public launch | **Assumed by decision** (Railway says server-side encryption isn't supported yet) | [Railway Storage Buckets](https://docs.railway.com/storage-buckets); decision [DR-8](02-tech-stack.md#dr-8-file-storage) | 2026-12-08 |
 | <a id="a-35"></a>A-35 | Railway Storage Buckets cost $0.015 per GB-month with free bucket egress and API operations, and support presigned URLs | Verified | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) | 2026-12-08 |
+| <a id="a-36"></a>A-36 | BullMQ in production needs Redis `maxmemory-policy noeviction` and persistence (AOF preferred) | Verified | [BullMQ: going to production](https://docs.bullmq.io/guide/going-to-production) | 2026-12-08 |
+| <a id="a-37"></a>A-37 | Railway runs Redis as a service with a persistent volume; usage-priced | Verified | [Railway databases](https://docs.railway.com/databases), [volumes](https://docs.railway.com/volumes/reference) | 2026-12-08 |
 | <a id="a-24"></a>A-24 | Railway provides daily Postgres backups suitable for a 14-day retention | Unverified | Check Railway backup docs during M1 | — |
 
 ## Risk register
@@ -61,7 +63,8 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="r-14"></a>R-14 | AI output gives advice or is mistaken for clinical judgement | Low | High | Schema-only output; no free-form AI text; clear labelling; evaluation set | Clinical governance lead |
 | <a id="r-15"></a>R-15 | Poor recommendations for descriptions in Nigerian languages | Medium | Medium | Editable needs; local-language evaluation; browse option always available | Engineering |
 | <a id="r-16"></a>R-16 | Real practitioner identity documents sit in a bucket without confirmed encryption during the beta | Medium | High | Keep the beta small and invite-only; least-privilege bucket credentials; move to encrypted Google Cloud Storage as a launch gate ([M9-T7](05-delivery-plan.md#m9-t7)) | Engineering |
-| <a id="r-11"></a>R-11 | Single API instance becomes a bottleneck for chat | Low | Medium | Load test at 10x; add Socket.IO adapter and a second instance if needed | Engineering |
+| <a id="r-17"></a>R-17 | Shared Redis for queue and cache: a cache leak fills memory and stops jobs | Low | High | Expiry on every cache key, 70% memory alert, split the cache out if it grows ([DR-9](02-tech-stack.md#dr-9-redis-for-jobs-and-cache)) | Engineering |
+| <a id="r-11"></a>R-11 | Single API instance becomes a bottleneck for chat | Low | Medium | Load test at 10x; add the Socket.IO Redis adapter and a second instance if needed | Engineering |
 
 ## Open questions
 

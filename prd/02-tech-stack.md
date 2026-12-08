@@ -13,7 +13,8 @@ Approved by user: **yes, 8 December 2026** (core stack, Paystack, Daily, phased 
 | API | Node.js with Fastify, Zod validation, REST + Socket.IO for chat | Lightweight, fast, first-class TypeScript; one long-running process can hold WebSockets | NestJS (more structure, slower to start); Express (older, slower) |
 | Real-time chat | Socket.IO on the API server, Postgres as the message store | No per-message vendor fees, data stays in our database, simple to scale to the pilot | Ably (free 6M messages/month, but chat content passes through a third party), Supabase Realtime |
 | Database | PostgreSQL on Railway using an image with the pgvector extension (e.g. `pgvector/pgvector`), Drizzle ORM | Relational data (bookings, payments, ledger) needs transactions; pgvector adds vector search for AI recommendations in the same database | Neon (good free tier, separate vendor), Supabase |
-| Background jobs | pg-boss (job queue in Postgres) | Reminders, monthly charges, retries and expiry checks with no extra Redis service | BullMQ + Redis (another service to run and pay for) |
+| Background jobs | BullMQ on Redis, run by a separate worker service | Reminders, monthly charges, retries, outcome checks and expiry jobs, with delays, retries and a ready-made dashboard; the same Redis also serves as cache ([DR-9](#dr-9-redis-for-jobs-and-cache)) | pg-boss (jobs in Postgres; no extra service, but no shared cache) |
+| Cache and shared state | Redis on Railway (one instance, persistent volume) | Caches directory and slot lists, stores rate-limit counters, and later lets Socket.IO run on more than one API instance | None (everything from Postgres) |
 | Auth | Better Auth (open source, runs in our API, stores users in our Postgres) | No per-user fees; roles (client, practitioner, admin); 2FA for admins; user data stays in our database | Clerk (free to 50k users, but identity data held by a US vendor; MFA needs the $25 Pro plan) |
 | File storage | Railway Storage Buckets (S3-compatible), private, presigned URLs for upload and download. **Beta only:** move to Google Cloud Storage with encryption at rest before public launch ([DR-8](#dr-8-file-storage)) | Same platform and bill as everything else; free egress; holds practitioner documents and certificates | Cloudflare R2, AWS S3 |
 | PDF certificates | `@react-pdf/renderer` in the API | Generates certificate PDFs in code, no service | A PDF API service |
@@ -85,7 +86,7 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Context:** text-only chat between a client and their booked practitioner; history kept until the client deletes their account.
 - **Options:** Socket.IO on our API; Ably; Pusher (free tier: 100 concurrent connections).
 - **Decision (approved):** Socket.IO, messages stored in Postgres.
-- **Consequences:** no vendor sees chat content and no per-message cost. We own reconnection and delivery logic (Socket.IO handles most of it). Running more than one API instance later needs a Socket.IO adapter (Postgres or Redis).
+- **Consequences:** no vendor sees chat content and no per-message cost. We own reconnection and delivery logic (Socket.IO handles most of it). Running more than one API instance later needs the Socket.IO Redis adapter, using the Redis we already run.
 
 ### DR-3: Video provider
 - **Context:** video runs inside Eunoia through an SDK; a private room per booking; attendance data for automatic outcomes; budget under $100/month.
@@ -123,6 +124,15 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Decision (approved by the user, 8 December 2026):** Railway Storage Buckets for the beta, with private access through short-lived presigned URLs and no app-level encryption. Before public launch, move to Google Cloud Storage with encryption at rest configured ([A-34](06-assumptions-risks-questions.md#a-34)).
 - **Consequences:** one fewer vendor during the beta. Railway doesn't yet offer server-side encryption, so beta documents are treated as if the bucket encrypts them; the move to Google Cloud Storage is a launch gate ([M9-T7](05-delivery-plan.md#m9-t7), [R-16](06-assumptions-risks-questions.md#r-16)). Storage sits behind a `FileStorage` interface (S3 API) so the move is a configuration and data copy, not a rewrite.
 
+### DR-9: Redis for jobs and cache
+- **Context:** the worker needs a job queue with delays and retries, and the app will need a cache sooner or later.
+- **Options:** pg-boss in Postgres; BullMQ on Redis; both.
+- **Decision (approved by the user, 8 December 2026):** BullMQ on one Railway Redis instance for jobs, also used as the cache and for rate-limit counters.
+- **Consequences:**
+  - BullMQ needs Redis set to `noeviction` with persistence on ([BullMQ docs](https://docs.bullmq.io/guide/going-to-production)). A cache normally wants keys evicted when memory fills, so on this shared instance every cache key must have an expiry time, and memory is alerted at 70%. If the cache grows, split it into a second Redis with `allkeys-lru`.
+  - A booking (in Postgres) and its follow-up job (in Redis) can't be saved in one transaction. So jobs that must not be lost (room creation, outcome check, monthly charge, refund) are written to an **outbox table** in the same Postgres transaction, and a relay moves them into BullMQ. Reconciliation jobs catch anything missed ([UP-48](04-architecture.md#up-48)).
+  - Postgres stays the source of truth. Booking holds and availability are always checked in Postgres, never only in the cache.
+
 ## Estimated running cost
 
 Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x = 1,500 sessions/month.
@@ -133,10 +143,11 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | Daily video | $0–20 | ~$560 | 15,000 vs 150,000 participant-minutes; 10k free |
 | Resend | $0 | $20 | Free until >100 emails/day |
 | Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
+| Railway Redis (jobs, cache) | ~$3–10 | ~$10–20 | Small instance plus a persistent volume; usage-priced |
 | Sentry, PostHog | $0 | $0–30 | Free tiers |
 | Domain | ~$2 | ~$2 | |
 | OpenRouter + Gemini Embedding | ~$1–5 | ~$10–30 | Short texts; embedding at $0.15/1M tokens is negligible; language-model cost depends on the model chosen ([Q-14](06-assumptions-risks-questions.md#q-14)); per-user rate limit and monthly budget cap |
-| **Total** | **≈ $26–65** | **≈ $650–740** | Paystack fees are per transaction, taken from revenue |
+| **Total** | **≈ $30–75** | **≈ $660–760** | Paystack fees are per transaction, taken from revenue |
 
 At 10x, video dominates cost: about $0.40 per session against session prices of roughly ₦20,000 (median reported, [A-3](06-assumptions-risks-questions.md#a-3)). That's affordable from commission, but it's the line to watch. Pricing is the section most likely to change; re-check before launch.
 

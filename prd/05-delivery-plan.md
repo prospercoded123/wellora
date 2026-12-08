@@ -56,14 +56,15 @@ Acceptance: a merge reaches staging without manual steps; rollback restores the 
 ### M1-T4 Database and migrations (M)
 - [ ] M1-T4.1 Drizzle schema for users, profiles, audit log, notifications (other entities added by their milestones)
 - [ ] M1-T4.2 Migration workflow (expand then contract), seed script with fake data
-- [ ] M1-T4.3 pg-boss set up in the worker
+- [ ] M1-T4.3 Redis service on Railway (`noeviction`, persistence on) and BullMQ in the worker; Bull Board dashboard behind admin login
 - [ ] M1-T4.4 Shared helpers: money as integer kobo, times in UTC with timezone display ([NFR-14](03-requirements.md#nfr-14))
-Acceptance: migrations run in CI and on deploy; seed produces a usable dev environment.
+- [ ] M1-T4.5 Outbox table and relay into BullMQ, with job IDs from outbox rows ([UP-48](04-architecture.md#up-48)); cache helper that refuses keys without an expiry ([UP-49](04-architecture.md#up-49))
+Acceptance: migrations run in CI and on deploy; seed produces a usable dev environment; with Redis stopped, outbox rows wait and are delivered once it restarts (test).
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
 - [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies
-- [ ] M1-T5.2 Rate limiting and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
+- [ ] M1-T5.2 Rate limiting (counters in Redis) and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
 - [ ] M1-T5.3 Roles (client, practitioner, admin); 2FA required for admins
 - [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](04-architecture.md#up-22))
 - [ ] M1-T5.5 Tests for each flow
@@ -87,7 +88,7 @@ Acceptance: audit rows can't be updated or deleted through the app.
 ### M1-T8 Notification service (S)
 - [ ] M1-T8.1 `EmailProvider` interface + Resend adapter; templates
 - [ ] M1-T8.2 In-app notifications table and bell UI
-- [ ] M1-T8.3 Send through a pg-boss queue with retries; daily-cap counter with alert at 80% ([UP-29](04-architecture.md#up-29))
+- [ ] M1-T8.3 Send through a BullMQ queue with retries; daily-cap counter with alert at 80% ([UP-29](04-architecture.md#up-29))
 - [ ] M1-T8.4 Content rules: no health or message content in any notification ([FR-52](03-requirements.md#fr-52))
 Acceptance: a failed send retries and is visible in job metrics.
 
@@ -96,6 +97,7 @@ Acceptance: a failed send retries and is visible in job metrics.
 - [ ] M1-T9.1 Sentry in web, API, worker with data scrubbing
 - [ ] M1-T9.2 pino structured logs with redaction list ([NFR-8](03-requirements.md#nfr-8))
 - [ ] M1-T9.3 Uptime checks; job-delay alert ([UP-36](04-architecture.md#up-36))
+- [ ] M1-T9.4 Redis memory alert at 70% and queue-depth metrics ([UP-49](04-architecture.md#up-49))
 Acceptance: a test error appears in Sentry without personal data; a redaction test passes.
 
 <a id="m1-t10"></a>
@@ -209,6 +211,7 @@ Acceptance: [FR-8](03-requirements.md#fr-8) criteria pass.
 - [ ] M3-T3.1 Query only approved, non-expired, published practitioners
 - [ ] M3-T3.2 Filters: service, specialty, language, availability window, fee range
 - [ ] M3-T3.3 Empty states and "no match" suggestions
+- [ ] M3-T3.4 Cache directory results and slot lists in Redis for 60 s; clear on booking and availability changes ([UP-50](04-architecture.md#up-50))
 Acceptance: [FR-9](03-requirements.md#fr-9) criteria pass.
 
 <a id="m3-t4"></a>
