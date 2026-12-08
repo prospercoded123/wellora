@@ -197,7 +197,7 @@ Treat mental-health information as highly sensitive. Before launch, obtain quali
 
 # **12\. Business model and pricing**
 
-Revenue comes from client session and test fees. Eunoia takes a fixed commission on each paid session and test, deducted at payment through Paystack split payments; the rest is settled to the practitioner's bank account on Paystack's settlement schedule. Sponsored access and group programs may follow later; practitioner subscriptions are not planned. Set the commission rate before launch and show it to practitioners at onboarding. Show clients the full service price and any sponsor coverage before booking.
+Revenue comes from client session and test fees. All payments land in Eunoia's Paystack balance; Eunoia keeps a fixed commission on each paid session and test, and pays the practitioner's share by Paystack Transfer after the session's refund window closes. Sponsored access and group programs may follow later; practitioner subscriptions are not planned. Set the commission rate before launch and show it to practitioners at onboarding. Show clients the full service price and any sponsor coverage before booking.
 
 Clients pay per service: once per single booking or test, or monthly for a recurring schedule covering that month's sessions. Refunds follow the published refund policy below and are reviewed and processed by administrators, back to the original payment method.
 
@@ -272,7 +272,7 @@ Set numeric targets after baseline research and pilot data. Do not treat session
 * Initial launch cities and whether remote psychology, occupational therapy, and online testing will be available nationwide from day one.  
 * In-house verification checklist, responsible approvers, re-verification cadence, and credential evidence for psychologists and occupational therapists; confirm requirements against current professional rules before launch.  
 * Zoom plan and number of licensed seats (one per active practitioner), and Zoom vendor/privacy review.  
-* Confirm Paystack as the payment provider (card payments, saved cards for monthly charges, split payments, refunds), its fees, and supported payment methods.  
+* Confirm Paystack as the payment provider (card payments, saved cards for monthly charges, refunds, transfers for practitioner payouts), its fees, and supported payment methods.  
 * Clinical governance ownership, staffing hours, and crisis escalation coverage.  
 * Client service pricing, Eunoia's commission rate, sponsor eligibility, and any reduced-fee pathway.  
 * Whether adults-only launch is appropriate; requirements for minors, guardians, and online psychological testing for minors need separate design and review.

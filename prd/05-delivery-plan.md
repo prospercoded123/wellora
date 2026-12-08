@@ -175,9 +175,9 @@ Acceptance: unit tests for slot generation across timezones and DST-free WAT.
 <a id="m2-t8"></a>
 ### M2-T8 Payout account (S)
 - [ ] M2-T8.1 Bank list and account-number resolution via Paystack ([UP-34](04-architecture.md#up-34))
-- [ ] M2-T8.2 Create Paystack subaccount with Eunoia's commission percentage on the manual payout schedule, or a transfer recipient on the fallback route ([M13-T0](#m13-t0)) ([Q-3](06-assumptions-risks-questions.md#q-3))
-- [ ] M2-T8.3 Block publication until a subaccount exists
-Acceptance: a test-mode subaccount is created and stored.
+- [ ] M2-T8.2 Create a Paystack transfer recipient for the verified account
+- [ ] M2-T8.3 Block publication until a transfer recipient exists
+Acceptance: a test-mode transfer recipient is created and stored.
 
 <a id="m2-t9"></a>
 ### M2-T9 Practitioner dashboard and admin practitioner list (S)
@@ -238,8 +238,8 @@ Acceptance: event schema review shows no sensitive properties.
 ## Milestone M4: Booking and payments
 
 **Goal:** clients book and pay for single sessions and tests; money is always correct.
-**Definition of done:** end-to-end booking with Paystack test cards, split recorded, confirmations sent, cancellations and refunds working, daily reconciliation clean.
-**Depends on:** M1, M2 (subaccounts, availability); Paystack test keys; refund policy text ([GW-9](01-overview.md#groundwork)).
+**Definition of done:** end-to-end booking with Paystack test cards, commission and practitioner share recorded, confirmations sent, cancellations and refunds working, daily reconciliation clean.
+**Depends on:** M1, M2 (payout recipients, availability); Paystack test keys; refund policy text ([GW-9](01-overview.md#groundwork)).
 **Covers:** [FR-12](03-requirements.md#fr-12)–[FR-18](03-requirements.md#fr-18), [FR-23](03-requirements.md#fr-23), [FR-44](03-requirements.md#fr-44), [FR-50](03-requirements.md#fr-50), [UP-1](04-architecture.md#up-1)–[UP-5](04-architecture.md#up-5), [UP-14](04-architecture.md#up-14)
 
 <a id="m4-t1"></a>
@@ -251,11 +251,11 @@ Acceptance: event schema review shows no sensitive properties.
 Acceptance: [FR-12](03-requirements.md#fr-12) and [FR-13](03-requirements.md#fr-13) criteria pass; a concurrent test with 20 parallel requests yields exactly one hold.
 
 <a id="m4-t2"></a>
-### M4-T2 Paystack checkout with split (M)
+### M4-T2 Paystack checkout (M)
 - [ ] M4-T2.1 `PaymentProvider` interface + Paystack adapter
-- [ ] M4-T2.2 Initialize transaction with practitioner subaccount; record expected commission and share
+- [ ] M4-T2.2 Initialize transaction; record commission ([Q-3](06-assumptions-risks-questions.md#q-3)) and practitioner share
 - [ ] M4-T2.3 Return page that calls verify
-Acceptance: test-mode payment shows correct split in Paystack dashboard and in our records.
+Acceptance: a test-mode payment is recorded with the correct commission and practitioner share.
 
 <a id="m4-t3"></a>
 ### M4-T3 Payment webhooks and verification (M)
@@ -413,7 +413,7 @@ Acceptance: after client deletion, their messages are gone for both sides.
 
 **Goal:** clients keep a regular slot and pay monthly without rebooking.
 **Definition of done:** schedules create reserved bookings; monthly charges run idempotently; failures retry and pause; changes and cancellations work.
-**Depends on:** M4; confirmation that Paystack split works with charge-authorization ([Q-10](06-assumptions-risks-questions.md#q-10)).
+**Depends on:** M4.
 **Covers:** [FR-19](03-requirements.md#fr-19)–[FR-22](03-requirements.md#fr-22), [FR-70](03-requirements.md#fr-70)–[FR-77](03-requirements.md#fr-77), [UP-11](04-architecture.md#up-11)–[UP-13](04-architecture.md#up-13), [UP-32](04-architecture.md#up-32), [UP-51](04-architecture.md#up-51)–[UP-56](04-architecture.md#up-56)
 
 <a id="m7-t1"></a>
@@ -426,8 +426,8 @@ Acceptance: [FR-19](03-requirements.md#fr-19) criteria pass.
 
 <a id="m7-t2"></a>
 ### M7-T2 Monthly billing job (M)
-- [ ] M7-T2.1 One delayed BullMQ job per schedule, set for 3 days before the period's first session; the notice job runs 2 days before that ({fr(70)})
-- [ ] M7-T2.4 Job re-checks schedule status and that the period is unpaid inside the idempotency lock, then charges the saved card with the practitioner split ({up(55)}, {up(56)})
+- [ ] M7-T2.1 One delayed BullMQ job per schedule, set for 3 days before the period's first session; the notice job runs 2 days before that ([FR-70](03-requirements.md#fr-70))
+- [ ] M7-T2.4 Job re-checks schedule status and that the period is unpaid inside the idempotency lock, then charges the saved card ([UP-55](04-architecture.md#up-55), [UP-56](04-architecture.md#up-56))
 - [ ] M7-T2.2 Idempotency key per schedule + period; unique constraint ([UP-32](04-architecture.md#up-32))
 - [ ] M7-T2.3 On success: confirm the period's sessions, send a receipt, queue the next charge job
 Acceptance: [FR-20](03-requirements.md#fr-20) criteria pass; running the job twice charges once (test).
@@ -512,15 +512,15 @@ Acceptance: [FR-39](03-requirements.md#fr-39) criteria pass.
 
 **Goal:** practitioners are paid for completed sessions once the refund window closes, and can see exactly what they've earned and can withdraw.
 **Definition of done:** every paid session creates an earning that moves through its stages automatically; practitioners withdraw or use weekly auto-payout; failures and refunds are handled; admins control the window and minimum.
-**Depends on:** M4 (payments, refunds), M5 (session outcomes); Paystack answers to [Q-18](06-assumptions-risks-questions.md#q-18); Manual Payout Account approved (preferred route).
-**Covers:** [FR-14](03-requirements.md#fr-14), [FR-43](03-requirements.md#fr-43), [FR-79](03-requirements.md#fr-79)–[FR-86](03-requirements.md#fr-86), [UP-14](04-architecture.md#up-14), [UP-58](04-architecture.md#up-58)–[UP-63](04-architecture.md#up-63)
+**Depends on:** M4 (payments, refunds), M5 (session outcomes); registered Paystack business account.
+**Covers:** [FR-14](03-requirements.md#fr-14), [FR-43](03-requirements.md#fr-43), [FR-79](03-requirements.md#fr-79)–[FR-86](03-requirements.md#fr-86), [NFR-19](03-requirements.md#nfr-19), [UP-14](04-architecture.md#up-14), [UP-58](04-architecture.md#up-58)–[UP-63](04-architecture.md#up-63)
 
 <a id="m13-t0"></a>
-### M13-T0 Confirm the payout route with Paystack (S, do first)
-- [ ] M13-T0.1 Ask Paystack the three questions in [Q-18](06-assumptions-risks-questions.md#q-18)
-- [ ] M13-T0.2 Apply for the Manual Payout Account if the preferred route works; otherwise choose the Transfers fallback ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts))
-- [ ] M13-T0.3 If holds are capped, set a booking-horizon limit ([UP-61](04-architecture.md#up-61))
-Acceptance: route chosen and recorded in DR-10 before M13-T4 starts.
+### M13-T0 Set up Paystack for payouts (S, do first)
+- [ ] M13-T0.1 Request the Manual Payout Account (Settings → Accounts) and ask Paystack support to switch to manual payouts ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts))
+- [ ] M13-T0.2 Disable transfer OTP (two-step, code to the business owner) and register the transfer approval URL
+- [ ] M13-T0.3 Ask Paystack whether the 60-day transfer rule applies in Nigeria ([Q-18](06-assumptions-risks-questions.md#q-18), [UP-61](04-architecture.md#up-61))
+Acceptance: the dashboard payout schedule shows "Settled to Balance"; a test-mode transfer passes through the approval URL.
 
 <a id="m13-t1"></a>
 ### M13-T1 Earnings ledger (M)
@@ -542,14 +542,15 @@ Acceptance: [FR-81](03-requirements.md#fr-81) criteria pass.
 
 <a id="m13-t4"></a>
 ### M13-T4 Withdraw and auto-payout (M)
-- [ ] M13-T4.1 `PayoutProvider` interface with the route chosen in M13-T0
+- [ ] M13-T4.1 `PayoutProvider` interface with a Paystack Transfers adapter
 - [ ] M13-T4.2 Withdraw: minimum check, one payout in progress per practitioner, idempotency key ([FR-82](03-requirements.md#fr-82), [UP-58](04-architecture.md#up-58))
 - [ ] M13-T4.3 Weekly auto-payout job per practitioner ([FR-83](03-requirements.md#fr-83))
+- [ ] M13-T4.4 Transfer approval endpoint: approve only transfers matching a pending payout; daily payout cap with alert ([NFR-19](03-requirements.md#nfr-19))
 Acceptance: [FR-82](03-requirements.md#fr-82) and [FR-83](03-requirements.md#fr-83) criteria pass; concurrent withdraw test creates one payout.
 
 <a id="m13-t5"></a>
 ### M13-T5 Payout results and failures (S)
-- [ ] M13-T5.1 Webhooks for payout success and failure; failure returns the amount to Available ([FR-85](03-requirements.md#fr-85), [UP-59](04-architecture.md#up-59))
+- [ ] M13-T5.1 Transfer webhooks (success, failure, reversal); failure returns the amount to Available ([FR-85](03-requirements.md#fr-85), [UP-59](04-architecture.md#up-59))
 - [ ] M13-T5.2 Re-check processing payouts after 1 hour ([UP-60](04-architecture.md#up-60))
 - [ ] M13-T5.3 Bank detail change: re-verify, email confirmation, 24-hour payout hold
 Acceptance: [FR-85](03-requirements.md#fr-85) criteria pass.

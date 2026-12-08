@@ -42,7 +42,7 @@ flowchart LR
   WRK --> DB
   API -->|"outbox relay, cache, rate limits"| RD
   WRK -->|"take jobs"| RD
-  API -->|"checkout, refunds, subaccounts"| PS
+  API -->|"checkout, refunds, transfers"| PS
   PS -->|"webhooks"| API
   API -->|"create rooms, tokens"| DY
   DY -->|"attendance webhooks"| API
@@ -67,7 +67,7 @@ flowchart LR
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
 | PostgreSQL | System of record, including the job outbox table | Accessed only by API and worker; always wins over the cache |
 | Redis | BullMQ job queue, short-lived cache (directory, slot lists), rate-limit counters; later the Socket.IO adapter | `noeviction` with persistence; every cache key has an expiry time; memory alert at 70% |
-| Paystack | Card payments, split settlement, saved-card charges, refunds, subaccounts | Behind `PaymentProvider` interface |
+| Paystack | Card payments into Eunoia's balance, saved-card charges, refunds, transfers to practitioners, transfer approval callbacks | Behind `PaymentProvider` and `PayoutProvider` interfaces |
 | Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
 | Resend | Transactional email | Behind `EmailProvider` interface |
 | Storage bucket | Practitioner evidence documents and certificates (Railway Storage Bucket in beta; Google Cloud Storage from launch) | Private bucket behind a `FileStorage` interface; access only through short-lived presigned URLs |
@@ -120,8 +120,8 @@ sequenceDiagram
   alt Account name does not resolve
     API-->>Web: Reject, ask to fix details
   else Account valid
-    API->>PS: Create subaccount with commission
-    API->>DB: Store subaccount code, publish profile
+    API->>PS: Create transfer recipient
+    API->>DB: Store recipient code, publish profile
   end
   Note over Wk,DB: Daily job hides the practitioner when the licence expires
 ```
@@ -141,7 +141,7 @@ sequenceDiagram
   Client->>Web: Choose practitioner and slot
   Web->>API: POST /bookings with idempotency key
   API->>DB: Hold slot for 10 minutes
-  API->>PS: Initialize transaction with practitioner subaccount
+  API->>PS: Initialize transaction
   API-->>Web: Checkout URL
   Client->>PS: Pay on Paystack checkout
   PS-->>API: charge.success webhook
@@ -267,7 +267,7 @@ sequenceDiagram
   Note over Wk: One delayed job per schedule, set for 3 days before the period's first session
   Wk-->>Client: Notice 2 days before charge with amount and card
   Wk->>DB: Claim schedule and period with idempotency key
-  Wk->>PS: Charge saved card with practitioner split
+  Wk->>PS: Charge saved card
   alt Charge succeeds
     PS-->>Wk: Success
     Wk->>DB: Confirm the period's sessions, queue next charge job
@@ -380,7 +380,9 @@ sequenceDiagram
   Prac->>Web: Press Withdraw (or weekly auto-payout job starts here)
   Web->>API: POST payout with idempotency key
   API->>DB: Check available is at least minimum and no payout in progress, lock amount
-  API->>PS: Release manual payout to subaccount, or Transfer on the fallback route
+  API->>PS: Create Transfer to practitioner's recipient
+  PS->>API: Transfer approval check
+  API-->>PS: Approve only if it matches the pending payout
   PS-->>API: Payout succeeded or failed webhook
   alt Succeeded
     API->>DB: Shares marked Paid out, deduct any owed amount
@@ -444,7 +446,7 @@ erDiagram
     string status "invited, pending, approved, suspended, expired, rejected"
     date licence_expires_on
     string[] session_languages "ISO codes: en, pcm, yo, ig, ha; GIN index"
-    string paystack_subaccount
+    string paystack_recipient_code
   }
   VERIFICATION_RECORD {
     uuid id PK
@@ -695,7 +697,7 @@ erDiagram
     string provider_ref UK
   }
   PAYOUT_SETTINGS {
-    int refund_window_days "admin set, proposed 3"
+    int refund_window_days "admin set, 1 to 7, proposed 3"
     int min_payout_kobo "admin set, proposed 500000"
   }
 ```
@@ -733,13 +735,13 @@ erDiagram
 | Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` |
 | Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses the session cookie; each socket joins only rooms for its own conversations |
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
-| Payouts | `GET /v1/practitioner/earnings` · `POST /v1/practitioner/payouts` (Idempotency-Key) · `PUT /v1/practitioner/payout-preferences` (weekly auto-payout) · admin `PUT /v1/admin/payout-settings` · webhook events for payout or transfer success and failure |
+| Payouts | `GET /v1/practitioner/earnings` · `POST /v1/practitioner/payouts` (Idempotency-Key) · `PUT /v1/practitioner/payout-preferences` (weekly auto-payout) · admin `PUT /v1/admin/payout-settings` · `POST /webhooks/paystack/transfer-approval` (approve only ledger-matched transfers) · transfer success, failure and reversal webhooks |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
 | Reviews | `POST /v1/bookings/:id/review` · `PATCH /v1/reviews/:id` (within 14 days) · `GET /v1/practitioners/:id/reviews` · `POST /v1/reviews/:id/report` · admin `POST /v1/admin/reviews/:id/moderation` |
 | AI recommendations | `POST /v1/ai-consent` · `POST /v1/match` (description in, editable needs and results out; raw text discarded after the request) · `POST /v1/recommendations/:id/report` · admin `PUT /v1/admin/ai-settings` (kill switch) |
 | Admin | `POST /v1/admin/invitations` · `GET /v1/admin/practitioners/:id/verification` · `POST /v1/admin/practitioners/:id/decision` · `GET /v1/admin/reconciliation?date=` · `GET /v1/admin/audit-log` |
 | Webhooks in | `POST /webhooks/paystack`: verify `x-paystack-signature` (HMAC-SHA512 of raw body with secret key), then re-verify the transaction via Paystack's verify endpoint before acting · `POST /webhooks/daily`: verify Daily's webhook signature; dedupe on event type + session ID |
-| Outbound | Paystack: initialize transaction (with `subaccount`), charge authorization, refund, create subaccount, resolve account number · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Resend: send email |
+| Outbound | Paystack: initialize transaction, charge authorization, refund, resolve account number, create transfer recipient, create transfer · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Resend: send email |
 
 **Job outbox rule:** any job that must not be lost (room creation, outcome check, reminders, monthly charge, refund) is written to an outbox table in the same Postgres transaction as the change that needs it. A relay moves outbox rows into BullMQ and marks them sent; BullMQ job IDs come from the outbox row, so a job pushed twice runs once.
 
@@ -809,7 +811,7 @@ erDiagram
 | <a id="up-58"></a>UP-58 | Practitioner double-clicks Withdraw, or a manual withdrawal and the auto-payout run together | Paid twice | One payout in progress per practitioner (database lock); idempotency key per request | [M13-T4](05-delivery-plan.md#m13-t4) |
 | <a id="up-59"></a>UP-59 | Bank rejects a payout | Practitioner not paid | Amount back to Available exactly once; practitioner asked to fix bank details; admin alerted | [M13-T5](05-delivery-plan.md#m13-t5) |
 | <a id="up-60"></a>UP-60 | Payout webhook is lost | Payout stuck in processing | Worker re-checks processing payouts with Paystack after 1 hour; reconciliation flags mismatches | [M13-T5](05-delivery-plan.md#m13-t5) |
-| <a id="up-61"></a>UP-61 | Funds would be held longer than Paystack allows (bookings far ahead, monthly recurring) | Paystack may release or refuse holds | Confirm the limit with Paystack ([Q-18](06-assumptions-risks-questions.md#q-18)); if needed, cap how far ahead clients can book, or use the transfer fallback | [M13-T0](05-delivery-plan.md#m13-t0) |
+| <a id="up-61"></a>UP-61 | Funds would be held longer than Paystack allows (bookings far ahead, monthly recurring) | Paystack may release or refuse holds | Keep at least one transfer every 60 days (weekly payouts do this) so the balance isn't auto-settled; confirm the Nigeria rule with Paystack ([Q-18](06-assumptions-risks-questions.md#q-18)); if a per-payment limit exists, charge recurring schedules every 2 weeks | [M13-T0](05-delivery-plan.md#m13-t0) |
 | <a id="up-62"></a>UP-62 | Admin changes the refund window or minimum while shares are in progress | Unfair or confusing changes | New settings apply only to sessions completed after the change; audited | [M13-T6](05-delivery-plan.md#m13-t6) |
 | <a id="up-63"></a>UP-63 | Release job runs twice or late | Share released twice or early | Release is idempotent per earning; job re-checks for open refund requests and reviews | [M13-T2](05-delivery-plan.md#m13-t2) |
 
@@ -822,6 +824,7 @@ erDiagram
 | Outsider | Client accounts | Credential stuffing, phishing | Rate limits, lockout, breached-password check (Better Auth plugin), email notice on password change |
 | Signed-in client | Other clients' data | Changing IDs in requests (broken access control) | Ownership checks, UUIDs, cross-account tests ([NFR-7](03-requirements.md#nfr-7)) |
 | Malicious practitioner | Payouts | Withdrawing more than earned, or changing bank details to someone else's account | Ledger-based balance; one payout at a time; bank detail changes need re-verification and email confirmation, with a 24-hour hold on payouts after a change |
+| Anyone with a stolen Paystack secret key | Eunoia's balance | Sending transfers to their own account | Transfer approval URL checks every transfer against the ledger; daily payout limit and alerts; key only in API and worker; rotation ([NFR-19](03-requirements.md#nfr-19)) |
 | Anyone | Free sessions | Forged payment webhooks, replayed join tokens | Signature checks + API re-verification; per-person expiring tokens |
 | Malicious practitioner | Client data beyond their clients | Querying clients they've never booked | Chat and booking queries scoped to existing bookings |
 | Insider (admin) | Chat and test content | Browsing sensitive data | Admins can't read chat except reported messages; scores visible only to the psychologist; every sensitive read logged |
@@ -860,7 +863,7 @@ Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy no
 | :---- | :---- | :---- |
 | Unit | Pricing and refund policy, slot generation, recurring period maths, test scoring, timezone handling | Vitest |
 | Integration | API against a real Postgres: booking holds, payment webhooks (signed fixtures), refunds, attendance outcome rules, chat persistence, access control for every resource | Vitest + Testcontainers or CI Postgres service |
-| Provider contract | Paystack and Daily in test mode: checkout, charge authorization, refunds, subaccounts, room and token creation, webhook delivery | Paystack test keys, Daily dev account, webhook tunnel |
+| Provider contract | Paystack and Daily in test mode: checkout, charge authorization, refunds, transfers and transfer approval, room and token creation, webhook delivery | Paystack test keys, Daily dev account, webhook tunnel |
 | End-to-end | Critical journeys: book and pay; join session; chat; recurring setup; refund request; admin verification; test and certificate | Playwright |
 | AI evaluation | Fixed set of anonymised example descriptions (including local languages and crisis cases) with expected needs and acceptable matches; run on every prompt or model change | Script in CI, manual review of failures |
 | Load | 50 concurrent API users; 200–500 concurrent chat sockets | k6 |

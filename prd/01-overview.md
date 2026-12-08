@@ -69,7 +69,7 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 | GW-3 | Practitioner verification checklist per profession: occupational therapists via the Medical Rehabilitation Therapists Board (licence renews every 31 December); psychologists via the applicable register | OT licensing is clear ([A-6](06-assumptions-risks-questions.md#a-6)); the statutory route for psychologists is not ([A-5](06-assumptions-risks-questions.md#a-5)) | Not started |
 | GW-4 | Clinical governance lead appointed; risk-escalation protocol written; crisis contacts verified | Launch blocker in the source PRD | Not started |
 | GW-5 | Online test instruments approved, with licences. PHQ-9 and GAD-7 (English) are free to use ([A-9](06-assumptions-risks-questions.md#a-9)); others need licence checks | Licensing and validity | Not started |
-| GW-6 | Payment provider merchant account approved (business registration, KYC) | Needed before any live payment | Not started |
+| GW-6 | Paystack registered business account approved (business registration, KYC); manual payouts switched on and transfer OTP disabled for practitioner payouts ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts)) | Needed before any live payment or payout | Not started |
 | GW-7 | Video provider account and data-processing terms | Vendor assessment | Not started |
 | GW-8 | Brand checks: trademark, CAC business name, domain for "Eunoia" | From source PRD | Not started |
 | GW-9 | Written refund policy, terms of service, practitioner agreement (commission, payouts, conduct) | Shown to users before payment | Draft rules exist in the source PRD |

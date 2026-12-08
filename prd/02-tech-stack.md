@@ -57,8 +57,8 @@ Sessions run **inside Eunoia** using the provider's SDK. Phase 1 embeds the prov
 
 | Option | Pricing (checked 8 Dec 2026) | Fit | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- |
-| **Paystack (recommended)** | Local cards 1.5% + ₦100, capped at ₦2,000 (₦100 waived under ₦2,500); international 3.9% + ₦100; no monthly fee | Split payments via subaccounts (commission taken automatically, practitioner settled directly); reusable card authorization for monthly charges; refunds API | Split-payment pricing and settlement timing to confirm with Paystack ([A-12](06-assumptions-risks-questions.md#a-12)); card is the only reusable method (bank direct debit is a separate mandate flow) | [pricing](https://support.paystack.com/hc/en-us/articles/360009881920), [split payments](https://paystack.com/docs/payments/split-payments), [recurring](https://paystack.com/docs/payments/recurring-charges) |
-| Flutterwave | Reported 2% local (1.4% + 0.6% platform fee); sources disagree on a ₦2,000 cap | Subaccounts and recurring exist | Pricing conflicting across sources ([A-13](06-assumptions-risks-questions.md#a-13)); generally higher than Paystack locally | [comparison](https://kolonell.com/en/blog/paystack-vs-flutterwave-pricing-nigeria-2026) |
+| **Paystack (recommended)** | Local cards 1.5% + ₦100, capped at ₦2,000 (₦100 waived under ₦2,500); international 3.9% + ₦100; no monthly fee; transfers ₦10–50 each plus ₦50 stamp duty on ₦10,000 or more | Card checkout; reusable card authorization for monthly charges; refunds API; manual payouts keep collections in Eunoia's balance; Transfers API pays practitioners | Transfers need a registered business, manual payouts switched on and transfer OTP disabled ([DR-10](#dr-10-practitioner-payouts)); card is the only reusable method (bank direct debit is a separate mandate flow) | [pricing](https://support.paystack.com/hc/en-us/articles/360009881920), [transfers](https://support.paystack.com/en/articles/2132866), [recurring](https://paystack.com/docs/payments/recurring-charges) |
+| Flutterwave | Reported 2% local (1.4% + 0.6% platform fee); sources disagree on a ₦2,000 cap | Recurring charges and transfers exist | Pricing conflicting across sources ([A-13](06-assumptions-risks-questions.md#a-13)); generally higher than Paystack locally | [comparison](https://kolonell.com/en/blog/paystack-vs-flutterwave-pricing-nigeria-2026) |
 
 ### Other services
 
@@ -95,9 +95,9 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Consequences:** room creation sits behind a `VideoProvider` interface so we can switch to Whereby or Zoom without touching booking logic.
 
 ### DR-4: Payment provider
-- **Context:** per-session, per-test and monthly recurring card payments in naira; automatic commission; admin-processed refunds.
+- **Context:** per-session, per-test and monthly recurring card payments in naira; Eunoia keeps a commission; admin-processed refunds; practitioners paid after each session's refund window.
 - **Options:** Paystack, Flutterwave.
-- **Decision (approved):** Paystack, using split payments (practitioner subaccounts, Eunoia's commission as a percentage) and charge-authorization for monthly charges, with our own scheduler controlling when they run.
+- **Decision (approved):** Paystack. All payments land in Eunoia's Paystack balance; monthly charges use the saved card (charge authorization) on our own schedule; practitioners are paid from the balance by Paystack Transfers ([DR-10](#dr-10-practitioner-payouts)). No subaccounts or split payments.
 - **Consequences:** practitioner payouts are held and released by Eunoia's rules (see [DR-10](#dr-10-practitioner-payouts)). We store only Paystack authorization codes, never card data. A `PaymentProvider` interface keeps Flutterwave possible later.
 
 ### DR-5: Auth inside our own system
@@ -135,16 +135,19 @@ Status: all records **approved** by the user on 8 December 2026.
 
 ### DR-10: Practitioner payouts
 - **Context:** practitioners shouldn't be paid for a session until its refund window has closed, and they need to see what they've earned and what they can withdraw now. Admins set the refund window and a minimum payout.
-- **Options:** Paystack automatic next-day payout (pays before sessions happen, so refunds must be clawed back); Paystack weekly or monthly schedules (no per-session control, no minimum); **manual payouts released by Eunoia**; Eunoia's own wallet with bank transfers (likely needs a Central Bank of Nigeria licence to hold customer funds).
-- **Decision (approved by the user, 8 December 2026):** manual payouts released by Eunoia. Each session's practitioner share moves through Upcoming → In refund window → Available → Paid out in our ledger. Practitioners press **Withdraw** once their available balance passes the minimum, or turn on a weekly auto-payout.
-- **How money moves (two routes, chosen after Paystack confirms, [Q-18](06-assumptions-risks-questions.md#q-18)):**
-  1. **Preferred:** keep the split; set each practitioner's subaccount to Paystack's **manual** payout schedule ("payout only when requested", [Paystack subaccount API](https://paystack.com/docs/api/subaccount/)) and release the available amount when they withdraw.
-  2. **Fallback:** no split; payments land in Eunoia's Paystack balance and we pay practitioners with **Paystack Transfers** when they withdraw. Costs ₦10–50 per transfer plus ₦50 stamp duty on ₦10,000 or more ([Paystack transfer pricing](https://support.paystack.com/en/articles/2130370), [stamp duty](https://support.paystack.com/en/articles/7573314)).
+- **Options:** Paystack subaccounts with split payments (paid out automatically, or on a manual schedule we can't confirm we can release from our code); **Eunoia's Paystack balance plus Transfers**; our own wallet outside Paystack (likely needs a Central Bank of Nigeria licence to hold customer funds).
+- **Decision (approved by the user, 8 December 2026):** every payment settles into **Eunoia's Paystack balance** (manual payouts switched on). Each session's practitioner share moves through Upcoming → In refund window → Available → Paid out in our ledger. Practitioners press **Withdraw** once their available balance passes the minimum, or turn on a weekly auto-payout, and we pay them with a **Paystack Transfer** to their saved bank account. Chosen because every step is documented by Paystack today.
+- **What Paystack requires:**
+  - A **registered** business (not starter) with normal compliance approved; Transfers are only for registered businesses ([Paystack: Transfers](https://support.paystack.com/en/articles/2132866)).
+  - **Manual payouts** switched on so money stays in the balance: in Nigeria, sign the consent and request the Manual Payout Account under Settings → Accounts, then ask Paystack support to switch the schedule ([Paystack: manual payouts](https://support.paystack.com/en/articles/2131074)).
+  - **Transfer OTP disabled** once (a two-step change confirmed by a code sent to the business owner), so payouts run without someone typing a code each time ([Paystack: transfer approval](https://paystack.com/docs/v2/disbursements/transfers/transfer-approval)).
+  - Each practitioner saved as a **transfer recipient** after their account name is verified.
+- **Safeguards (because OTP is off):** a transfer approval URL on our API approves a transfer only if it matches a pending payout in our ledger; a daily payout limit with alerts; the Paystack secret key held only by the API and worker services and rotated when anyone with access leaves ([NFR-19](03-requirements.md#nfr-19)).
 - **Caveats:**
-  - Manual payouts in Nigeria need a **Manual Payout Account** with Paystack's banking partner, which Paystack describes as the regulatory requirement for holding funds. Only registered businesses that have passed Paystack's compliance review qualify, and Paystack support must switch it on ([Paystack: manual payouts](https://support.paystack.com/en/articles/2131074)).
-  - **Not confirmed:** whether we can release a chosen amount to one practitioner's subaccount from our code. Paystack's official docs show no such endpoint; only a third-party guide mentions one ([guide](https://mctaba.com/learn/paystack/delayed-settlement-patterns-for-marketplaces)). If we can't, use the fallback.
-  - **Not published:** how long Paystack will hold funds. A third-party guide suggests keeping holds to about 7–30 days ([guide](https://mctaba.com/learn/paystack/escrow-style-flows-on-paystack-and-their-limits)). Monthly recurring billing can mean ~35-day holds, so a booking-horizon or staged-release rule may be needed ([UP-61](04-architecture.md#up-61)).
-  - A payout, once released, can't be reversed through Paystack; a refund after payout becomes an amount the practitioner owes, deducted from their next payout.
+  - **Hold length:** funds can stay in the balance as long as at least one transfer is made every 60 days; otherwise Paystack settles the balance to Eunoia's bank ([Paystack blog](https://paystack.com/blog/product/transfers-in-ke)). Weekly practitioner payouts keep this met, so ~40-day holds from monthly billing are fine. That rule comes from a Kenya post, so confirm it applies in Nigeria ([Q-18](06-assumptions-risks-questions.md#q-18)).
+  - **Cost:** ₦10–50 per transfer plus ₦50 stamp duty on ₦10,000 or more ([pricing](https://support.paystack.com/en/articles/2130370), [stamp duty](https://support.paystack.com/en/articles/7573314)), paid by Eunoia.
+  - **Accounting:** Eunoia receives the full session price, not just its commission; check VAT and reporting with an accountant.
+  - A transfer can't be pulled back; a refund after payout becomes an amount the practitioner owes, deducted from their next payout.
 
 ## Estimated running cost
 
@@ -157,7 +160,7 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | Resend | $0 | $20 | Free until >100 emails/day |
 | Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
 | Railway Redis (jobs, cache) | ~$3–10 | ~$10–20 | Small instance plus a persistent volume; usage-priced |
-| Payout transfers (fallback route only) | ~₦60–100 per payout | same | ₦10–50 Paystack fee + ₦50 stamp duty on ₦10,000 or more; paid by Eunoia |
+| Practitioner payout transfers | ~₦60–100 per payout | same | ₦10–50 Paystack fee + ₦50 stamp duty on ₦10,000 or more; paid by Eunoia |
 | Sentry, PostHog | $0 | $0–30 | Free tiers |
 | Domain | ~$2 | ~$2 | |
 | OpenRouter + Gemini Embedding | ~$1–5 | ~$10–30 | Short texts; embedding at $0.15/1M tokens is negligible; language-model cost depends on the model chosen ([Q-14](06-assumptions-risks-questions.md#q-14)); per-user rate limit and monthly budget cap |
