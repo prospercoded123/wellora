@@ -25,12 +25,13 @@ Approved by user: **yes, 8 December 2026** (core stack, Paystack, Daily, phased 
 
 ### Video sessions ([DR-3](#dr-3-video-provider))
 
-Sessions open by link in the browser or provider app; nothing is embedded in Eunoia.
+Sessions run **inside Eunoia** using the provider's SDK. Phase 1 embeds the provider's ready-made call screen; phase 2 (optional) replaces it with our own call screen.
 
 | Option | Pricing (checked 8 Dec 2026) | Fit | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- |
-| **Daily (recommended)** | 10,000 free participant-minutes/month, then about $0.004 per participant-minute | Private room per booking via API; join by link in any browser, no download; per-person meeting tokens that expire and can eject at expiry | Rates above the free tier come from third-party pages ([A-10](05-assumptions-risks-questions.md#a-10)); data processed outside Nigeria | [daily.co/pricing](https://www.daily.co/pricing/video-sdk/), [meeting tokens](https://docs.daily.co/reference/rest-api/meeting-tokens) |
-| Whereby Embedded | Free 2,000 participant-minutes; Build plan $9.99/month + $0.004/min | Rooms by API, join by link | Free tier covers only ~20 sessions/month | [whereby.com](https://whereby.com/information/embedded/pricing) |
+| **Daily (recommended)** | 10,000 free participant-minutes/month, then about $0.004 per participant-minute | Private room per booking via API; SDKs for web/React, iOS, Android, React Native, Flutter; ready-made call screen (Prebuilt) can be embedded in our app, or build a custom one with `@daily-co/daily-react`; per-person meeting tokens that expire and can eject at expiry | Rates above the free tier come from third-party pages ([A-10](05-assumptions-risks-questions.md#a-10)); data processed outside Nigeria | [daily.co/pricing](https://www.daily.co/pricing/video-sdk/), [meeting tokens](https://docs.daily.co/reference/rest-api/meeting-tokens) |
+| Whereby Embedded | Free 2,000 participant-minutes; Build plan $9.99/month + $0.004/min | Rooms by API, embeddable | Free tier covers only ~20 sessions/month | [whereby.com](https://whereby.com/information/embedded/pricing) |
+| Zoom Video SDK | 10,000 free min/month, then $0.0035/min (~$18 pilot, ~$490 at 10x) | SDK only: you build the call screen; regions include Germany and the Netherlands, none in Africa | Web SDK quality complaints (defaults to 360p, frequent browser bug fixes); reports of sessions routing via the US despite EU settings; sign-up sometimes pushed to sales | [rates](https://explore.zoom.us/docs/en-us/video-sdk-rates.html), [regions](https://devforum.zoom.us/t/default-data-center-region-selection-behaviour-prior-to-the-recent-video-sdk-jwt-changes/75173), [forum](https://devforum.zoom.us/t/zoom-video-sdk-web-video-quality-lower-than-zoom-meeting-in-browser-on-same-pc-network-expected/140883) |
 | Zoom (Meetings API) | Pro about $14–17 per licensed host per month; free accounts cut meetings at 40 minutes | Familiar to users; meetings by API | Each practitioner needs a paid seat (10 practitioners ≈ $150+/month, over budget); concurrency per licence unconfirmed ([A-11](05-assumptions-risks-questions.md#a-11)); clients may need the Zoom app | [Zoom Pro](https://explore.zoom.us/en/collaboration-tools/zoom-one-pro), [dev forum](https://devforum.zoom.us/t/pricing-of-zoom-api-integration/18255/2) |
 
 **Pilot sizing:** one 50-minute session with two people uses 100 participant-minutes, so Daily's free tier covers about 100 sessions a month. Each session above that costs about $0.40.
@@ -84,9 +85,9 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Consequences:** no vendor sees chat content and no per-message cost. We own reconnection and delivery logic (Socket.IO handles most of it). Running more than one API instance later needs a Socket.IO adapter (Postgres or Redis).
 
 ### DR-3: Video provider
-- **Context:** sessions open by link, not embedded; a private room per booking; budget under $100/month.
+- **Context:** video runs inside Eunoia through an SDK; a private room per booking; attendance data for automatic outcomes; budget under $100/month.
 - **Options:** Daily, Whereby, Zoom (see table above).
-- **Decision (approved):** Daily. Webhooks (needed for attendance) require a card on file (pay-as-you-go plan). Its free tier covers about 100 sessions a month (pilot cost ≈ $20/month), it has a ready-made call page that opens in a browser with no download, its expiring per-person tokens directly meet the "only the booked client and practitioner" rule, and its webhooks give attendance for automatic session outcomes.
+- **Decision (approved):** Daily. Webhooks (needed for attendance) require a card on file (pay-as-you-go plan). Its free tier covers about 100 sessions a month (pilot cost ≈ $20/month), it has a ready-made call screen we can embed in Eunoia on day one and a React SDK for a custom screen later, its expiring per-person tokens directly meet the "only the booked client and practitioner" rule, and its webhooks give attendance for automatic session outcomes.
 - **Consequences:** room creation sits behind a `VideoProvider` interface so we can switch to Whereby or Zoom without touching booking logic.
 
 ### DR-4: Payment provider

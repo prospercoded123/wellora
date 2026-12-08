@@ -302,7 +302,7 @@ Acceptance: suite runs in CI on every merge.
 ## Milestone M5: Video sessions and attendance
 
 **Goal:** booked sessions happen privately and their outcome is recorded automatically.
-**Definition of done:** both parties join via personal links in the window; attendance webhooks set outcomes; reminders send; outage path works.
+**Definition of done:** both parties join the call inside Eunoia in the window; attendance webhooks set outcomes; reminders send; outage path works.
 **Depends on:** M4; Daily account with card on file (webhooks). M5-T0 can run as early as week 2, since it needs only a Daily account.
 **Covers:** [FR-24](03-architecture.md#fr-24)–[FR-28](03-architecture.md#fr-28), [UP-7](03-architecture.md#up-7)–[UP-10](03-architecture.md#up-10), [UP-35](03-architecture.md#up-35)
 
@@ -323,10 +323,11 @@ Acceptance: room created in Daily dev account for a confirmed test booking.
 
 <a id="m5-t2"></a>
 ### M5-T2 Join flow (S)
-- [ ] M5-T2.1 `GET /bookings/:id/join` returns a personal tokened link only inside the window
-- [ ] M5-T2.2 Token expiry at window end with eject; rejoin with the same link ([UP-10](03-architecture.md#up-10))
-- [ ] M5-T2.3 Pre-join tips for low bandwidth (camera off option)
-Acceptance: a link for another booking or outside the window doesn't admit.
+- [ ] M5-T2.1 `GET /bookings/:id/join` returns room URL and personal token only inside the window
+- [ ] M5-T2.2 Session page with a `VideoCall` component that embeds Daily's ready-made call screen (Prebuilt) using `@daily-co/daily-js`
+- [ ] M5-T2.3 Token expiry at window end with eject; rejoin from the session page ([UP-10](03-architecture.md#up-10))
+- [ ] M5-T2.4 Pre-join check: camera/mic permissions, low-bandwidth tips, camera-off option
+Acceptance: the call runs inside Eunoia; a token for another booking or outside the window doesn't admit.
 
 <a id="m5-t3"></a>
 ### M5-T3 Attendance and outcomes (M)
@@ -345,6 +346,12 @@ Acceptance: rescheduling moves the reminders (test).
 ### M5-T5 Provider outage handling (S)
 - [ ] M5-T5.1 If no room exists at window open, notify both and offer free rebook or refund; alert admin ([UP-9](03-architecture.md#up-9))
 Acceptance: simulated Daily failure produces the right notices.
+
+<a id="m5-t6"></a>
+### M5-T6 Custom call screen (L, could, after pilot)
+- [ ] M5-T6.1 Replace the embedded ready-made screen with our own using `@daily-co/daily-react`, behind the same `VideoCall` component
+- [ ] M5-T6.2 Eunoia design, crisis link and session timer in the call; network-quality indicator
+Acceptance: same join, token and attendance behaviour as M5-T2; no regressions in the M5 test suite.
 
 ---
 

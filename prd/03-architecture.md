@@ -50,8 +50,8 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-24"></a>FR-24 | Each confirmed booking gets its own private Daily room; client and practitioner get personal join links that work from 10 minutes before until 15 minutes after the scheduled end | M | A link used by anyone else, or outside the window, doesn't admit them |
-| <a id="fr-25"></a>FR-25 | If a connection drops, either person can rejoin with the same link within the window | M | Rejoin works without contacting support |
+| <a id="fr-24"></a>FR-24 | Each confirmed booking gets its own private Daily room; client and practitioner join the call inside Eunoia with personal tokens valid from 10 minutes before until 15 minutes after the scheduled end | M | A token used by anyone else, or outside the window, doesn't admit them |
+| <a id="fr-25"></a>FR-25 | If a connection drops, either person can rejoin from the session page within the window | M | Rejoin works without contacting support |
 | <a id="fr-26"></a>FR-26 | The system records who joined and when, and sets the session outcome automatically: completed, client no-show, practitioner no-show, or technical failure | M | Outcome set within 30 minutes of session end; unclear cases go to admin review |
 | <a id="fr-27"></a>FR-27 | Practitioner no-shows and technical failures trigger the policy outcome (full refund or free rebook) without the client having to ask | S | Client notified with the options |
 | <a id="fr-28"></a>FR-28 | Sessions are never recorded or transcribed | M | Recording and transcription are disabled at room level |
@@ -173,8 +173,8 @@ flowchart LR
   PS -->|"webhooks"| API
   API -->|"create rooms, tokens"| DY
   DY -->|"attendance webhooks"| API
-  C -->|"join by link"| DY
-  P -->|"join by link"| DY
+  C -->|"video call (Daily SDK in web app)"| DY
+  P -->|"video call (Daily SDK in web app)"| DY
   WRK -->|"monthly charges"| PS
   WRK -->|"emails"| RS
   API -->|"signed URLs"| R2
@@ -191,9 +191,242 @@ flowchart LR
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
 | PostgreSQL | System of record, including job queue (pg-boss) | Accessed only by API and worker |
 | Paystack | Card payments, split settlement, saved-card charges, refunds, subaccounts | Behind `PaymentProvider` interface |
-| Daily | Video rooms, join tokens, attendance webhooks | Behind `VideoProvider` interface |
+| Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
 | Resend | Transactional email | Behind `EmailProvider` interface |
 | R2 | Practitioner evidence documents and certificates | Private bucket; access only through short-lived signed URLs |
+
+## Critical path views
+
+The diagram above is the full map. The views below split it into the seven critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [User flows](#user-flows) and [Unhappy paths](#unhappy-paths).
+
+| Path | Requirements | Components |
+| :---- | :---- | :---- |
+| [CP-1 Practitioner onboarding](#cp-1-practitioner-onboarding-and-verification) | FR-43, FR-45–FR-48 | Web, API, Postgres, R2, Paystack, Worker, Resend |
+| [CP-2 Discover, book and pay](#cp-2-discover-book-and-pay) | FR-9–FR-15 | Web, API, Postgres, Paystack, Worker, Resend |
+| [CP-3 Video session and attendance](#cp-3-video-session-and-attendance) | FR-24–FR-28 | Web (Daily SDK), API, Daily, Postgres, Worker |
+| [CP-4 Chat](#cp-4-chat) | FR-29–FR-33 | Web, API (Socket.IO), Postgres, Worker, Resend |
+| [CP-5 Cancel and refund](#cp-5-cancel-and-refund) | FR-16, FR-17 | Web, API, Postgres, Paystack, Worker |
+| [CP-6 Monthly recurring charge](#cp-6-monthly-recurring-charge) | FR-19–FR-21 | Worker, Postgres, Paystack, Resend |
+| [CP-7 Online test to certificate](#cp-7-online-test-to-certificate) | FR-35–FR-39 | Web, API, Postgres, Worker, R2 |
+
+### CP-1 Practitioner onboarding and verification
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Admin
+  actor Prac as Practitioner
+  participant Web
+  participant API
+  participant DB as Postgres
+  participant R2
+  participant PS as Paystack
+  participant Wk as Worker
+
+  Admin->>Web: Create invite
+  Web->>API: POST /admin/invitations
+  API->>DB: Save single-use invite, 7-day expiry
+  API->>Wk: Queue invite email
+  Prac->>Web: Open invite, set password
+  Web->>API: Accept invite
+  API-->>Web: Signed upload URLs
+  Prac->>R2: Upload evidence (PDF, JPG, PNG)
+  Admin->>Web: Review evidence against checklist
+  Web->>API: POST decision (approve)
+  API->>DB: Save verification record and audit entry
+  Prac->>Web: Add bank details
+  Web->>API: PUT payout account
+  API->>PS: Resolve account number
+  alt Account name does not resolve
+    API-->>Web: Reject, ask to fix details
+  else Account valid
+    API->>PS: Create subaccount with commission
+    API->>DB: Store subaccount code, publish profile
+  end
+  Note over Wk,DB: Daily job hides the practitioner when the licence expires
+```
+
+### CP-2 Discover, book and pay
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  participant Web
+  participant API
+  participant DB as Postgres
+  participant PS as Paystack
+  participant Wk as Worker
+
+  Client->>Web: Choose practitioner and slot
+  Web->>API: POST /bookings with idempotency key
+  API->>DB: Hold slot for 10 minutes
+  API->>PS: Initialize transaction with practitioner subaccount
+  API-->>Web: Checkout URL
+  Client->>PS: Pay on Paystack checkout
+  PS-->>API: charge.success webhook
+  API->>DB: Check signature, store event
+  API->>PS: Verify transaction
+  API->>DB: Confirm booking, record commission and share
+  API->>Wk: Queue confirmation and video room creation
+  alt Webhook never arrives
+    Wk->>PS: Re-verify pending payment every 5 min for 1 hour
+    Wk->>DB: Confirm booking, or flag admin
+  end
+  Wk-->>Client: Confirmation email and in-app notice
+```
+
+### CP-3 Video session and attendance
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  actor Prac as Practitioner
+  participant Web as Web app with Daily SDK
+  participant API
+  participant DY as Daily
+  participant DB as Postgres
+  participant Wk as Worker
+
+  Wk->>DY: Create private room, recording off (at booking confirmation)
+  Client->>Web: Open session page (window opens 10 min before)
+  Web->>API: GET /bookings/id/join
+  API->>DB: Check booking, role and time window
+  API->>DY: Create meeting token, expires at window end
+  API-->>Web: Room URL and token
+  Web->>DY: Join call inside Eunoia
+  Prac->>DY: Joins the same way
+  DY-->>API: participant joined and left webhooks
+  API->>DB: Store attendance events, dedupe
+  Wk->>DB: After end plus 15 min, work out the outcome
+  alt No attendance events received
+    Wk->>DY: Fetch participants for the room
+  end
+  alt Practitioner no-show or technical failure
+    Wk-->>Client: Offer full refund or free rebook
+  end
+```
+
+### CP-4 Chat
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  participant Web
+  participant API as API with Socket.IO
+  participant DB as Postgres
+  participant PW as Practitioner web app
+  participant Wk as Worker
+
+  Client->>Web: Type and send message
+  Web->>API: message send with clientMessageId
+  API->>DB: Check they share a booking, save message, dedupe
+  API-->>Web: message ack
+  alt Practitioner online
+    API-->>PW: message new
+  else Practitioner offline
+    API->>Wk: Queue new-message notice
+    Wk-->>PW: Email with no message content, max one per hour
+    PW->>API: Reconnect and fetch missed messages
+  end
+  Note over Web,API: If the connection drops, the web outbox retries until it gets an ack
+```
+
+### CP-5 Cancel and refund
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  actor Admin
+  participant Web
+  participant API
+  participant DB as Postgres
+  participant PS as Paystack
+  participant Wk as Worker
+
+  Client->>Web: Cancel booking
+  Web->>API: Preview policy outcome
+  API-->>Web: Full refund (24h or more) or no refund
+  Client->>Web: Confirm
+  Web->>API: Cancel and request refund
+  API->>DB: Cancel booking, free slot, save refund request
+  Admin->>Web: Approve with second confirmation
+  Web->>API: POST refund decision
+  API->>PS: Refund with idempotency key
+  PS-->>API: refund processed webhook
+  API->>DB: Mark refunded, record practitioner amount owed if already settled
+  API->>Wk: Queue refund receipt
+  Wk-->>Client: Receipt
+```
+
+### CP-6 Monthly recurring charge
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Wk as Worker
+  participant DB as Postgres
+  participant PS as Paystack
+  actor Client
+
+  Note over Wk: Daily job finds schedules due for charging today
+  Wk->>DB: Claim schedule and period with idempotency key
+  Wk->>PS: Charge saved card authorization with split
+  alt Charge succeeds
+    PS-->>Wk: Success
+    Wk->>DB: Confirm the period's bookings
+    Wk-->>Client: Receipt
+  else Charge fails
+    PS-->>Wk: Failure
+    Wk-->>Client: Payment failed, update your card
+    loop Daily for 3 days
+      Wk->>PS: Retry charge
+    end
+    alt Still unpaid
+      Wk->>DB: Release the period's slots, pause schedule
+      Wk-->>Client: Schedule paused
+    end
+  end
+```
+
+### CP-7 Online test to certificate
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  actor Psy as Psychologist
+  participant Web
+  participant API
+  participant DB as Postgres
+  participant Wk as Worker
+  participant R2
+
+  Note over Client,API: Test booked and paid as in CP-2
+  Client->>Web: Open test, give consent
+  Web->>API: Save consent with version
+  loop Each question
+    Web->>API: Save answer
+    API->>DB: Autosave
+  end
+  alt Risk item above threshold
+    API-->>Web: Show crisis contacts now
+    API->>Wk: Alert psychologist within 1 minute
+  end
+  Client->>Web: Submit
+  Web->>API: Submit attempt
+  API->>DB: Store score, visible to psychologist only
+  Psy->>API: Review score
+  Note over Client,Psy: Psychologist explains results in a session or chat
+  Psy->>API: Mark test complete
+  API->>Wk: Generate certificate
+  Wk->>R2: Store certificate PDF
+  Client->>API: Download certificate
+  API-->>Client: Signed download URL
+```
 
 ## Data model sketch
 
@@ -251,7 +484,7 @@ erDiagram
 | Area | Main endpoints / events |
 | :---- | :---- |
 | Discovery | `GET /v1/practitioners?service=&language=&feeMax=&from=` · `GET /v1/practitioners/:id` · `GET /v1/practitioners/:id/slots?from=&to=` |
-| Booking | `POST /v1/bookings` (hold slot, returns Paystack checkout URL) · `GET /v1/bookings` · `POST /v1/bookings/:id/cancel` · `POST /v1/bookings/:id/reschedule` · `GET /v1/bookings/:id/join` (returns personal join URL inside the window) |
+| Booking | `POST /v1/bookings` (hold slot, returns Paystack checkout URL) · `GET /v1/bookings` · `POST /v1/bookings/:id/cancel` · `POST /v1/bookings/:id/reschedule` · `GET /v1/bookings/:id/join` (returns room URL and personal token inside the window) |
 | Recurring | `POST /v1/schedules` · `PATCH /v1/schedules/:id` (pause, resume, change) · `DELETE /v1/schedules/:id` |
 | Refunds | `POST /v1/refund-requests` · `GET /v1/refund-requests` · admin `POST /v1/admin/refund-requests/:id/decision` |
 | Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` |
@@ -292,7 +525,7 @@ flowchart TD
 ```mermaid
 flowchart TD
   A["Reminders at 24 h and 1 h"] --> B["Join window opens 10 min before"]
-  B --> C["Each person gets personal join link"]
+  B --> C["Each person opens the in-app call with a personal token"]
   C --> D["Daily webhooks record joins and leaves"]
   D --> E{"After scheduled end + 15 min"}
   E --> F{"Who joined?"}
@@ -445,7 +678,7 @@ Every FR from FR-1 to FR-52 maps to a use case above; FR-53 to FR-56 are out of 
 | <a id="up-7"></a>UP-7 | Practitioner doesn't show up | Client loses session | Attendance sets practitioner no-show; full refund offered automatically; admin alerted | [M5-T3](04-requirements.md#m5-t3) |
 | <a id="up-8"></a>UP-8 | Client doesn't show up | Dispute | Outcome client no-show, no refund per policy; admin can override with reason | [M5-T3](04-requirements.md#m5-t3) |
 | <a id="up-9"></a>UP-9 | Daily is down or room creation fails | Session can't happen | Room created at confirmation with retries; if still unavailable at session time, both are told, free rebook or refund offered, admin alerted | [M5-T5](04-requirements.md#m5-t5) |
-| <a id="up-10"></a>UP-10 | Connection drops mid-session | Interrupted session | Same personal link rejoins within the window | [M5-T2](04-requirements.md#m5-t2) |
+| <a id="up-10"></a>UP-10 | Connection drops mid-session | Interrupted session | Rejoin from the session page with the same token within the window | [M5-T2](04-requirements.md#m5-t2) |
 | <a id="up-11"></a>UP-11 | Monthly charge fails | Unpaid sessions | Retry 3 days with notices, then release slots and pause | [M7-T3](04-requirements.md#m7-t3) |
 | <a id="up-12"></a>UP-12 | Saved card expires or authorization isn't reusable | Charges will fail | Warn 7 days before charge date if card expiry is before it; prompt to update card | [M7-T3](04-requirements.md#m7-t3) |
 | <a id="up-13"></a>UP-13 | Practitioner changes fee while clients have recurring schedules | Surprise charge | Existing schedules keep their price until the client accepts the new one | [M7-T4](04-requirements.md#m7-t4) |
@@ -481,7 +714,7 @@ Every FR from FR-1 to FR-52 maps to a use case above; FR-53 to FR-56 are out of 
 | :---- | :---- | :---- | :---- |
 | Outsider | Client accounts | Credential stuffing, phishing | Rate limits, lockout, breached-password check (Better Auth plugin), email notice on password change |
 | Signed-in client | Other clients' data | Changing IDs in requests (broken access control) | Ownership checks, UUIDs, cross-account tests ([NFR-7](#nfr-7)) |
-| Anyone | Free sessions | Forged payment webhooks, replayed join links | Signature checks + API re-verification; per-person expiring tokens |
+| Anyone | Free sessions | Forged payment webhooks, replayed join tokens | Signature checks + API re-verification; per-person expiring tokens |
 | Malicious practitioner | Client data beyond their clients | Querying clients they've never booked | Chat and booking queries scoped to existing bookings |
 | Insider (admin) | Chat and test content | Browsing sensitive data | Admins can't read chat except reported messages; scores visible only to the psychologist; every sensitive read logged |
 | Supply chain | Build and dependencies | Compromised npm package | Lockfile, Dependabot, `pnpm audit` in CI, minimal dependencies |

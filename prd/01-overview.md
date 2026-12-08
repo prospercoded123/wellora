@@ -48,7 +48,7 @@ Prices are the platforms' own published figures where found ([A-3](05-assumption
 
 **MVP (pilot release):**
 - Public site: services, pricing, privacy, crisis information
-- Client: guided preferences, directory, profiles, single and recurring booking, payment (per session, or monthly for recurring), video sessions by link, text chat, refund requests, account controls
+- Client: guided preferences, directory, profiles, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Eunoia, text chat, refund requests, account controls
 - Online testing: approved instruments taken on Eunoia, psychologist scores and interprets, client receives a proof-of-completion certificate
 - Practitioner portal: availability, bookings, chat, test scoring, earnings
 - Admin console: invite and verify practitioners, manage bookings and refunds, audit log
