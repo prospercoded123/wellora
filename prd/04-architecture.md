@@ -75,7 +75,7 @@ flowchart LR
 
 ## Critical path views
 
-The diagram above is the full map. The views below split it into the eight critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [User flows](#user-flows) and [Unhappy paths](#unhappy-paths).
+The diagram above is the full map. The views below split it into the eight critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [Unhappy paths](#unhappy-paths).
 
 | Path | Requirements | Components |
 | :---- | :---- | :---- |
@@ -188,6 +188,16 @@ sequenceDiagram
     Wk-->>Client: Offer full refund or free rebook
   end
 ```
+
+**Session outcome rules** (applied by the worker after the scheduled end plus 15 minutes):
+
+| What the attendance events show | Outcome | What happens |
+| :---- | :---- | :---- |
+| Both joined and were together for at least 10 minutes | Completed | Client can rate the practitioner |
+| Only the practitioner joined | Client no-show | No refund, per policy |
+| Only the client joined | Practitioner no-show | Full refund or free rebook offered; admin alerted |
+| Both joined but were together for under 10 minutes, with drop events | Technical failure | Free rebook or refund offered |
+| No events received | Fetch participants from Daily and re-apply these rules | If still nothing: needs review by an admin |
 
 ### CP-4 Chat
 
@@ -655,126 +665,6 @@ erDiagram
 
 **Webhook processing rule:** store every incoming event (provider, event ID, payload hash) first; process inside a transaction; a unique constraint on the provider event ID makes duplicates no-ops; respond 200 only after storing.
 
-## User flows
-
-### Single booking and payment
-
-```mermaid
-flowchart TD
-  A["Client picks practitioner and slot"] --> B{"Signed in and email verified?"}
-  B -- No --> B1["Sign in / verify email"] --> A
-  B -- Yes --> C["POST booking: hold slot 10 min"]
-  C --> D{"Slot still free?"}
-  D -- No --> D1["Show 'slot just taken', suggest next slots"] --> A
-  D -- Yes --> E["Review time, price, refund policy, consent"]
-  E --> F["Redirect to Paystack checkout"]
-  F --> G{"Payment result"}
-  G -- Abandoned --> G1["Hold expires after 10 min, slot freed"]
-  G -- Failed --> G2["Show reason, allow retry while hold lasts"] --> F
-  G -- Success --> H["Webhook or verify call confirms payment"]
-  H --> I{"Verified with Paystack?"}
-  I -- No --> I1["Keep pending, reconciliation job re-checks every 5 min for 1 h, then flags admin"]
-  I -- Yes --> J["Booking confirmed, Daily room created"]
-  J --> K["Confirmation email and in-app notice to both"]
-```
-
-### Session attendance and outcome
-
-```mermaid
-flowchart TD
-  A["Reminders at 24 h and 1 h"] --> B["Join window opens 10 min before"]
-  B --> C["Each person opens the in-app call with a personal token"]
-  C --> D["Daily webhooks record joins and leaves"]
-  D --> E{"After scheduled end + 15 min"}
-  E --> F{"Who joined?"}
-  F -- "Both, overlap at least 10 min" --> G["Completed"]
-  F -- "Practitioner only" --> H["Client no-show: no refund"]
-  F -- "Client only" --> I["Practitioner no-show: full refund offered, admin alerted"]
-  F -- "Both, under 10 min overlap with drop events" --> J["Technical failure: free rebook or refund offered"]
-  F -- "No events received" --> K["Query Daily participants API"]
-  K --> L{"Data found?"}
-  L -- Yes --> F
-  L -- No --> M["Needs review by admin"]
-```
-
-### Recurring schedule and monthly charge
-
-```mermaid
-flowchart TD
-  A["Client picks slot and chooses Repeat: weekly or every 2 weeks"] --> B["Show sessions this period, amount, charge timing"]
-  B --> C["First payment through Paystack checkout, card saved"]
-  C --> D{"Authorization reusable?"}
-  D -- No --> D1["Explain card can't be saved; offer single bookings"]
-  D -- Yes --> E["Schedule active, sessions reserved"]
-  E --> N["Notice 2 days before next charge"]
-  N --> F["3 days before period's first session: charge saved card"]
-  F --> G{"Result"}
-  G -- Success --> H["Sessions confirmed, receipt sent"]
-  H --> N
-  G -- Pending --> P["Wait for webhook or verify; sessions awaiting payment"]
-  P --> G
-  G -- Declined --> I["Past due: sessions reserved but not joinable; notify client"]
-  I --> J{"Decline a retry can fix?"}
-  J -- No --> K["Ask client to update card now"]
-  J -- Yes --> R["Retry after 24 h, then 48 h"]
-  K --> M{"Paid before last attempt?"}
-  R --> M
-  M -- Yes --> H
-  M -- No --> X["Cancel period's sessions, release slots, pause schedule, notify both"]
-  X --> L["Client updates card and resumes"] --> F
-```
-
-### Online test
-
-```mermaid
-flowchart TD
-  A["Client books test with approved psychologist"] --> B["Reads purpose, fee, preparation; gives test consent"]
-  B --> C["Pays (same as single booking)"]
-  C --> D["Test window opens"]
-  D --> E["Client answers; each answer autosaves"]
-  E --> G["Client submits"]
-  G --> H["Score calculated, visible only to psychologist"]
-  H --> I["Psychologist explains results in session or chat"]
-  I --> J["Psychologist marks complete"]
-  J --> K["Certificate issued to client"]
-  D --> X{"Window closes before submit?"}
-  X -- Yes --> X1["Attempt expires; psychologist decides to reopen or not"]
-```
-
-### Practitioner onboarding
-
-```mermaid
-flowchart TD
-  A["Admin sends invite"] --> B{"Invite used within 7 days?"}
-  B -- No --> B1["Invite expires; admin can resend"]
-  B -- Yes --> C["Practitioner sets password, uploads evidence"]
-  C --> D["Admin reviews against checklist"]
-  D --> E{"Decision"}
-  E -- "More evidence" --> C
-  E -- Reject --> E1["Rejected with reason"]
-  E -- Approve --> F["Practitioner completes profile, services, availability, bank account"]
-  F --> G{"Bank account verified and subaccount created?"}
-  G -- No --> G1["Fix bank details"] --> F
-  G -- Yes --> H["Published in directory"]
-  H --> I["Daily job checks licence expiry"]
-  I --> J{"Expired?"}
-  J -- Yes --> J1["Hidden, no new bookings, admin and practitioner notified"]
-```
-
-### Refund request
-
-```mermaid
-flowchart TD
-  A["Client requests refund with reason"] --> B["Admin sees request, policy outcome suggested"]
-  B --> C{"Decision"}
-  C -- Decline --> C1["Client told reason"]
-  C -- Approve --> D["Refund via Paystack with idempotency key"]
-  D --> E{"Paystack accepts?"}
-  E -- No --> E1["Retry; after 3 failures flag admin"]
-  E -- Yes --> F["Refund pending until Paystack confirms"]
-  F --> G["Client notified, receipt sent, practitioner share adjusted"]
-```
-
 ## Unhappy paths
 
 | ID | Scenario | Impact | Intended behaviour | Covered by |
@@ -835,6 +725,7 @@ flowchart TD
 | <a id="up-54"></a>UP-54 | A session's time arrives while its period is still unpaid (e.g. jobs delayed) | Unpaid session happens | Join endpoint refuses sessions awaiting payment; at start time they're cancelled and the practitioner notified | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-55"></a>UP-55 | Client pays manually while a retry is queued, or the retry and payment land together | Double charge | Paying cancels queued retries; the charge job checks the period is still unpaid inside the idempotency lock before charging | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-56"></a>UP-56 | Client cancels or pauses between the notice and the charge | Unwanted charge | The charge job re-checks schedule status before charging | [M7-T4](05-delivery-plan.md#m7-t4) |
+| <a id="up-57"></a>UP-57 | Paystack rejects or errors on an approved refund | Client not refunded | Retry with the same idempotency key; after 3 failures flag the admin and tell the client it's delayed | [M4-T6](05-delivery-plan.md#m4-t6) |
 
 ## Security, privacy, and compliance
 

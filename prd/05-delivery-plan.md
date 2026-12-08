@@ -281,7 +281,7 @@ Acceptance: unit tests for every policy row in the [source PRD refund policy](..
 ### M4-T6 Refund requests and admin processing (M)
 - [ ] M4-T6.1 Client request with reason; status tracking
 - [ ] M4-T6.2 Admin queue with suggested policy outcome; approve/decline with reason; second confirmation ([UP-26](04-architecture.md#up-26))
-- [ ] M4-T6.3 Paystack refund with idempotency; pending → processed via webhook
+- [ ] M4-T6.3 Paystack refund with idempotency; pending → processed via webhook; retry and flag admin after 3 failures ([UP-57](04-architecture.md#up-57))
 - [ ] M4-T6.4 Practitioner-owed ledger entry when the share has already settled ([UP-14](04-architecture.md#up-14), [Q-10](06-assumptions-risks-questions.md#q-10))
 Acceptance: refund appears in Paystack test dashboard and in the client's receipts.
 
