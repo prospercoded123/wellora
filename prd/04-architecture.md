@@ -165,6 +165,7 @@ sequenceDiagram
   participant Wk as Worker
 
   Wk->>DY: Create private room, recording off (at booking confirmation)
+  Wk->>DB: Schedule outcome job for end plus 15 min
   Client->>Web: Open session page (window opens 10 min before)
   Web->>API: GET /bookings/id/join
   API->>DB: Check booking, role and time window
@@ -174,7 +175,8 @@ sequenceDiagram
   Prac->>DY: Joins the same way
   DY-->>API: participant joined and left webhooks
   API->>DB: Store attendance events, dedupe
-  Wk->>DB: After end plus 15 min, work out the outcome
+  Note over API,Wk: The API only stores events. It does not message the worker per event
+  Wk->>DB: Scheduled job runs, reads all events, works out the outcome
   alt No attendance events received
     Wk->>DY: Fetch participants for the room
   end
@@ -334,61 +336,291 @@ sequenceDiagram
   Note over API,GE: Practitioner profiles are embedded by the worker when profiles change
 ```
 
-## Data model sketch
+## Data model
+
+Read it in two steps: the **domain map** shows how the five areas connect, then each area has its own diagram with only the columns that matter (keys, statuses, money, and anything a rule depends on). An entity from another area appears as a stub with just its `id`, so every diagram stands on its own. Full column lists live in the Drizzle schema, not here.
+
+Conventions: `PK` primary key, `FK` foreign key, `UK` unique. Money is integer kobo; times are UTC.
+
+### Domain map
+
+```mermaid
+flowchart LR
+  A["Accounts and practitioners<br/>USER, CLIENT_PROFILE, PRACTITIONER_PROFILE, PRACTITIONER_SERVICE"]
+  B["Booking and money<br/>BOOKING, RECURRING_SCHEDULE, PAYMENT, REFUND"]
+  C["Sessions and chat<br/>VIDEO_ROOM, ATTENDANCE_EVENT, CONVERSATION, MESSAGE"]
+  D["Testing and reviews<br/>TEST_ATTEMPT, CERTIFICATE, REVIEW"]
+  E["AI recommendations<br/>PRACTITIONER_EMBEDDING, RECOMMENDATION_LOG"]
+  A -->|"client books a practitioner service"| B
+  B -->|"a confirmed booking gets a room"| C
+  A -->|"client and practitioner chat"| C
+  B -->|"a completed booking can be rated or is a test"| D
+  A -->|"profiles are embedded"| E
+```
+
+### Accounts and practitioners
 
 ```mermaid
 erDiagram
-  USER ||--o| CLIENT_PROFILE : has
-  USER ||--o| PRACTITIONER_PROFILE : has
+  USER ||--o| CLIENT_PROFILE : "is a"
+  USER ||--o| PRACTITIONER_PROFILE : "is a"
   PRACTITIONER_PROFILE ||--o{ VERIFICATION_RECORD : "reviewed in"
   PRACTITIONER_PROFILE ||--o{ EVIDENCE_DOCUMENT : uploads
   PRACTITIONER_PROFILE ||--o{ PRACTITIONER_SERVICE : offers
   SERVICE ||--o{ PRACTITIONER_SERVICE : "offered as"
   PRACTITIONER_PROFILE ||--o{ AVAILABILITY_RULE : sets
-  PRACTITIONER_PROFILE ||--o{ AVAILABILITY_BLOCK : sets
+
+  USER {
+    uuid id PK
+    string email UK
+    string role "client, practitioner or admin"
+  }
+  CLIENT_PROFILE {
+    uuid id PK
+    uuid user_id FK
+    jsonb preferences "private, used for ranking only"
+  }
+  PRACTITIONER_PROFILE {
+    uuid id PK
+    uuid user_id FK
+    string profession "psychologist or occupational therapist"
+    string status "invited, pending, approved, suspended, expired, rejected"
+    date licence_expires_on
+    string paystack_subaccount
+  }
+  VERIFICATION_RECORD {
+    uuid id PK
+    uuid practitioner_id FK
+    uuid reviewer_id FK
+    string decision
+    string reason
+    date next_review_on
+  }
+  EVIDENCE_DOCUMENT {
+    uuid id PK
+    uuid practitioner_id FK
+    string doc_type
+    string object_key "storage bucket key"
+  }
+  SERVICE {
+    uuid id PK
+    string type "psychology, occupational therapy, online test"
+  }
+  PRACTITIONER_SERVICE {
+    uuid id PK
+    uuid practitioner_id FK
+    uuid service_id FK
+    int fee_kobo
+    int duration_min
+  }
+  AVAILABILITY_RULE {
+    uuid id PK
+    uuid practitioner_id FK
+    int weekday
+    time start_time
+    time end_time
+  }
+```
+
+### Booking and money
+
+```mermaid
+erDiagram
   CLIENT_PROFILE ||--o{ BOOKING : makes
   PRACTITIONER_SERVICE ||--o{ BOOKING : "booked as"
-  RECURRING_SCHEDULE ||--o{ BOOKING : generates
   CLIENT_PROFILE ||--o{ RECURRING_SCHEDULE : sets
+  RECURRING_SCHEDULE ||--o{ BOOKING : generates
+  BOOKING ||--o{ PAYMENT : "paid by"
+  RECURRING_SCHEDULE ||--o{ PAYMENT : "charged monthly by"
+  PAYMENT ||--o{ REFUND : "refunded by"
+
+  CLIENT_PROFILE {
+    uuid id PK
+  }
+  PRACTITIONER_SERVICE {
+    uuid id PK
+  }
+  BOOKING {
+    uuid id PK
+    uuid client_id FK
+    uuid practitioner_service_id FK
+    uuid schedule_id FK "empty for single bookings"
+    string status "held, confirmed, cancelled, completed, no-show, technical_failure, needs_review"
+    timestamptz start_at
+    int price_kobo
+  }
+  RECURRING_SCHEDULE {
+    uuid id PK
+    uuid client_id FK
+    uuid practitioner_service_id FK
+    string rule "day, time, weekly or fortnightly"
+    int price_kobo "locked at creation"
+    string status "active, paused, ended"
+    date next_charge_on
+    string paystack_authorization
+  }
+  PAYMENT {
+    uuid id PK
+    uuid booking_id FK "single booking"
+    uuid schedule_id FK "monthly charge"
+    string provider_ref UK
+    int amount_kobo
+    int commission_kobo
+    string status
+  }
+  REFUND {
+    uuid id PK
+    uuid payment_id FK
+    uuid decided_by FK "admin"
+    int amount_kobo
+    string status "requested, approved, declined, processed"
+  }
+```
+
+### Sessions and chat
+
+```mermaid
+erDiagram
   BOOKING ||--o| VIDEO_ROOM : uses
   VIDEO_ROOM ||--o{ ATTENDANCE_EVENT : records
-  BOOKING ||--o{ PAYMENT : "paid by"
-  RECURRING_SCHEDULE ||--o{ PAYMENT : "charged by"
-  PAYMENT ||--o{ REFUND : "refunded by"
-  CLIENT_PROFILE ||--o{ CONVERSATION : in
-  PRACTITIONER_PROFILE ||--o{ CONVERSATION : in
+  CLIENT_PROFILE ||--o{ CONVERSATION : "talks in"
+  PRACTITIONER_PROFILE ||--o{ CONVERSATION : "talks in"
   CONVERSATION ||--o{ MESSAGE : contains
-  BOOKING ||--o| TEST_ATTEMPT : "for test booking"
+
+  BOOKING {
+    uuid id PK
+  }
+  CLIENT_PROFILE {
+    uuid id PK
+  }
+  PRACTITIONER_PROFILE {
+    uuid id PK
+  }
+  VIDEO_ROOM {
+    uuid id PK
+    uuid booking_id FK "one room per booking"
+    string daily_room_name UK
+  }
+  ATTENDANCE_EVENT {
+    uuid id PK
+    uuid room_id FK
+    string participant_role "client or practitioner"
+    string event "joined or left"
+    timestamptz occurred_at
+  }
+  CONVERSATION {
+    uuid id PK
+    uuid client_id FK "unique together with practitioner"
+    uuid practitioner_id FK
+  }
+  MESSAGE {
+    uuid id PK
+    uuid conversation_id FK
+    uuid sender_id FK
+    uuid client_message_id UK "dedupes retries"
+    text body
+    timestamptz read_at
+  }
+```
+
+### Testing and reviews
+
+```mermaid
+erDiagram
+  BOOKING ||--o| TEST_ATTEMPT : "for a test booking"
   TEST_INSTRUMENT ||--o{ TEST_ATTEMPT : "taken as"
   TEST_ATTEMPT ||--o{ TEST_ANSWER : contains
   TEST_ATTEMPT ||--o| CERTIFICATE : produces
-  USER ||--o{ AUDIT_LOG : "acts in"
-  USER ||--o{ NOTIFICATION : receives
   BOOKING ||--o| REVIEW : "rated in"
   PRACTITIONER_PROFILE ||--o{ REVIEW : receives
-  PRACTITIONER_PROFILE ||--o| PRACTITIONER_EMBEDDING : "described by"
-  CLIENT_PROFILE ||--o{ RECOMMENDATION_LOG : receives
+
+  BOOKING {
+    uuid id PK
+  }
+  PRACTITIONER_PROFILE {
+    uuid id PK
+  }
+  TEST_INSTRUMENT {
+    uuid id PK
+    string name "e.g. PHQ-9"
+    int version
+    jsonb definition "questions, scoring, risk items"
+  }
+  TEST_ATTEMPT {
+    uuid id PK
+    uuid booking_id FK
+    uuid instrument_id FK
+    string status "open, submitted, completed, expired"
+    int score "psychologist only"
+    boolean risk_flag
+  }
+  TEST_ANSWER {
+    uuid id PK
+    uuid attempt_id FK
+    string question_id
+    int value
+  }
+  CERTIFICATE {
+    uuid id PK
+    uuid attempt_id FK
+    string certificate_code UK
+    string object_key "storage bucket key"
+  }
+  REVIEW {
+    uuid id PK
+    uuid booking_id FK "one review per booking"
+    uuid practitioner_id FK
+    int rating "1 to 10"
+    text body
+    string status "published, text_hidden, removed_fraud"
+  }
 ```
 
-| Entity | Key fields | Owner / access | Retention |
-| :---- | :---- | :---- | :---- |
-| User | id, email, role, 2FA (admins) | Self; admins | Until deletion |
-| PractitionerProfile | status (invited, pending, approved, suspended, expired, rejected), bio, languages, specialties, licence expiry, Paystack subaccount code | Practitioner edits non-credential fields; admins all | While practitioner is active + 6 years (to confirm) |
-| VerificationRecord | reviewer, checklist results, decision, reason, dates | Admins only | 6 years (to confirm) |
-| EvidenceDocument | storage object key, type, uploaded at | Practitioner (own), admins | Same as verification |
-| Booking | status (held, pending_payment, confirmed, cancelled, completed, client_no_show, practitioner_no_show, technical_failure, needs_review), start/end UTC, price kobo, service type | Client, practitioner, admins | Anonymised on client deletion |
-| RecurringSchedule | rule (day, time, frequency), price, status (active, paused, ended), next charge date, Paystack authorization reference | Client, practitioner (read), admins | Ended schedules anonymised on deletion |
-| Payment | provider reference (unique), amount, commission, practitioner share, status, idempotency key | Admins; client sees own receipts | 6 years anonymised |
-| Refund | payment, amount, reason, requested by, decided by, status | Client (own), admins | 6 years anonymised |
-| VideoRoom / AttendanceEvent | Daily room name, event type, participant role, timestamp, provider session ID | System; admins | 1 year |
-| Conversation / Message | participants; message body, client message ID (unique), sent at, read at | Only the two participants; admins only for reported messages | Deleted with client account |
-| TestInstrument | definition (questions, scoring, risk items), version, approved practitioners | Admins | Indefinite |
-| TestAttempt / TestAnswer | consent version, answers, score (psychologist only), risk flag, status | Client (answers only), psychologist, admins via audit | Deleted with client account |
-| Certificate | unique certificate ID, issued at, PDF key | Client | Deleted with client account |
-| AuditLog | actor, action, target, reason, timestamp | Admins, append-only | 2 years |
-| Review | booking (unique), rating 1–10, text, status (published, text_hidden, removed_fraud), edited until | Public as "Verified client"; client edits own within 14 days; admins moderate | On client deletion, text deleted and rating kept anonymised |
-| PractitionerEmbedding | practitioner, vector(768), source text hash, embedding model version, updated at | System only | Replaced on profile change |
-| RecommendationLog | client, extracted needs (fixed list), recommended practitioner IDs, model and prompt versions, consent version; **no raw description** | Client (own), admins | Deleted with client account |
+### AI recommendations
+
+```mermaid
+erDiagram
+  PRACTITIONER_PROFILE ||--o| PRACTITIONER_EMBEDDING : "described by"
+  CLIENT_PROFILE ||--o{ RECOMMENDATION_LOG : receives
+
+  PRACTITIONER_PROFILE {
+    uuid id PK
+  }
+  CLIENT_PROFILE {
+    uuid id PK
+  }
+  PRACTITIONER_EMBEDDING {
+    uuid practitioner_id PK, FK
+    vector embedding "768 dimensions, HNSW cosine index"
+    string model_version
+  }
+  RECOMMENDATION_LOG {
+    uuid id PK
+    uuid client_id FK
+    jsonb needs "fixed list only, no raw description"
+    jsonb practitioner_ids
+    string model_version
+    string prompt_version
+  }
+```
+
+`AUDIT_LOG` and `NOTIFICATION` link to `USER` and to almost everything else, so they aren't drawn; they're in the table below.
+
+### Access and retention
+
+| Entity | Who can see it | Kept for |
+| :---- | :---- | :---- |
+| User, ClientProfile | Self; admins | Until account deletion |
+| PractitionerProfile, VerificationRecord, EvidenceDocument | Practitioner (own, non-credential fields editable); admins | While active + 6 years (to confirm, [Q-11](06-assumptions-risks-questions.md#q-11)) |
+| Booking, RecurringSchedule | Client, practitioner, admins | Anonymised on client deletion |
+| Payment, Refund | Admins; client sees own receipts | 6 years, anonymised |
+| VideoRoom, AttendanceEvent | System; admins | 1 year |
+| Conversation, Message | The two participants; admins only for reported messages | Deleted with client account |
+| TestAttempt, TestAnswer, Certificate | Client (answers, certificate); psychologist (score); admins via audit | Deleted with client account |
+| Review | Public as "Verified client"; admins moderate | Text deleted on client deletion, rating kept anonymised |
+| PractitionerEmbedding, RecommendationLog | System; client (own log); admins | Embedding replaced on profile change; log deleted with client account |
+| AuditLog | Admins, append-only | 2 years |
+| Notification | Recipient | 90 days (proposed) |
 
 ## API and integration contracts
 
