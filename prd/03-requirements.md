@@ -10,7 +10,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-1"></a>FR-1 | Clients can sign up with email and password and must verify their email before booking | M | Unverified users can browse but are blocked at checkout; verification link expires after 24 hours and can be resent |
+| <a id="fr-1"></a>FR-1 | Clients can sign up with email and password, choosing a preferred session language (default English; editable later), and must verify their email before booking | M | Unverified users can browse but are blocked at checkout; verification link expires after 24 hours and can be resent |
 | <a id="fr-2"></a>FR-2 | Users can sign in, sign out, and reset a forgotten password | M | Reset link expires in 1 hour and works once; all sessions end after a password change |
 | <a id="fr-3"></a>FR-3 | Every user has exactly one role: client, practitioner or admin; each sees only their own area | M | A client calling a practitioner or admin endpoint gets 403; tested per endpoint |
 | <a id="fr-4"></a>FR-4 | Admins must use two-factor authentication | M | Admin sign-in without a second factor is refused |
@@ -24,8 +24,14 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-7"></a>FR-7 | Public pages explain services, how verification works, pricing, refund policy, privacy, and that Eunoia isn't an emergency service | M | Crisis information is reachable in one tap from every page |
 | <a id="fr-8"></a>FR-8 | Clients can set preferences (need, service, language, session times, budget); every question is skippable and editable | M | Directory works with zero preferences set |
 | <a id="fr-9"></a>FR-9 | Directory lists only verified, active practitioners, filterable by service, specialty, language, availability and fee range | M | Filters combine; a suspended or expired practitioner never appears |
-| <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
-| <a id="fr-11"></a>FR-11 | Results include only practitioners offering the selected service, ranked by a published score combining preference match, rating ([FR-60](03-requirements.md#fr-60)) and soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+| <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, session languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
+| <a id="fr-11"></a>FR-11 | Results include only practitioners offering the selected service, ranked by a published score combining language match ([FR-78](03-requirements.md#fr-78)), preference match, rating ([FR-60](03-requirements.md#fr-60)) and soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+
+#### Language matching
+
+| ID | Requirement | Priority | Acceptance criteria |
+| :---- | :---- | :---- | :---- |
+| <a id="fr-78"></a>FR-78 | Each practitioner lists the languages they can hold sessions in, chosen from a fixed list (English, Nigerian Pidgin, Yoruba, Igbo, Hausa to start). Practitioners who speak the client's preferred language rank first, with "Speaks Yoruba" (for example) in their match reason. Clients can switch on "only show practitioners who speak my language"; if that leaves no results, they're shown English-speaking practitioners with a note | M | Ranking tests: a language match always outranks a non-match with equal other scores; the strict filter never shows an empty page without the fallback |
 
 ### Ratings and reviews
 
@@ -50,10 +56,23 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-17"></a>FR-17 | Clients can request a refund with a reason; admins approve or decline with a recorded reason; approved refunds go back to the original payment method | M | Client sees request status; every decision is in the audit log |
 | <a id="fr-18"></a>FR-18 | Clients receive a receipt for every charge and refund | M | Receipt shows amount, date, service, practitioner, reference |
 | <a id="fr-19"></a>FR-19 | Clients can set a recurring schedule (day, time, weekly or every two weeks) with one practitioner from their available slots | S | Recurring slots are reserved and can't be booked by others |
-| <a id="fr-20"></a>FR-20 | Recurring schedules are charged in advance on the same date each month for the sessions until the next charge date, using the saved card | S | Charge amount equals sessions in the period × price; client agreed to amount and date before the first charge |
-| <a id="fr-21"></a>FR-21 | A failed recurring charge is retried for 3 days with a notice each time; if still unpaid, that period's sessions are released and the schedule pauses | S | Client can update their card and resume |
-| <a id="fr-22"></a>FR-22 | Clients can pause, change or cancel a recurring schedule, or cancel one session in it (same refund policy) | S | Changes apply from the next period; cancelled single sessions follow FR-16 |
+| <a id="fr-20"></a>FR-20 | Recurring schedules are charged monthly to the saved card, **3 days before the first session of each billing period**, for all sessions in that period; each successful charge confirms those sessions and sends a receipt | S | Charge amount equals sessions in the period × locked price; the client agreed to amount, frequency and charge timing before the first charge; a session is never held while its period is unpaid |
+| <a id="fr-21"></a>FR-21 | When a charge fails, the client is notified straight away (email and in-app) with a "pay now / update card" link, and the charge is retried **at most twice** (after 24 and 48 hours). Until it succeeds the schedule is "past due" and the period's sessions are "awaiting payment": they stay reserved but can't be joined. If the last retry fails, those sessions are cancelled, the slots released, the schedule paused, and both client and practitioner notified | S | Never more than 3 charge attempts per period; no session in an unpaid period can be joined; tested with a fixed clock |
+| <a id="fr-22"></a>FR-22 | Clients can pause, resume, change the day, time or frequency of, or cancel a recurring schedule, or cancel one session in it. Changes apply from the next billing period and show the new amount before confirming; cancelling a single session follows [FR-16](03-requirements.md#fr-16) | S | No charge happens for a paused or cancelled schedule |
 | <a id="fr-23"></a>FR-23 | Admins can see a daily reconciliation of payments, refunds and commissions against Paystack | M | Mismatches are flagged within 24 hours |
+
+#### Recurring billing lifecycle
+
+| ID | Requirement | Priority | Acceptance criteria |
+| :---- | :---- | :---- | :---- |
+| <a id="fr-70"></a>FR-70 | 2 days before each charge, the client gets a notice with the amount, number of sessions, charge date, last 4 digits of the card, and a link to change or cancel | S | No charge is ever made without this notice having been sent |
+| <a id="fr-71"></a>FR-71 | While a schedule is past due, the client can pay the outstanding amount at any time through checkout; this saves the card used as the new card for future charges and cancels any remaining retries | S | Paying clears the past-due state and confirms the period's sessions within 1 minute of payment confirmation |
+| <a id="fr-72"></a>FR-72 | Clients can replace the saved card at any time; the new card is used from the next charge | S | Replacing a card never charges the client more than the outstanding or next amount |
+| <a id="fr-73"></a>FR-73 | Declines that a retry can't fix (lost, stolen, closed or expired card, invalid authorization) aren't retried; the client is asked to update their card immediately. Declines a retry might fix (insufficient funds, bank unavailable, timeout) follow [FR-21](03-requirements.md#fr-21) | S | Each Paystack decline reason maps to "retry" or "don't retry" in a tested table |
+| <a id="fr-74"></a>FR-74 | A charge that Paystack reports as pending isn't retried; it's confirmed or failed through the webhook or a verify call, and its sessions stay "awaiting payment" until it succeeds | S | No second charge is attempted while one is pending |
+| <a id="fr-75"></a>FR-75 | Cancelling a schedule stops all future charges immediately. Sessions already paid for stay booked unless the client cancels them individually under [FR-16](03-requirements.md#fr-16); the practitioner is notified | S | No charge after cancellation |
+| <a id="fr-76"></a>FR-76 | If a client disputes a recurring charge with their bank (chargeback), the schedule is frozen, no further charges are made, and an admin is notified | S | Dispute webhook freezes the schedule within 1 minute |
+| <a id="fr-77"></a>FR-77 | Practitioners see whether each recurring client's upcoming sessions are confirmed or awaiting payment (never card details), and are notified when sessions are cancelled for non-payment | S | Practitioner view shows payment state per session |
 
 ### Video sessions
 
@@ -83,14 +102,14 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-35"></a>FR-35 | A client can book a test, read its purpose, fee and preparation, and give test-specific consent | S | Consent is stored with version and timestamp |
 | <a id="fr-36"></a>FR-36 | The client takes the test on Eunoia within an open window; answers save as they go and the test can be resumed | S | Closing the browser loses no answers |
 | <a id="fr-37"></a>FR-37 | Scores are calculated automatically but visible only to the psychologist; the client never sees a raw score | S | Client API never returns scores |
-| <a id="fr-38"></a>FR-38 | Answers that indicate risk of harm (e.g. PHQ-9 item 9 above zero) immediately alert the psychologist and show the client crisis contacts | M (if testing ships) | Alert sent within 1 minute; logged |
+| <a id="fr-38"></a>FR-38 | Retired: automatic detection of risk answers in tests, with crisis contacts and psychologist alerts, is removed from this release. There is no agreed owner to set, mark and review the risk rules. The psychologist reviews all answers when interpreting results | — | — |
 | <a id="fr-39"></a>FR-39 | The psychologist marks the test complete after explaining results (in a session or chat); the client then gets a downloadable certificate: name, "psychological assessment", date, psychologist, certificate ID; no test name or results | S | Certificate ID is unique |
 
 ### Practitioner portal
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-40"></a>FR-40 | Practitioners edit bio, languages, specialties, and services with fee and duration (within admin-set fee ranges) | M | Credential fields are read-only to them |
+| <a id="fr-40"></a>FR-40 | Practitioners edit bio, session languages (from a fixed list), specialties, and services with fee and duration (within admin-set fee ranges) | M | Credential fields are read-only to them |
 | <a id="fr-41"></a>FR-41 | Practitioners set weekly availability and one-off blocks | M | Blocking a booked slot asks for confirmation and triggers a full refund to the client |
 | <a id="fr-42"></a>FR-42 | Practitioners see upcoming and past bookings and recurring clients | M | |
 | <a id="fr-43"></a>FR-43 | Practitioners add bank details once; the account name is verified and a Paystack subaccount created | M | Unverifiable accounts are rejected; practitioner can't be published without a payout account |
@@ -124,7 +143,7 @@ Planned right after pilot launch ([M12](05-delivery-plan.md#milestone-m12-ai-pra
 | <a id="fr-64"></a>FR-64 | Before any text is sent to an AI service, the client gives explicit consent that names what is sent and to whom; without consent the screen isn't available | M (if AI ships) | Consent stored with version and time; withdrawing it disables the feature for that client |
 | <a id="fr-65"></a>FR-65 | Every description is checked for signs of crisis before matching; if found, crisis contacts are shown immediately and the screen doesn't present recommendations as urgent help | M (if AI ships) | Tested with a governance-approved set of crisis and non-crisis examples |
 | <a id="fr-66"></a>FR-66 | The AI turns the description into needs from a fixed list (concerns, service, language, format) plus a short neutral summary; the client sees these and can edit them before results. The AI never diagnoses, gives advice or scores urgency | S | Output always matches the schema; anything outside the fixed list is rejected |
-| <a id="fr-67"></a>FR-67 | Results show 3 to 5 practitioners ranked by a combination of meaning-based similarity to their profiles, needs match, weighted rating ([FR-60](03-requirements.md#fr-60)) and availability, each with a plain-language reason and a link to the full directory | S | Ranking reproducible from stored inputs; reasons reference only profile facts |
+| <a id="fr-67"></a>FR-67 | Results show 3 to 5 practitioners ranked by a combination of language match, meaning-based similarity to their profiles, needs match, weighted rating ([FR-60](03-requirements.md#fr-60)) and availability, each with a plain-language reason and a link to the full directory | S | Ranking reproducible from stored inputs; reasons reference only profile facts |
 | <a id="fr-68"></a>FR-68 | The raw description is not stored after matching unless the client saves it to their preferences; AI calls use only providers that don't keep or train on the data | M (if AI ships) | Database check shows no raw text after a match; every OpenRouter call carries the zero-retention settings; Gemini runs on the paid tier |
 | <a id="fr-69"></a>FR-69 | Admins can switch AI recommendations off instantly; each recommendation records model and prompt versions (not the raw text); clients can report a bad recommendation | S | Kill switch takes effect within 1 minute; reports appear in the admin queue |
 
@@ -173,12 +192,12 @@ flowchart LR
 
   subgraph Eunoia["Eunoia system"]
     UC1(("Manage account FR-1 to FR-6"))
-    UC2(("Browse and match FR-7 to FR-11"))
+    UC2(("Browse and match FR-7 to FR-11, FR-78"))
     UC3(("Book and pay FR-12 to FR-18"))
-    UC4(("Recurring schedule FR-19 to FR-22"))
+    UC4(("Recurring schedule and billing FR-19 to FR-22, FR-70 to FR-77"))
     UC5(("Attend video session FR-24 to FR-28"))
     UC6(("Chat FR-29 to FR-33"))
-    UC7(("Take online test FR-35 to FR-36, FR-38"))
+    UC7(("Take online test FR-35 to FR-36"))
     UC8(("Score and certify test FR-37, FR-39"))
     UC9(("Manage profile, availability, payouts FR-40 to FR-44"))
     UC10(("Invite and verify practitioners FR-45 to FR-49"))
@@ -218,6 +237,6 @@ flowchart LR
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-69 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-78 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)

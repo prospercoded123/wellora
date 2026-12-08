@@ -253,22 +253,29 @@ sequenceDiagram
   participant PS as Paystack
   actor Client
 
-  Note over Wk: Daily job finds schedules due for charging today
+  Note over Wk: One delayed job per schedule, set for 3 days before the period's first session
+  Wk-->>Client: Notice 2 days before charge with amount and card
   Wk->>DB: Claim schedule and period with idempotency key
-  Wk->>PS: Charge saved card authorization with split
+  Wk->>PS: Charge saved card with practitioner split
   alt Charge succeeds
     PS-->>Wk: Success
-    Wk->>DB: Confirm the period's bookings
+    Wk->>DB: Confirm the period's sessions, queue next charge job
     Wk-->>Client: Receipt
+  else Charge pending
+    PS-->>Wk: Pending
+    Wk->>DB: Sessions awaiting payment, wait for webhook or verify
   else Charge fails
-    PS-->>Wk: Failure
-    Wk-->>Client: Payment failed, update your card
-    loop Daily for 3 days
-      Wk->>PS: Retry charge
+    PS-->>Wk: Declined with reason
+    Wk->>DB: Schedule past due, sessions awaiting payment and not joinable
+    Wk-->>Client: Payment failed, pay now or update card
+    opt Decline a retry might fix
+      Wk->>PS: Retry after 24 hours, then after 48 hours
     end
-    alt Still unpaid
-      Wk->>DB: Release the period's slots, pause schedule
-      Wk-->>Client: Schedule paused
+    alt Client pays or a retry succeeds
+      Wk->>DB: Confirm sessions, clear past due
+    else Still unpaid after last attempt
+      Wk->>DB: Cancel the period's sessions, release slots, pause schedule
+      Wk-->>Client: Schedule paused, practitioner notified
     end
   end
 ```
@@ -292,10 +299,6 @@ sequenceDiagram
   loop Each question
     Web->>API: Save answer
     API->>DB: Autosave
-  end
-  alt Risk item above threshold
-    API-->>Web: Show crisis contacts now
-    API->>Wk: Alert psychologist within 1 minute
   end
   Client->>Web: Submit
   Web->>API: Submit attempt
@@ -382,6 +385,7 @@ erDiagram
   CLIENT_PROFILE {
     uuid id PK
     uuid user_id FK
+    string preferred_language "ISO code, default en"
     jsonb preferences "private, used for ranking only"
   }
   PRACTITIONER_PROFILE {
@@ -390,6 +394,7 @@ erDiagram
     string profession "psychologist or occupational therapist"
     string status "invited, pending, approved, suspended, expired, rejected"
     date licence_expires_on
+    string[] session_languages "ISO codes: en, pcm, yo, ig, ha; GIN index"
     string paystack_subaccount
   }
   VERIFICATION_RECORD {
@@ -449,7 +454,7 @@ erDiagram
     uuid client_id FK
     uuid practitioner_service_id FK
     uuid schedule_id FK "empty for single bookings"
-    string status "held, confirmed, cancelled, completed, no-show, technical_failure, needs_review"
+    string status "held, awaiting_payment, confirmed, cancelled, completed, no-show, technical_failure, needs_review"
     timestamptz start_at
     int price_kobo
   }
@@ -459,7 +464,8 @@ erDiagram
     uuid practitioner_service_id FK
     string rule "day, time, weekly or fortnightly"
     int price_kobo "locked at creation"
-    string status "active, paused, ended"
+    string status "active, past_due, paused, frozen, cancelled"
+    int failed_attempts "max 3 per period"
     date next_charge_on
     string paystack_authorization
   }
@@ -548,7 +554,7 @@ erDiagram
     uuid id PK
     string name "e.g. PHQ-9"
     int version
-    jsonb definition "questions, scoring, risk items"
+    jsonb definition "questions and scoring"
   }
   TEST_ATTEMPT {
     uuid id PK
@@ -556,7 +562,6 @@ erDiagram
     uuid instrument_id FK
     string status "open, submitted, completed, expired"
     int score "psychologist only"
-    boolean risk_flag
   }
   TEST_ANSWER {
     uuid id PK
@@ -696,20 +701,27 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["Client picks day, time, frequency"] --> B["Show sessions in first period, amount, next charge date"]
+  A["Client picks slot and chooses Repeat: weekly or every 2 weeks"] --> B["Show sessions this period, amount, charge timing"]
   B --> C["First payment through Paystack checkout, card saved"]
   C --> D{"Authorization reusable?"}
   D -- No --> D1["Explain card can't be saved; offer single bookings"]
-  D -- Yes --> E["Schedule active, slots reserved"]
-  E --> F["Charge date: worker charges saved card"]
-  F --> G{"Charge succeeds?"}
-  G -- Yes --> H["Sessions for the period confirmed, receipt sent"]
-  H --> F
-  G -- No --> I["Notify client, retry daily for 3 days"]
-  I --> J{"Paid within 3 days?"}
-  J -- Yes --> H
-  J -- No --> K["Release the period's slots, pause schedule, notify both"]
-  K --> L["Client updates card and resumes"] --> F
+  D -- Yes --> E["Schedule active, sessions reserved"]
+  E --> N["Notice 2 days before next charge"]
+  N --> F["3 days before period's first session: charge saved card"]
+  F --> G{"Result"}
+  G -- Success --> H["Sessions confirmed, receipt sent"]
+  H --> N
+  G -- Pending --> P["Wait for webhook or verify; sessions awaiting payment"]
+  P --> G
+  G -- Declined --> I["Past due: sessions reserved but not joinable; notify client"]
+  I --> J{"Decline a retry can fix?"}
+  J -- No --> K["Ask client to update card now"]
+  J -- Yes --> R["Retry after 24 h, then 48 h"]
+  K --> M{"Paid before last attempt?"}
+  R --> M
+  M -- Yes --> H
+  M -- No --> X["Cancel period's sessions, release slots, pause schedule, notify both"]
+  X --> L["Client updates card and resumes"] --> F
 ```
 
 ### Online test
@@ -720,10 +732,7 @@ flowchart TD
   B --> C["Pays (same as single booking)"]
   C --> D["Test window opens"]
   D --> E["Client answers; each answer autosaves"]
-  E --> F{"Risk item answered above threshold?"}
-  F -- Yes --> F1["Show crisis contacts now; alert psychologist within 1 min"]
-  F1 --> G
-  F -- No --> G["Client submits"]
+  E --> G["Client submits"]
   G --> H["Score calculated, visible only to psychologist"]
   H --> I["Psychologist explains results in session or chat"]
   I --> J["Psychologist marks complete"]
@@ -780,13 +789,13 @@ flowchart TD
 | <a id="up-8"></a>UP-8 | Client doesn't show up | Dispute | Outcome client no-show, no refund per policy; admin can override with reason | [M5-T3](05-delivery-plan.md#m5-t3) |
 | <a id="up-9"></a>UP-9 | Daily is down or room creation fails | Session can't happen | Room created at confirmation with retries; if still unavailable at session time, both are told, free rebook or refund offered, admin alerted | [M5-T5](05-delivery-plan.md#m5-t5) |
 | <a id="up-10"></a>UP-10 | Connection drops mid-session | Interrupted session | Rejoin from the session page with the same token within the window | [M5-T2](05-delivery-plan.md#m5-t2) |
-| <a id="up-11"></a>UP-11 | Monthly charge fails | Unpaid sessions | Retry 3 days with notices, then release slots and pause | [M7-T3](05-delivery-plan.md#m7-t3) |
+| <a id="up-11"></a>UP-11 | Monthly charge fails | Unpaid sessions | Notify immediately; at most 2 retries (24 h, 48 h) for fixable declines; sessions not joinable while unpaid; then cancel the period's sessions and pause | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-12"></a>UP-12 | Saved card expires or authorization isn't reusable | Charges will fail | Warn 7 days before charge date if card expiry is before it; prompt to update card | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-13"></a>UP-13 | Practitioner changes fee while clients have recurring schedules | Surprise charge | Existing schedules keep their price until the client accepts the new one | [M7-T4](05-delivery-plan.md#m7-t4) |
 | <a id="up-14"></a>UP-14 | Refund after the practitioner's share has already settled | Eunoia out of pocket | Refund from Eunoia's balance; practitioner share recorded as owed and deducted from future earnings; behaviour to confirm with Paystack ([Q-10](06-assumptions-risks-questions.md#q-10)) | [M4-T6](05-delivery-plan.md#m4-t6) |
 | <a id="up-15"></a>UP-15 | Chat message sent while connection is flaky | Lost or duplicate messages | Client-side outbox with client message ID; server dedupes; ack updates status | [M6-T2](05-delivery-plan.md#m6-t2), [M6-T3](05-delivery-plan.md#m6-t3) |
 | <a id="up-16"></a>UP-16 | Client discloses risk of harm in chat | Safety | Permanent crisis notice; practitioner follows the escalation protocol; report-to-admin route | [M6-T5](05-delivery-plan.md#m6-t5) |
-| <a id="up-17"></a>UP-17 | Test answer indicates risk of harm | Safety | Crisis contacts shown immediately; psychologist alerted within 1 min; logged | [M8-T4](05-delivery-plan.md#m8-t4) |
+| <a id="up-17"></a>UP-17 | Retired with [FR-38](03-requirements.md#fr-38): no automatic risk detection in tests | — | — | — |
 | <a id="up-18"></a>UP-18 | Test abandoned or connection lost midway | Lost work | Each answer autosaves; resume until window closes | [M8-T3](05-delivery-plan.md#m8-t3) |
 | <a id="up-19"></a>UP-19 | Client tries to fetch scores directly from the API | Results seen without interpretation | Client endpoints never return scores; tested | [M8-T4](05-delivery-plan.md#m8-t4) |
 | <a id="up-20"></a>UP-20 | User A requests user B's booking, chat or test by ID | Data breach | Ownership check on every resource; automated cross-account tests | [M1-T6](05-delivery-plan.md#m1-t6) |
@@ -820,6 +829,12 @@ flowchart TD
 | <a id="up-48"></a>UP-48 | A booking is saved but its job never reaches the queue, or Redis is down | Missing room, reminder, outcome or charge | Outbox in the same transaction; relay retries until Redis is back; reconciliation jobs check for confirmed bookings without rooms or outcomes | [M1-T4](05-delivery-plan.md#m1-t4) |
 | <a id="up-49"></a>UP-49 | Redis memory fills up | Jobs and cache writes fail | Every cache key has an expiry; alert at 70% memory; split the cache into its own Redis if it grows | [M1-T4](05-delivery-plan.md#m1-t4), [M1-T9](05-delivery-plan.md#m1-t9) |
 | <a id="up-50"></a>UP-50 | Cache shows a slot or profile that has changed | Client sees outdated availability | Short expiry (60 s); cache cleared on booking and availability changes; booking always re-checked in Postgres | [M3-T3](05-delivery-plan.md#m3-t3) |
+| <a id="up-51"></a>UP-51 | Paystack reports a recurring charge as pending for hours | Double charge if retried | No retry while pending; resolve by webhook or verify; sessions stay awaiting payment | [M7-T3](05-delivery-plan.md#m7-t3) |
+| <a id="up-52"></a>UP-52 | Card lost, stolen, closed or authorization revoked | Pointless retries, bank flags | Don't retry; ask for a new card immediately | [M7-T3](05-delivery-plan.md#m7-t3) |
+| <a id="up-53"></a>UP-53 | Client disputes a charge with their bank | Lost money, repeated disputes | Freeze schedule, stop charges, alert admin | [M7-T7](05-delivery-plan.md#m7-t7) |
+| <a id="up-54"></a>UP-54 | A session's time arrives while its period is still unpaid (e.g. jobs delayed) | Unpaid session happens | Join endpoint refuses sessions awaiting payment; at start time they're cancelled and the practitioner notified | [M7-T3](05-delivery-plan.md#m7-t3) |
+| <a id="up-55"></a>UP-55 | Client pays manually while a retry is queued, or the retry and payment land together | Double charge | Paying cancels queued retries; the charge job checks the period is still unpaid inside the idempotency lock before charging | [M7-T3](05-delivery-plan.md#m7-t3) |
+| <a id="up-56"></a>UP-56 | Client cancels or pauses between the notice and the charge | Unwanted charge | The charge job re-checks schedule status before charging | [M7-T4](05-delivery-plan.md#m7-t4) |
 
 ## Security, privacy, and compliance
 

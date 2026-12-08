@@ -63,7 +63,7 @@ Acceptance: migrations run in CI and on deploy; seed produces a usable dev envir
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
-- [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies
+- [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies; preferred language chosen at sign-up ([FR-1](03-requirements.md#fr-1))
 - [ ] M1-T5.2 Rate limiting (counters in Redis) and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
 - [ ] M1-T5.3 Roles (client, practitioner, admin); 2FA required for admins
 - [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](04-architecture.md#up-22))
@@ -159,7 +159,7 @@ Acceptance: [FR-49](03-requirements.md#fr-49) criteria pass in an integration te
 
 <a id="m2-t6"></a>
 ### M2-T6 Profile and services editor (M)
-- [ ] M2-T6.1 Bio, photo, languages, specialties
+- [ ] M2-T6.1 Bio, photo, session languages from the fixed list ([FR-78](03-requirements.md#fr-78)), specialties
 - [ ] M2-T6.2 Services with fee (within admin fee range, [Q-4](06-assumptions-risks-questions.md#q-4)) and duration
 - [ ] M2-T6.3 Credential fields read-only to practitioners
 Acceptance: [FR-40](03-requirements.md#fr-40) criteria pass.
@@ -191,7 +191,7 @@ Acceptance: both render with seed data.
 **Goal:** clients understand Eunoia and find a suitable practitioner.
 **Definition of done:** public pages live; a client with or without preferences sees a ranked, filtered directory with reasons; profiles show next slots.
 **Depends on:** M1; M2 data (can use seed data in parallel).
-**Covers:** [FR-7](03-requirements.md#fr-7)–[FR-11](03-requirements.md#fr-11), [UP-33](04-architecture.md#up-33)
+**Covers:** [FR-7](03-requirements.md#fr-7)–[FR-11](03-requirements.md#fr-11), [FR-78](03-requirements.md#fr-78), [UP-33](04-architecture.md#up-33)
 
 <a id="m3-t1"></a>
 ### M3-T1 Public pages (M)
@@ -222,7 +222,7 @@ Acceptance: [FR-10](03-requirements.md#fr-10) criteria pass.
 
 <a id="m3-t5"></a>
 ### M3-T5 Ranking and explanation (S)
-- [ ] M3-T5.1 Rank within the selected service by preference match and soonest slot; rating signal added in [M11-T4](#m11-t4)
+- [ ] M3-T5.1 Rank within the selected service by language match ([FR-78](03-requirements.md#fr-78)), preference match and soonest slot; "only my language" toggle with English fallback; rating signal added in [M11-T4](#m11-t4)
 - [ ] M3-T5.2 "Why this match" line; public ranking explanation page
 Acceptance: unit tests for ranking order.
 
@@ -413,7 +413,7 @@ Acceptance: after client deletion, their messages are gone for both sides.
 **Goal:** clients keep a regular slot and pay monthly without rebooking.
 **Definition of done:** schedules create reserved bookings; monthly charges run idempotently; failures retry and pause; changes and cancellations work.
 **Depends on:** M4; confirmation that Paystack split works with charge-authorization ([Q-10](06-assumptions-risks-questions.md#q-10)).
-**Covers:** [FR-19](03-requirements.md#fr-19)–[FR-22](03-requirements.md#fr-22), [UP-11](04-architecture.md#up-11)–[UP-13](04-architecture.md#up-13), [UP-32](04-architecture.md#up-32)
+**Covers:** [FR-19](03-requirements.md#fr-19)–[FR-22](03-requirements.md#fr-22), [FR-70](03-requirements.md#fr-70)–[FR-77](03-requirements.md#fr-77), [UP-11](04-architecture.md#up-11)–[UP-13](04-architecture.md#up-13), [UP-32](04-architecture.md#up-32), [UP-51](04-architecture.md#up-51)–[UP-56](04-architecture.md#up-56)
 
 <a id="m7-t1"></a>
 ### M7-T1 Schedule model and setup (M)
@@ -425,36 +425,46 @@ Acceptance: [FR-19](03-requirements.md#fr-19) criteria pass.
 
 <a id="m7-t2"></a>
 ### M7-T2 Monthly billing job (M)
-- [ ] M7-T2.1 On charge date: compute sessions until next charge, charge authorization with split
+- [ ] M7-T2.1 One delayed BullMQ job per schedule, set for 3 days before the period's first session; the notice job runs 2 days before that ({fr(70)})
+- [ ] M7-T2.4 Job re-checks schedule status and that the period is unpaid inside the idempotency lock, then charges the saved card with the practitioner split ({up(55)}, {up(56)})
 - [ ] M7-T2.2 Idempotency key per schedule + period; unique constraint ([UP-32](04-architecture.md#up-32))
-- [ ] M7-T2.3 Confirm bookings for the period; receipt
+- [ ] M7-T2.3 On success: confirm the period's sessions, send a receipt, queue the next charge job
 Acceptance: [FR-20](03-requirements.md#fr-20) criteria pass; running the job twice charges once (test).
 
 <a id="m7-t3"></a>
 ### M7-T3 Failed charges and card updates (M)
-- [ ] M7-T3.1 Retry, notify, release and pause per [FR-21](03-requirements.md#fr-21) ([UP-11](04-architecture.md#up-11))
-- [ ] M7-T3.2 Card-expiry warning 7 days before charge date ([UP-12](04-architecture.md#up-12))
-- [ ] M7-T3.3 Update card flow and resume
-Acceptance: [FR-21](03-requirements.md#fr-21) criteria pass, tested with a fixed clock across the retry period.
+- [ ] M7-T3.1 Past-due state: notify immediately; sessions "awaiting payment" and refused by the join endpoint ([FR-21](03-requirements.md#fr-21), [UP-54](04-architecture.md#up-54))
+- [ ] M7-T3.2 Decline table mapping Paystack reasons to retry or don't retry ([FR-73](03-requirements.md#fr-73), [UP-52](04-architecture.md#up-52)); pending handling ([FR-74](03-requirements.md#fr-74), [UP-51](04-architecture.md#up-51))
+- [ ] M7-T3.3 Retries at 24 h and 48 h as delayed jobs; final failure cancels the period's sessions, releases slots, pauses the schedule, notifies both ([UP-11](04-architecture.md#up-11))
+- [ ] M7-T3.4 Pay-now checkout and card replacement; paying cancels queued retries ([FR-71](03-requirements.md#fr-71), [FR-72](03-requirements.md#fr-72), [UP-55](04-architecture.md#up-55))
+- [ ] M7-T3.5 Card-expiry warning 7 days before the charge date ([UP-12](04-architecture.md#up-12))
+Acceptance: [FR-21](03-requirements.md#fr-21), [FR-71](03-requirements.md#fr-71)–[FR-74](03-requirements.md#fr-74) criteria pass, tested with a fixed clock and Paystack test cards for success, decline and pending.
 
 <a id="m7-t4"></a>
 ### M7-T4 Changes, pause and cancel (M)
-- [ ] M7-T4.1 Pause, resume, change time, cancel schedule; cancel one session (policy applies)
+- [ ] M7-T4.1 Pause, resume, change day, time or frequency, cancel schedule; cancel one session (policy applies) ([FR-22](03-requirements.md#fr-22), [FR-75](03-requirements.md#fr-75))
 - [ ] M7-T4.2 Fee changes don't affect existing schedules until the client accepts ([UP-13](04-architecture.md#up-13))
 Acceptance: [FR-22](03-requirements.md#fr-22) criteria pass.
 
 <a id="m7-t5"></a>
 ### M7-T5 Practitioner-side effects (S)
-- [ ] M7-T5.1 Practitioner view of recurring clients
+- [ ] M7-T5.1 Practitioner view of recurring clients with per-session payment state; notice when sessions are cancelled for non-payment ([FR-77](03-requirements.md#fr-77))
 - [ ] M7-T5.2 Blocking or suspension refunds affected paid sessions (reuses [M2-T5](#m2-t5), [M2-T7](#m2-t7))
 Acceptance: integration test for a block within a paid period.
 
 <a id="m7-t6"></a>
 ### M7-T6 Recurring test suite (M)
-- [ ] M7-T6.1 Period maths unit tests (months with 4 vs 5 sessions, fortnightly)
+- [ ] M7-T6.1 Period maths unit tests (months with 4 vs 5 sessions, fortnightly, schedule starting mid-month)
+- [ ] M7-T6.3 Scenario tests: success; pending then success; fixable decline then pay now; fixable decline twice then final failure; card lost; cancel between notice and charge; dispute
 - [ ] M7-T6.2 Playwright journey: set up schedule → first charge → simulated next charge
 Acceptance: suite runs in CI.
 
+
+<a id="m7-t7"></a>
+### M7-T7 Disputes (S)
+- [ ] M7-T7.1 Handle Paystack dispute webhook: freeze schedule, stop charges, alert admin ([FR-76](03-requirements.md#fr-76), [UP-53](04-architecture.md#up-53))
+- [ ] M7-T7.2 Admin action to unfreeze or cancel, with reason
+Acceptance: [FR-76](03-requirements.md#fr-76) criteria pass.
 ---
 
 ## Milestone M8: Online testing and certificates
@@ -462,11 +472,11 @@ Acceptance: suite runs in CI.
 **Goal:** psychologists run approved tests online and clients receive certificates.
 **Definition of done:** PHQ-9 and GAD-7 can be booked, taken, scored, interpreted and certified; risk alerts work.
 **Depends on:** M4; clinical governance approval of instruments and risk thresholds ([GW-5](01-overview.md#groundwork), [Q-7](06-assumptions-risks-questions.md#q-7)).
-**Covers:** [FR-34](03-requirements.md#fr-34)–[FR-39](03-requirements.md#fr-39), [UP-17](04-architecture.md#up-17)–[UP-19](04-architecture.md#up-19)
+**Covers:** [FR-34](03-requirements.md#fr-34)–[FR-39](03-requirements.md#fr-39), [UP-18](04-architecture.md#up-18)–[UP-19](04-architecture.md#up-19)
 
 <a id="m8-t1"></a>
 ### M8-T1 Instrument engine (M)
-- [ ] M8-T1.1 JSON instrument definitions: questions, options, scoring, risk items, version
+- [ ] M8-T1.1 JSON instrument definitions: questions, options, scoring, version
 - [ ] M8-T1.2 Seed PHQ-9 and GAD-7 (official English wording)
 Acceptance: scoring unit tests match published scoring for sample answer sets.
 
@@ -483,11 +493,10 @@ Acceptance: [FR-34](03-requirements.md#fr-34) and [FR-35](03-requirements.md#fr-
 Acceptance: [FR-36](03-requirements.md#fr-36) criteria pass (Playwright test closing the browser mid-test).
 
 <a id="m8-t4"></a>
-### M8-T4 Scoring, risk alerts and visibility (M)
+### M8-T4 Scoring and visibility (M)
 - [ ] M8-T4.1 Score on submit; store; psychologist-only endpoint ([UP-19](04-architecture.md#up-19))
-- [ ] M8-T4.2 Risk item handling per [FR-38](03-requirements.md#fr-38) ([UP-17](04-architecture.md#up-17))
-- [ ] M8-T4.3 Psychologist review screen
-Acceptance: [FR-37](03-requirements.md#fr-37) and [FR-38](03-requirements.md#fr-38) criteria pass (access-control and alert tests).
+- [ ] M8-T4.2 Psychologist review screen
+Acceptance: [FR-37](03-requirements.md#fr-37) criteria pass (access-control test).
 
 <a id="m8-t5"></a>
 ### M8-T5 Completion and certificate (S)

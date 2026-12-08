@@ -42,6 +42,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="a-35"></a>A-35 | Railway Storage Buckets cost $0.015 per GB-month with free bucket egress and API operations, and support presigned URLs | Verified | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) | 2026-12-08 |
 | <a id="a-36"></a>A-36 | BullMQ in production needs Redis `maxmemory-policy noeviction` and persistence (AOF preferred) | Verified | [BullMQ: going to production](https://docs.bullmq.io/guide/going-to-production) | 2026-12-08 |
 | <a id="a-37"></a>A-37 | Railway runs Redis as a service with a persistent volume; usage-priced | Verified | [Railway databases](https://docs.railway.com/databases), [volumes](https://docs.railway.com/volumes/reference) | 2026-12-08 |
+| <a id="a-38"></a>A-38 | Paystack does not retry failed charge-authorization calls itself; retries are ours. Paystack Subscriptions do retry, on an undocumented schedule | Verified (charge authorization is a one-off charge); subscription retry schedule unverified | [Paystack recurring charges](https://paystack.com/docs/payments/recurring-charges), [third-party guide](https://mctaba.com/learn/paystack/paystack-invoice-events-for-subscription-lifecycles) | 2026-12-08 |
 | <a id="a-24"></a>A-24 | Railway provides daily Postgres backups suitable for a 14-day retention | Unverified | Check Railway backup docs during M1 | — |
 
 ## Risk register
@@ -55,7 +56,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="r-5"></a>R-5 | Video costs grow faster than expected | Low | Medium | Monitor minutes; provider interface allows switching | Engineering |
 | <a id="r-6"></a>R-6 | Refunds after the practitioner's share has settled leave Eunoia out of pocket | Medium | Medium | Ledger of amounts owed by practitioners, deducted from future earnings; confirm Paystack behaviour ([Q-10](#q-10)) | Engineering + finance |
 | <a id="r-7"></a>R-7 | Missing or delayed attendance webhooks produce wrong session outcomes and wrong refunds | Medium | Medium | Fallback participant query and "needs review" state ([UP-35](04-architecture.md#up-35)) | Engineering |
-| <a id="r-8"></a>R-8 | A client discloses suicidal thoughts in a test or chat and nobody acts in time | Low | Very high | Immediate crisis contacts; psychologist alert within 1 minute; written escalation protocol with staffed hours ([GW-4](01-overview.md#groundwork)) | Clinical governance lead |
+| <a id="r-8"></a>R-8 | A client discloses suicidal thoughts in chat or a test and nobody acts in time | Low | Very high | Permanent crisis notice in chat; psychologist reviews all test answers when interpreting results; no automatic test alerts in this release; written escalation protocol with staffed hours ([GW-4](01-overview.md#groundwork)) | Clinical governance lead |
 | <a id="r-9"></a>R-9 | Running our own auth (Better Auth) introduces a security flaw | Low | High | Use library defaults, keep it updated, security review in M9 | Engineering |
 | <a id="r-10"></a>R-10 | Resend free tier's 100 emails/day cap is hit as reminders grow | Medium | Low | Cap alert at 80%; move to the $20 plan before launch if pilot volume needs it | Engineering |
 | <a id="r-12"></a>R-12 | Video quality from Nigeria is poor because Daily has no African server and mobile networks are congested | Medium | High | Measure real calls from Lagos in week one of M5 ([M5-T0](05-delivery-plan.md#m5-t0)); pin the room region that tests best; low-bandwidth settings and camera-off option; switch provider via the interface if needed | Engineering |
@@ -86,6 +87,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="q-14"></a>Q-14 | Which model on OpenRouter? It must be zero-data-retention eligible and reliable at structured output | Cost, quality and privacy of M12 | Engineering: compare 2–3 eligible models on the evaluation set | Before M12-T2 |
 | <a id="q-15"></a>Q-15 | What is the fixed list of concerns the AI maps descriptions to? | Matching quality and safety | Clinical governance lead | Before M12-T4 |
 | <a id="q-16"></a>Q-16 | Is sending client descriptions to OpenRouter and Google lawful under NDPA/GAID with consent, and what must the consent say? | R-13 | Legal | Before M12 goes live |
+| <a id="q-17"></a>Q-17 | How does Paystack report decline reasons and pending states for charge-authorization calls, and does it send a dispute webhook? | Retry table and dispute handling ([FR-73](03-requirements.md#fr-73), [FR-76](03-requirements.md#fr-76)) | Engineering: Paystack docs and test mode | Before M7-T3 |
 
 ## Sources
 
