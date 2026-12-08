@@ -50,6 +50,7 @@ Prices are the platforms' own published figures where found ([A-3](06-assumption
 - Public site: services, pricing, privacy, crisis information
 - Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Eunoia, text chat, refund requests, account controls
 - Online testing: approved instruments taken on Eunoia, psychologist scores and interprets, client receives a proof-of-completion certificate
+- Optional AI recommendations: the client describes what's going on in a simple chat and gets suggested practitioners (planned right after pilot launch, [M12](05-delivery-plan.md#milestone-m12-ai-practitioner-recommendations))
 - Practitioner portal: availability, bookings, chat, test scoring, earnings
 - Admin console: invite and verify practitioners, manage bookings and refunds, audit log
 
@@ -90,7 +91,7 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 - Native mobile apps; the MVP is a responsive web app
 - Voice notes, images or files in chat
 - Session recording
-- AI matching or any automated diagnosis, risk scoring or result generation
+- Any AI that diagnoses, scores risk, gives treatment advice or acts as a support chatbot (AI is used only to recommend practitioners)
 - Storing practitioner clinical notes
 - Employer, campus and HMO sponsored access; group or couples sessions
 - SMS or WhatsApp notifications

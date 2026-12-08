@@ -12,14 +12,15 @@ Approved by user: **yes, 8 December 2026** (core stack, Paystack, Daily, phased 
 | Web app | Next.js (App Router), React, Tailwind CSS, shadcn/ui | Fast to build responsive UI; server rendering keeps public pages fast on weak connections | Remix, Vite + React SPA |
 | API | Node.js with Fastify, Zod validation, REST + Socket.IO for chat | Lightweight, fast, first-class TypeScript; one long-running process can hold WebSockets | NestJS (more structure, slower to start); Express (older, slower) |
 | Real-time chat | Socket.IO on the API server, Postgres as the message store | No per-message vendor fees, data stays in our database, simple to scale to the pilot | Ably (free 6M messages/month, but chat content passes through a third party), Supabase Realtime |
-| Database | PostgreSQL 16 on Railway, Drizzle ORM | Relational data (bookings, payments, ledger) needs transactions; same region and bill as the app | Neon (good free tier, separate vendor), Supabase |
+| Database | PostgreSQL on Railway using an image with the pgvector extension (e.g. `pgvector/pgvector`), Drizzle ORM | Relational data (bookings, payments, ledger) needs transactions; pgvector adds vector search for AI recommendations in the same database | Neon (good free tier, separate vendor), Supabase |
 | Background jobs | pg-boss (job queue in Postgres) | Reminders, monthly charges, retries and expiry checks with no extra Redis service | BullMQ + Redis (another service to run and pay for) |
 | Auth | Better Auth (open source, runs in our API, stores users in our Postgres) | No per-user fees; roles (client, practitioner, admin); 2FA for admins; user data stays in our database | Clerk (free to 50k users, but identity data held by a US vendor; MFA needs the $25 Pro plan) |
-| File storage | Cloudflare R2 (S3-compatible), private buckets, short-lived signed URLs | Free 10 GB and free egress; holds practitioner documents and certificates | AWS S3, Railway volumes |
+| File storage | Railway Storage Buckets (S3-compatible), private, presigned URLs for upload and download. **Beta only:** move to Google Cloud Storage with encryption at rest before public launch ([DR-8](#dr-8-file-storage)) | Same platform and bill as everything else; free egress; holds practitioner documents and certificates | Cloudflare R2, AWS S3 |
 | PDF certificates | `@react-pdf/renderer` in the API | Generates certificate PDFs in code, no service | A PDF API service |
 | Hosting | Railway Pro, EU West (Amsterdam) region: web, API and Postgres | One platform for all services, team seats included, closest region to Nigeria | Vercel Pro for web + Railway for API (two platforms); Fly.io; Render |
 | Errors and logs | Sentry (free tier) + Railway logs | Error alerts with stack traces | Better Stack, Axiom |
 | Product analytics | PostHog Cloud EU (free tier), configured to never capture health or chat content | Funnel metrics from [01-overview](01-overview.md#success-metrics) | Plausible (no funnels), none |
+| AI recommendations | OpenRouter for the language model; Google Gemini Embedding (`gemini-embedding-001`) for embeddings; pgvector cosine search in Postgres | Chosen by the user; OpenRouter lets us switch models without code changes and enforce zero-data-retention routing; vectors stay in our own database | Local open-source embedding model (no data leaves our server), direct model APIs |
 
 ## External services and integrations
 
@@ -63,10 +64,12 @@ Sessions run **inside Eunoia** using the provider's SDK. Phase 1 embeds the prov
 | Service | Purpose | Pricing (checked 8 Dec 2026) | Limits | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Resend | Transactional email (verification, receipts, reminders) | Free 3,000/month, max 100/day; $20/month for 50,000 | 100/day cap on free | Upgrade when daily reminders approach 100 ([A-14](06-assumptions-risks-questions.md#a-14)); alternative Postmark $15/month for 10,000 | [comparison](https://dev.to/devtoolpicks/resend-vs-postmark-vs-mailgun-for-solo-developers-in-2026-5gfl) |
-| Cloudflare R2 | Practitioner documents, certificates | Free 10 GB-month, 1M writes, 10M reads; no egress fees | — | Store objects private; signed URLs only | [R2 pricing](https://developers.cloudflare.com/r2/pricing/) |
+| Railway Storage Buckets | Practitioner documents, certificates | $0.015 per GB-month; bucket egress and S3 API operations free; uploads from our services count as service egress ($0.05/GB) | Region chosen per bucket | — | Server-side encryption, versioning, object lock and lifecycle rules not yet supported | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) |
 | Railway | Hosting web, API, Postgres | Pro $20/month per workspace incl. $20 usage credit; RAM about $10/GB-month, CPU about $20/vCPU-month | Regions: US West, US East, EU West (Amsterdam), Singapore | No African region ([A-15](06-assumptions-risks-questions.md#a-15)) | [plans](https://docs.railway.com/pricing/plans), [regions](https://docs.railway.com/deployments/regions) |
 | Sentry | Error tracking | Free developer tier | Event quota on free tier | Free tier limits not re-verified ([A-16](06-assumptions-risks-questions.md#a-16)) | sentry.io/pricing |
 | PostHog | Product analytics | Free tier, EU cloud | Monthly event quota | Must exclude sensitive fields; free-tier limits not re-verified ([A-16](06-assumptions-risks-questions.md#a-16)) | posthog.com/pricing |
+| OpenRouter | Language model calls for AI recommendations (needs extraction, crisis check) | Pass-through model pricing (model chosen per [Q-14](06-assumptions-risks-questions.md#q-14)) | Global | Per-account rate limits | Must send `provider: { zdr: true, data_collection: "deny" }` on every request; one analysis found "deny" alone still reached non-ZDR hosts; OpenRouter screens all traffic for CSAM | [ZDR docs](https://openrouter.ai/docs/guides/privacy/zero-data-retention), [DPA](https://openrouter.ai/data-processing-agreement), [analysis](https://levelup.gitconnected.com/openrouter-just-cut-3-providers-the-obvious-privacy-fix-isnt-the-right-one-ad0128362937) |
+| Gemini API (`gemini-embedding-001`) | Embeddings for client descriptions and practitioner profiles | $0.15 per 1M input tokens | 100+ languages (Yoruba, Hausa, Igbo not confirmed) | Max 2,048 input tokens | **Paid tier only**: the free tier lets Google use content to improve products and its terms say not to send personal information; paid tier still logs briefly for abuse and may store data transiently in any country | [GA post](https://developers.googleblog.com/en/gemini-embedding-available-gemini-api/), [terms](https://ai.google.dev/gemini/terms) |
 
 ## Decision records
 
@@ -108,6 +111,18 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Decision (approved):** Railway Pro, EU West (Amsterdam), for web, API and Postgres.
 - **Consequences:** one bill and dashboard. Hosting outside Nigeria must be cleared in the legal review ([GW-1](01-overview.md#groundwork), [R-2](06-assumptions-risks-questions.md#r-2)).
 
+### DR-7: AI recommendation providers
+- **Context:** clients can describe their problem in their own words and get suggested practitioners. This sends health-related text to outside AI services.
+- **Options:** local open-source embedding model on our server (no data leaves); direct model APIs; OpenRouter + Gemini Embedding.
+- **Decision (approved by the user, 8 December 2026):** OpenRouter for language-model calls, Gemini Embedding for vectors, pgvector in our Postgres for search. Store vectors at 768 dimensions (within pgvector's 2,000-dimension index limit; 768-dimension output to confirm, [A-31](06-assumptions-risks-questions.md#a-31)).
+- **Consequences:** health text leaves Nigeria and our infrastructure, so we need explicit in-flow consent, the Gemini paid tier, OpenRouter zero-data-retention routing on every call, and legal sign-off ([Q-16](06-assumptions-risks-questions.md#q-16), [R-13](06-assumptions-risks-questions.md#r-13)). Both sit behind `LlmProvider` and `EmbeddingProvider` interfaces so either can be replaced.
+
+### DR-8: File storage
+- **Context:** practitioner identity and licence documents and test certificates need private object storage. The MVP is tested with a small number of beta users before public launch.
+- **Options:** Cloudflare R2; Railway Storage Buckets; Google Cloud Storage.
+- **Decision (approved by the user, 8 December 2026):** Railway Storage Buckets for the beta, with private access through short-lived presigned URLs and no app-level encryption. Before public launch, move to Google Cloud Storage with encryption at rest configured ([A-34](06-assumptions-risks-questions.md#a-34)).
+- **Consequences:** one fewer vendor during the beta. Railway doesn't yet offer server-side encryption, so beta documents are treated as if the bucket encrypts them; the move to Google Cloud Storage is a launch gate ([M9-T7](05-delivery-plan.md#m9-t7), [R-16](06-assumptions-risks-questions.md#r-16)). Storage sits behind a `FileStorage` interface (S3 API) so the move is a configuration and data copy, not a rewrite.
+
 ## Estimated running cost
 
 Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x = 1,500 sessions/month.
@@ -117,10 +132,11 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | Railway Pro (web, API, Postgres) | $20–35 | $60–100 | $20 plan fee includes $20 usage |
 | Daily video | $0–20 | ~$560 | 15,000 vs 150,000 participant-minutes; 10k free |
 | Resend | $0 | $20 | Free until >100 emails/day |
-| Cloudflare R2 | $0 | $0–2 | Under 10 GB |
+| Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
 | Sentry, PostHog | $0 | $0–30 | Free tiers |
 | Domain | ~$2 | ~$2 | |
-| **Total** | **≈ $25–60** | **≈ $640–710** | Paystack fees are per transaction, taken from revenue |
+| OpenRouter + Gemini Embedding | ~$1–5 | ~$10–30 | Short texts; embedding at $0.15/1M tokens is negligible; language-model cost depends on the model chosen ([Q-14](06-assumptions-risks-questions.md#q-14)); per-user rate limit and monthly budget cap |
+| **Total** | **≈ $26–65** | **≈ $650–740** | Paystack fees are per transaction, taken from revenue |
 
 At 10x, video dominates cost: about $0.40 per session against session prices of roughly ₦20,000 (median reported, [A-3](06-assumptions-risks-questions.md#a-3)). That's affordable from commission, but it's the line to watch. Pricing is the section most likely to change; re-check before launch.
 

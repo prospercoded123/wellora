@@ -16,6 +16,7 @@ Review notes on [Eunoia_Product_Requirements_Document.docx.md](Eunoia_Product_Re
 | Practitioner subscriptions | Dropped entirely; not planned. No paid placement. | Sections 4, 6, 12, 14, F-19, F-20, F-22 |
 | Ratings and reviews | In the MVP. Clients rate 1–10 after a completed session; anonymous reviews; admin moderation; a weighted rating feeds ranking. | F-21, F-22, F-23; prd/03-requirements.md FR-57 to FR-62 |
 | Check-ins | Later scope, under discussion. | Section 6, F-11 |
+| AI recommendations | Client describes their problem in a simple chat; OpenRouter (language model, zero-retention routing) extracts needs, Gemini Embedding plus pgvector finds similar practitioners; ranked with ratings and availability. Planned right after pilot launch; needs consent and legal sign-off. | prd/03-requirements.md FR-63 to FR-69; prd DR-7, M12 |
 | Clinical notes | Not stored by Eunoia in the MVP. Practitioners keep their own records. | Section 6 |
 | Notifications | Email and in-app only. SMS/WhatsApp later. | Section 6, F-08 |
 

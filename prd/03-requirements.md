@@ -114,6 +114,20 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | :---- | :---- | :---- | :---- |
 | <a id="fr-52"></a>FR-52 | Email and in-app notifications for: verification, booking confirmation, reminders (24 hours and 1 hour before), cancellations, receipts, refunds, failed charges, new messages, licence expiry | M | No notification contains health details or message content |
 
+### AI recommendations
+
+Planned right after pilot launch ([M12](05-delivery-plan.md#milestone-m12-ai-practitioner-recommendations)). Browsing without AI always remains available.
+
+| ID | Requirement | Priority | Acceptance criteria |
+| :---- | :---- | :---- | :---- |
+| <a id="fr-63"></a>FR-63 | A client can describe what's going on in their own words in a simple chat-style screen and receive recommended practitioners | S | The screen is optional and always offers "browse instead" |
+| <a id="fr-64"></a>FR-64 | Before any text is sent to an AI service, the client gives explicit consent that names what is sent and to whom; without consent the screen isn't available | M (if AI ships) | Consent stored with version and time; withdrawing it disables the feature for that client |
+| <a id="fr-65"></a>FR-65 | Every description is checked for signs of crisis before matching; if found, crisis contacts are shown immediately and the screen doesn't present recommendations as urgent help | M (if AI ships) | Tested with a governance-approved set of crisis and non-crisis examples |
+| <a id="fr-66"></a>FR-66 | The AI turns the description into needs from a fixed list (concerns, service, language, format) plus a short neutral summary; the client sees these and can edit them before results. The AI never diagnoses, gives advice or scores urgency | S | Output always matches the schema; anything outside the fixed list is rejected |
+| <a id="fr-67"></a>FR-67 | Results show 3 to 5 practitioners ranked by a combination of meaning-based similarity to their profiles, needs match, weighted rating ([FR-60](03-requirements.md#fr-60)) and availability, each with a plain-language reason and a link to the full directory | S | Ranking reproducible from stored inputs; reasons reference only profile facts |
+| <a id="fr-68"></a>FR-68 | The raw description is not stored after matching unless the client saves it to their preferences; AI calls use only providers that don't keep or train on the data | M (if AI ships) | Database check shows no raw text after a match; every OpenRouter call carries the zero-retention settings; Gemini runs on the paid tier |
+| <a id="fr-69"></a>FR-69 | Admins can switch AI recommendations off instantly; each recommendation records model and prompt versions (not the raw text); clients can report a bad recommendation | S | Kill switch takes effect within 1 minute; reports appear in the admin queue |
+
 ### Won't (this release)
 
 | ID | Requirement | Note |
@@ -121,7 +135,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-53"></a>FR-53 | Practitioner subscriptions and sponsored placement | Dropped; not planned |
 | <a id="fr-54"></a>FR-54 | Client ratings and reviews | Retired: now in scope as [FR-57](03-requirements.md#fr-57) to [FR-62](03-requirements.md#fr-62) |
 | <a id="fr-55"></a>FR-55 | Private client check-ins | Later |
-| <a id="fr-56"></a>FR-56 | SMS/WhatsApp notifications, chat attachments, AI matching | Later |
+| <a id="fr-56"></a>FR-56 | SMS/WhatsApp notifications, chat attachments | Later (AI matching is now planned as FR-63 to FR-69) |
 
 ## Non-functional requirements
 
@@ -131,7 +145,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="nfr-2"></a>NFR-2 | Performance | API p95 latency ≤ 500 ms for reads, ≤ 1 s for writes (excluding Paystack/Daily calls) at 50 concurrent users | Load test (k6) |
 | <a id="nfr-3"></a>NFR-3 | Real-time | Chat delivery p95 ≤ 2 s between two online users | Load test with 200 concurrent sockets |
 | <a id="nfr-4"></a>NFR-4 | Availability | 99.5% monthly uptime for web and API (≈ 3.6 hours downtime/month) | Uptime monitor |
-| <a id="nfr-5"></a>NFR-5 | Security | TLS everywhere; data encrypted at rest (Railway Postgres, R2); passwords hashed by Better Auth (scrypt); secrets only in environment variables | Security review checklist |
+| <a id="nfr-5"></a>NFR-5 | Security | TLS everywhere; data encrypted at rest (Railway Postgres; file storage assumed encrypted during the beta and encrypted on Google Cloud Storage from public launch, [DR-8](02-tech-stack.md#dr-8-file-storage)); passwords hashed by Better Auth (scrypt); secrets only in environment variables | Security review checklist |
 | <a id="nfr-6"></a>NFR-6 | Security | Sign-in rate limit: 5 failed attempts per 15 minutes per account and per IP; API rate limits per user | Automated tests |
 | <a id="nfr-7"></a>NFR-7 | Access control | Every request checks role and resource ownership; IDs are UUIDs | Automated cross-account access tests for every resource |
 | <a id="nfr-8"></a>NFR-8 | Privacy | Chat content, test answers, scores and preference text never go to logs, analytics, Sentry, email or push notifications | Log/analytics redaction tests; review of event schemas |
@@ -144,6 +158,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="nfr-15"></a>NFR-15 | Observability | Errors to Sentry with user ID only (no names or content); structured logs; alerts for webhook failures, job failures and payment mismatches | Alert test |
 | <a id="nfr-16"></a>NFR-16 | Compliance | NDPA 2023/GAID 2025 obligations from the legal review are met before real client data is collected ([GW-1](01-overview.md#groundwork)) | Legal sign-off |
 | <a id="nfr-17"></a>NFR-17 | Scalability | Handles 10x pilot load (1,500 sessions/month, ~500 concurrent chat connections) with no redesign; scaling beyond one API instance needs only a Socket.IO adapter | Load test at 10x |
+| <a id="nfr-18"></a>NFR-18 | AI performance | Recommendations return within 6 s at p95; if an AI service fails or takes over 10 s, the client is shown filter-based results instead | Load test with mocked slow and failing providers |
 
 ## Use case diagram
 
@@ -172,6 +187,8 @@ flowchart LR
     UC13(("Audit and notifications FR-51, FR-52"))
     UC14(("Rate and review FR-57 to FR-62"))
     UC15(("Moderate reviews FR-61"))
+    UC16(("Describe needs and get recommendations FR-63 to FR-68"))
+    UC17(("Switch off and review AI FR-69"))
   end
 
   Client --- UC1
@@ -182,6 +199,7 @@ flowchart LR
   Client --- UC6
   Client --- UC7
   Client --- UC14
+  Client --- UC16
   Prac --- UC1
   Prac --- UC5
   Prac --- UC6
@@ -193,12 +211,13 @@ flowchart LR
   Admin --- UC12
   Admin --- UC13
   Admin --- UC15
+  Admin --- UC17
   UC3 --- Paystack
   UC4 --- Paystack
   UC11 --- Paystack
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-62 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-69 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)

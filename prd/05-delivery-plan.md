@@ -14,6 +14,7 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 | 6–8 | [M6 Chat](#milestone-m6-chat), [M11 Ratings and reviews](#milestone-m11-ratings-and-reviews) (parallel) | Both need completed bookings; neither needs the other |
 | 8–10 | [M7 Recurring schedules](#milestone-m7-recurring-schedules-and-monthly-billing), [M8 Online testing](#milestone-m8-online-testing-and-certificates) (parallel) | Built last so they can slip without blocking the pilot ([R-1](06-assumptions-risks-questions.md#r-1)) |
 | 10–12 | [M9 Launch readiness](#milestone-m9-launch-readiness-and-deployment), [M10 Documentation](#milestone-m10-documentation) | Security, load, legal, restore drill, cutover |
+| After pilot launch (proposed) | [M12 AI recommendations](#milestone-m12-ai-practitioner-recommendations) | Adds little with 8–15 practitioners; needs legal sign-off on sending health text to AI services ([Q-16](06-assumptions-risks-questions.md#q-16)) |
 
 **First vertical slice (end of week ~6):** an admin invites and approves one practitioner → the practitioner sets availability and a bank account → a client finds them, books a single session, pays with a Paystack test card → both join the Daily room → the outcome is recorded. This proves M1, a thin M2, M3, M4 and M5 together.
 
@@ -48,6 +49,7 @@ Acceptance: a failing test or budget blocks merge.
 - [ ] M1-T3.2 Secrets in Railway variables; `.env.example` documented
 - [ ] M1-T3.3 Health endpoints; custom domains with TLS
 - [ ] M1-T3.4 Deploy from `main` to staging automatically, production on manual promotion; rollback tested once
+- [ ] M1-T3.5 Use a Postgres image with the pgvector extension from day one, so AI recommendations need no database migration later
 Acceptance: a merge reaches staging without manual steps; rollback restores the previous build in under 10 minutes.
 
 <a id="m1-t4"></a>
@@ -128,9 +130,9 @@ Acceptance: [FR-45](03-requirements.md#fr-45) criteria pass; no API route create
 
 <a id="m2-t2"></a>
 ### M2-T2 Evidence upload (M)
-- [ ] M2-T2.1 R2 private bucket; signed upload URLs; PDF/JPG/PNG only, 10 MB max ([UP-25](04-architecture.md#up-25))
+- [ ] M2-T2.1 Railway private bucket behind a `FileStorage` interface (S3 API); presigned upload URLs; PDF/JPG/PNG only, 10 MB max ([UP-25](04-architecture.md#up-25))
 - [ ] M2-T2.2 Evidence types per profession (configurable)
-- [ ] M2-T2.3 Admin viewer via short-lived signed download URLs
+- [ ] M2-T2.3 Admin viewer via short-lived presigned download URLs
 Acceptance: disallowed types and sizes are rejected server-side; URLs expire within 10 minutes.
 
 <a id="m2-t3"></a>
@@ -487,7 +489,7 @@ Acceptance: [FR-37](03-requirements.md#fr-37) and [FR-38](03-requirements.md#fr-
 <a id="m8-t5"></a>
 ### M8-T5 Completion and certificate (S)
 - [ ] M8-T5.1 Psychologist marks complete
-- [ ] M8-T5.2 PDF certificate with react-pdf, contents per [FR-39](03-requirements.md#fr-39); stored in R2
+- [ ] M8-T5.2 PDF certificate with react-pdf, contents per [FR-39](03-requirements.md#fr-39); stored in the storage bucket
 - [ ] M8-T5.3 Register test data in the deletion job
 Acceptance: [FR-39](03-requirements.md#fr-39) criteria pass.
 
@@ -576,6 +578,61 @@ Acceptance: legal sign-off recorded.
 - [ ] M9-T6.3 Smoke test with a real low-value payment and refund
 - [ ] M9-T6.4 Monitoring dashboards and on-call rota for pilot weeks
 Acceptance: first real paid session completes and reconciles.
+
+<a id="m9-t7"></a>
+### M9-T7 Move file storage to Google Cloud Storage (S)
+- [ ] M9-T7.1 Create a private Google Cloud Storage bucket with encryption at rest; point the `FileStorage` interface at it ([DR-8](02-tech-stack.md#dr-8-file-storage))
+- [ ] M9-T7.2 Copy all beta objects, verify counts and checksums, then delete them from the Railway bucket
+- [ ] M9-T7.3 Cross-border review covers the new storage location ([Q-9](06-assumptions-risks-questions.md#q-9))
+Acceptance: every stored object opens from Google Cloud Storage; the Railway bucket is empty; public launch doesn't proceed until this is done.
+
+---
+
+## Milestone M12: AI practitioner recommendations
+
+**Goal:** clients can describe their problem in their own words and get well-matched practitioners, safely and privately.
+**Definition of done:** consented clients get 3–5 recommendations with reasons; crisis text is caught; failures fall back to filters; evaluation set passes; kill switch works.
+**Depends on:** M1–M3, M11 (weighted rating); OpenRouter and Gemini paid accounts; concern list approved by the clinical governance lead ([Q-15](06-assumptions-risks-questions.md#q-15)); legal sign-off ([Q-16](06-assumptions-risks-questions.md#q-16)).
+**Covers:** [FR-63](03-requirements.md#fr-63)–[FR-69](03-requirements.md#fr-69), [NFR-18](03-requirements.md#nfr-18), [UP-41](04-architecture.md#up-41)–[UP-47](04-architecture.md#up-47)
+
+<a id="m12-t1"></a>
+### M12-T1 Practitioner embeddings (M)
+- [ ] M12-T1.1 Enable pgvector; `vector(768)` column with an HNSW cosine index
+- [ ] M12-T1.2 Worker job embeds each approved profile (specialties, approach, bio) with Gemini; re-embeds on change; stores model version ([UP-45](04-architecture.md#up-45))
+Acceptance: every published practitioner has a current embedding; changing a profile updates it within 5 minutes.
+
+<a id="m12-t2"></a>
+### M12-T2 AI provider adapters (S)
+- [ ] M12-T2.1 `LlmProvider` for OpenRouter: pinned model, `provider: { zdr: true, data_collection: "deny" }` on every call, 10 s timeout ([UP-47](04-architecture.md#up-47), [UP-41](04-architecture.md#up-41))
+- [ ] M12-T2.2 `EmbeddingProvider` for Gemini on a billing-enabled (paid) project
+- [ ] M12-T2.3 Per-user rate limit, monthly budget cap and alert ([UP-46](04-architecture.md#up-46))
+Acceptance: a test asserts the zero-retention settings on every OpenRouter request; budget cap stops calls when reached.
+
+<a id="m12-t3"></a>
+### M12-T3 Crisis check (M)
+- [ ] M12-T3.1 Keyword screen plus language-model classification, wording approved by the clinical governance lead
+- [ ] M12-T3.2 Crisis screen with contacts; event logged without the raw text ([UP-43](04-architecture.md#up-43))
+Acceptance: [FR-65](03-requirements.md#fr-65) criteria pass.
+
+<a id="m12-t4"></a>
+### M12-T4 Needs extraction (M)
+- [ ] M12-T4.1 Fixed concern list and JSON schema; versioned prompt
+- [ ] M12-T4.2 Strict validation; reject anything off-schema ([UP-42](04-architecture.md#up-42))
+- [ ] M12-T4.3 Editable needs shown to the client before results ([UP-44](04-architecture.md#up-44))
+Acceptance: [FR-66](03-requirements.md#fr-66) criteria pass.
+
+<a id="m12-t5"></a>
+### M12-T5 Recommendation chat and results (M)
+- [ ] M12-T5.1 Consent step ([FR-64](03-requirements.md#fr-64)); chat-style screen with "browse instead"
+- [ ] M12-T5.2 Combined ranking with reasons; fallback to filter results ([NFR-18](03-requirements.md#nfr-18), [UP-41](04-architecture.md#up-41))
+- [ ] M12-T5.3 Discard raw text after the request; recommendation log ([FR-68](03-requirements.md#fr-68))
+Acceptance: [FR-63](03-requirements.md#fr-63), [FR-64](03-requirements.md#fr-64), [FR-67](03-requirements.md#fr-67) and [FR-68](03-requirements.md#fr-68) criteria pass.
+
+<a id="m12-t6"></a>
+### M12-T6 Evaluation and controls (M)
+- [ ] M12-T6.1 Evaluation set of anonymised descriptions (English, Pidgin, Yoruba, Igbo, Hausa, crisis cases) with expected needs; runs on every prompt or model change
+- [ ] M12-T6.2 Admin kill switch, report queue, model and prompt version display ([FR-69](03-requirements.md#fr-69))
+Acceptance: [FR-69](03-requirements.md#fr-69) criteria pass; evaluation pass rate agreed with the clinical governance lead before launch.
 
 ---
 

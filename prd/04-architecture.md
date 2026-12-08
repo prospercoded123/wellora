@@ -25,8 +25,10 @@ flowchart LR
     PS["Paystack"]
     DY["Daily"]
     RS["Resend"]
-    R2["Cloudflare R2"]
+    R2["Railway Storage Bucket"]
     SE["Sentry / PostHog"]
+    AI["OpenRouter (LLM)"]
+    GE["Gemini Embedding"]
   end
 
   C --> WEB
@@ -45,10 +47,13 @@ flowchart LR
   P -->|"video call (Daily SDK in web app)"| DY
   WRK -->|"monthly charges"| PS
   WRK -->|"emails"| RS
-  API -->|"signed URLs"| R2
-  C -->|"upload/download via signed URL"| R2
-  P -->|"upload/download via signed URL"| R2
+  API -->|"presigned URLs"| R2
+  C -->|"upload/download via presigned URL"| R2
+  P -->|"upload/download via presigned URL"| R2
   WEB --> SE
+  API -->|"needs extraction, crisis check (zero retention)"| AI
+  API -->|"embeddings"| GE
+  WRK -->|"profile embeddings"| GE
   API --> SE
 ```
 
@@ -61,21 +66,23 @@ flowchart LR
 | Paystack | Card payments, split settlement, saved-card charges, refunds, subaccounts | Behind `PaymentProvider` interface |
 | Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
 | Resend | Transactional email | Behind `EmailProvider` interface |
-| R2 | Practitioner evidence documents and certificates | Private bucket; access only through short-lived signed URLs |
+| Storage bucket | Practitioner evidence documents and certificates (Railway Storage Bucket in beta; Google Cloud Storage from launch) | Private bucket behind a `FileStorage` interface; access only through short-lived presigned URLs |
+| OpenRouter / Gemini | Language model for needs extraction and crisis check; embeddings for descriptions and practitioner profiles | Behind `LlmProvider` and `EmbeddingProvider`; called only after consent; zero-retention settings enforced in the adapter |
 
 ## Critical path views
 
-The diagram above is the full map. The views below split it into the seven critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [User flows](#user-flows) and [Unhappy paths](#unhappy-paths).
+The diagram above is the full map. The views below split it into the eight critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [User flows](#user-flows) and [Unhappy paths](#unhappy-paths).
 
 | Path | Requirements | Components |
 | :---- | :---- | :---- |
-| [CP-1 Practitioner onboarding](#cp-1-practitioner-onboarding-and-verification) | FR-43, FR-45–FR-48 | Web, API, Postgres, R2, Paystack, Worker, Resend |
+| [CP-1 Practitioner onboarding](#cp-1-practitioner-onboarding-and-verification) | FR-43, FR-45–FR-48 | Web, API, Postgres, Storage bucket, Paystack, Worker, Resend |
 | [CP-2 Discover, book and pay](#cp-2-discover-book-and-pay) | FR-9–FR-15 | Web, API, Postgres, Paystack, Worker, Resend |
 | [CP-3 Video session and attendance](#cp-3-video-session-and-attendance) | FR-24–FR-28 | Web (Daily SDK), API, Daily, Postgres, Worker |
 | [CP-4 Chat](#cp-4-chat) | FR-29–FR-33 | Web, API (Socket.IO), Postgres, Worker, Resend |
 | [CP-5 Cancel and refund](#cp-5-cancel-and-refund) | FR-16, FR-17 | Web, API, Postgres, Paystack, Worker |
 | [CP-6 Monthly recurring charge](#cp-6-monthly-recurring-charge) | FR-19–FR-21 | Worker, Postgres, Paystack, Resend |
-| [CP-7 Online test to certificate](#cp-7-online-test-to-certificate) | FR-35–FR-39 | Web, API, Postgres, Worker, R2 |
+| [CP-7 Online test to certificate](#cp-7-online-test-to-certificate) | FR-35–FR-39 | Web, API, Postgres, Worker, Storage bucket |
+| [CP-8 AI recommendation](#cp-8-ai-recommendation) | FR-63–FR-68 | Web, API, OpenRouter, Gemini, Postgres (pgvector) |
 
 ### CP-1 Practitioner onboarding and verification
 
@@ -87,7 +94,7 @@ sequenceDiagram
   participant Web
   participant API
   participant DB as Postgres
-  participant R2
+  participant R2 as Storage bucket
   participant PS as Paystack
   participant Wk as Worker
 
@@ -97,7 +104,7 @@ sequenceDiagram
   API->>Wk: Queue invite email
   Prac->>Web: Open invite, set password
   Web->>API: Accept invite
-  API-->>Web: Signed upload URLs
+  API-->>Web: Presigned upload URLs
   Prac->>R2: Upload evidence (PDF, JPG, PNG)
   Admin->>Web: Review evidence against checklist
   Web->>API: POST decision (approve)
@@ -271,7 +278,7 @@ sequenceDiagram
   participant API
   participant DB as Postgres
   participant Wk as Worker
-  participant R2
+  participant R2 as Storage bucket
 
   Note over Client,API: Test booked and paid as in CP-2
   Client->>Web: Open test, give consent
@@ -293,7 +300,38 @@ sequenceDiagram
   API->>Wk: Generate certificate
   Wk->>R2: Store certificate PDF
   Client->>API: Download certificate
-  API-->>Client: Signed download URL
+  API-->>Client: Presigned download URL
+```
+
+### CP-8 AI recommendation
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Client
+  participant Web
+  participant API
+  participant OR as OpenRouter
+  participant GE as Gemini Embedding
+  participant DB as Postgres with pgvector
+
+  Client->>Web: Give AI consent, describe what is going on
+  Web->>API: POST /v1/match with description
+  API->>OR: Crisis check (zero retention)
+  alt Crisis signs found
+    API-->>Web: Show crisis contacts now
+  else No crisis signs
+    API->>OR: Extract needs to fixed schema plus short summary
+    API->>GE: Embed summary (768 dimensions)
+    API->>DB: Cosine search over practitioner embeddings with filters
+    API->>DB: Combine similarity, needs match, weighted rating, availability
+    API->>DB: Log model and prompt versions, drop raw text
+    API-->>Web: Editable needs and 3 to 5 practitioners with reasons
+  end
+  alt AI service fails or is slow
+    API-->>Web: Filter-based results instead
+  end
+  Note over API,GE: Practitioner profiles are embedded by the worker when profiles change
 ```
 
 ## Data model sketch
@@ -328,6 +366,8 @@ erDiagram
   USER ||--o{ NOTIFICATION : receives
   BOOKING ||--o| REVIEW : "rated in"
   PRACTITIONER_PROFILE ||--o{ REVIEW : receives
+  PRACTITIONER_PROFILE ||--o| PRACTITIONER_EMBEDDING : "described by"
+  CLIENT_PROFILE ||--o{ RECOMMENDATION_LOG : receives
 ```
 
 | Entity | Key fields | Owner / access | Retention |
@@ -335,7 +375,7 @@ erDiagram
 | User | id, email, role, 2FA (admins) | Self; admins | Until deletion |
 | PractitionerProfile | status (invited, pending, approved, suspended, expired, rejected), bio, languages, specialties, licence expiry, Paystack subaccount code | Practitioner edits non-credential fields; admins all | While practitioner is active + 6 years (to confirm) |
 | VerificationRecord | reviewer, checklist results, decision, reason, dates | Admins only | 6 years (to confirm) |
-| EvidenceDocument | R2 key, type, uploaded at | Practitioner (own), admins | Same as verification |
+| EvidenceDocument | storage object key, type, uploaded at | Practitioner (own), admins | Same as verification |
 | Booking | status (held, pending_payment, confirmed, cancelled, completed, client_no_show, practitioner_no_show, technical_failure, needs_review), start/end UTC, price kobo, service type | Client, practitioner, admins | Anonymised on client deletion |
 | RecurringSchedule | rule (day, time, frequency), price, status (active, paused, ended), next charge date, Paystack authorization reference | Client, practitioner (read), admins | Ended schedules anonymised on deletion |
 | Payment | provider reference (unique), amount, commission, practitioner share, status, idempotency key | Admins; client sees own receipts | 6 years anonymised |
@@ -347,6 +387,8 @@ erDiagram
 | Certificate | unique certificate ID, issued at, PDF key | Client | Deleted with client account |
 | AuditLog | actor, action, target, reason, timestamp | Admins, append-only | 2 years |
 | Review | booking (unique), rating 1–10, text, status (published, text_hidden, removed_fraud), edited until | Public as "Verified client"; client edits own within 14 days; admins moderate | On client deletion, text deleted and rating kept anonymised |
+| PractitionerEmbedding | practitioner, vector(768), source text hash, embedding model version, updated at | System only | Replaced on profile change |
+| RecommendationLog | client, extracted needs (fixed list), recommended practitioner IDs, model and prompt versions, consent version; **no raw description** | Client (own), admins | Deleted with client account |
 
 ## API and integration contracts
 
@@ -363,6 +405,7 @@ erDiagram
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
 | Reviews | `POST /v1/bookings/:id/review` · `PATCH /v1/reviews/:id` (within 14 days) · `GET /v1/practitioners/:id/reviews` · `POST /v1/reviews/:id/report` · admin `POST /v1/admin/reviews/:id/moderation` |
+| AI recommendations | `POST /v1/ai-consent` · `POST /v1/match` (description in, editable needs and results out; raw text discarded after the request) · `POST /v1/recommendations/:id/report` · admin `PUT /v1/admin/ai-settings` (kill switch) |
 | Admin | `POST /v1/admin/invitations` · `GET /v1/admin/practitioners/:id/verification` · `POST /v1/admin/practitioners/:id/decision` · `GET /v1/admin/reconciliation?date=` · `GET /v1/admin/audit-log` |
 | Webhooks in | `POST /webhooks/paystack`: verify `x-paystack-signature` (HMAC-SHA512 of raw body with secret key), then re-verify the transaction via Paystack's verify endpoint before acting · `POST /webhooks/daily`: verify Daily's webhook signature; dedupe on event type + session ID |
 | Outbound | Paystack: initialize transaction (with `subaccount`), charge authorization, refund, create subaccount, resolve account number · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Resend: send email |
@@ -513,7 +556,7 @@ flowchart TD
 | <a id="up-22"></a>UP-22 | Verification email not received or email mistyped | Can't book | Resend link; change email before verifying | [M1-T5](05-delivery-plan.md#m1-t5) |
 | <a id="up-23"></a>UP-23 | Client deletes account with upcoming bookings or an active schedule | Orphaned bookings, unpaid practitioners | Deletion blocked until bookings are cancelled (policy applies) and schedule ended; then cascade delete | [M1-T11](05-delivery-plan.md#m1-t11), [M6-T6](05-delivery-plan.md#m6-t6) |
 | <a id="up-24"></a>UP-24 | Client in another timezone; practitioner changes timezone | Wrong-time sessions | UTC storage; times shown in viewer's timezone with label | [M2-T7](05-delivery-plan.md#m2-t7), [M4-T1](05-delivery-plan.md#m4-t1) |
-| <a id="up-25"></a>UP-25 | Malicious or oversized evidence upload | Malware, storage abuse | Allow only PDF/JPG/PNG up to 10 MB; private bucket; downloads as attachments via signed URL | [M2-T2](05-delivery-plan.md#m2-t2) |
+| <a id="up-25"></a>UP-25 | Malicious or oversized evidence upload | Malware, storage abuse | Allow only PDF/JPG/PNG up to 10 MB; private bucket; downloads as attachments via presigned URL | [M2-T2](05-delivery-plan.md#m2-t2) |
 | <a id="up-26"></a>UP-26 | Admin suspends or refunds by mistake | Harm to practitioner or money loss | Confirmation with reason; reactivation path; refunds need a second confirmation | [M2-T3](05-delivery-plan.md#m2-t3), [M4-T6](05-delivery-plan.md#m4-t6) |
 | <a id="up-27"></a>UP-27 | Bad deploy | Outage | One-click rollback on Railway; migrations are backward compatible (expand, then contract) | [M1-T3](05-delivery-plan.md#m1-t3), [M10-T2](05-delivery-plan.md#m10-t2) |
 | <a id="up-28"></a>UP-28 | Database loss or corruption | Data loss | Daily backups, tested restore | [M9-T4](05-delivery-plan.md#m9-t4) |
@@ -529,6 +572,13 @@ flowchart TD
 | <a id="up-38"></a>UP-38 | A review reveals the client's identity or health details | Privacy breach | Anonymous display; warning before submitting; anyone can report; admins hide text quickly | [M11-T1](05-delivery-plan.md#m11-t1), [M11-T3](05-delivery-plan.md#m11-t3) |
 | <a id="up-39"></a>UP-39 | New practitioners with no ratings never get booked, or one rating swings their rank | Unfair ranking | "New on Eunoia" until 3 ratings; Bayesian average in ranking | [M11-T2](05-delivery-plan.md#m11-t2), [M11-T4](05-delivery-plan.md#m11-t4) |
 | <a id="up-40"></a>UP-40 | Staff or practitioners try to change scores | Loss of trust | No edit path for ratings; every moderation action audited | [M11-T3](05-delivery-plan.md#m11-t3) |
+| <a id="up-41"></a>UP-41 | OpenRouter or Gemini is down, slow or rate-limited | No recommendations | 10 s timeout, then filter-based results; alert on error rate | [M12-T2](05-delivery-plan.md#m12-t2), [M12-T5](05-delivery-plan.md#m12-t5) |
+| <a id="up-42"></a>UP-42 | Client text tries to make the AI give advice or reveal its instructions (prompt injection) | Harmful or off-policy output | Output limited to a strict schema from a fixed list; summary length-capped and validated; no free-form AI text shown | [M12-T4](05-delivery-plan.md#m12-t4) |
+| <a id="up-43"></a>UP-43 | Description shows crisis signs | Safety | Crisis contacts first; psychologists not presented as emergency help | [M12-T3](05-delivery-plan.md#m12-t3) |
+| <a id="up-44"></a>UP-44 | AI extracts the wrong needs, or the description is in Pidgin, Yoruba, Igbo or Hausa | Poor matches | Client edits the needs before results; evaluation set includes local-language examples | [M12-T4](05-delivery-plan.md#m12-t4), [M12-T6](05-delivery-plan.md#m12-t6) |
+| <a id="up-45"></a>UP-45 | Embedding model changes or is retired | Old and new vectors don't compare | Model version stored per vector; re-embed all profiles in a job before switching | [M12-T1](05-delivery-plan.md#m12-t1) |
+| <a id="up-46"></a>UP-46 | Abuse or a bug runs up AI costs | Budget overrun | Per-user limit (e.g. 5 matches per day); monthly budget cap with alert; kill switch | [M12-T2](05-delivery-plan.md#m12-t2), [M12-T6](05-delivery-plan.md#m12-t6) |
+| <a id="up-47"></a>UP-47 | OpenRouter routes a request to a provider that keeps data | Privacy breach | Adapter always sends `zdr: true` and `data_collection: "deny"`; test asserts both on every request | [M12-T2](05-delivery-plan.md#m12-t2) |
 
 ## Security, privacy, and compliance
 
@@ -542,7 +592,8 @@ flowchart TD
 | Malicious practitioner | Client data beyond their clients | Querying clients they've never booked | Chat and booking queries scoped to existing bookings |
 | Insider (admin) | Chat and test content | Browsing sensitive data | Admins can't read chat except reported messages; scores visible only to the psychologist; every sensitive read logged |
 | Supply chain | Build and dependencies | Compromised npm package | Lockfile, Dependabot, `pnpm audit` in CI, minimal dependencies |
-| Uploader | Admin reviewers | Malicious files | Type and size allowlist; served as downloads from a separate domain (R2) |
+| Uploader | Admin reviewers | Malicious files | Type and size allowlist; served as downloads from the storage bucket's domain, not ours |
+| AI vendors and their subprocessors | Client descriptions | Retention or training on health text | Consent first; Gemini paid tier; OpenRouter zero-retention routing; send only a needs summary for embedding; no raw text stored |
 | Browser attacker | Sessions | XSS, CSRF | React escaping, strict Content Security Policy, SameSite cookies, CSRF protection on state-changing requests |
 
 ### Sensitive data inventory
@@ -553,7 +604,8 @@ flowchart TD
 | Test answers and scores | High (health) | Postgres | Client (answers), psychologist (answers + score) |
 | Preferences (needs) | High (health) | Postgres | Client; used for ranking only |
 | Booking history | Medium (reveals care) | Postgres | Client, practitioner, admins |
-| Practitioner identity documents | High (identity) | R2 | Practitioner, admins |
+| Practitioner identity documents | High (identity) | Storage bucket (beta: Railway; launch: Google Cloud Storage, encrypted) | Practitioner, admins |
+| Client description for AI matching | High (health) | In memory during the request; sent to OpenRouter and Gemini | Client only; never stored unless the client saves it |
 | Payment references | Medium | Postgres | Admins; client sees own receipts. No card data ever stored |
 | Contact details | Medium | Postgres | Self, admins, practitioner sees client's name only |
 
@@ -565,7 +617,7 @@ Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy no
 - **Errors:** Sentry on web, API and worker; personal data scrubbing on.
 - **Metrics and alerts:** webhook failures, Paystack verify failures, unreconciled payments older than 1 hour, job queue delay over 10 minutes, failed monthly charges, Daily room creation errors, uptime checks on web and API health endpoints. Alerts go to a team email/Slack channel.
 - **Deploys:** GitHub → Railway, staging first, then production after checks pass. Rollback is redeploying the previous build. Database migrations follow expand-then-contract so the previous build keeps working.
-- **Backups:** daily Postgres backups (Railway), 14-day retention, plus a weekly logical dump to R2; restore drill before launch.
+- **Backups:** daily Postgres backups (Railway), 14-day retention, plus a weekly logical dump to the storage bucket; restore drill before launch.
 - **Runbooks:** payment mismatch, Daily outage, practitioner suspension, data deletion request, security incident ([M10-T2](05-delivery-plan.md#m10-t2)).
 
 ## Testing strategy
@@ -576,6 +628,7 @@ Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy no
 | Integration | API against a real Postgres: booking holds, payment webhooks (signed fixtures), refunds, attendance outcome rules, chat persistence, access control for every resource | Vitest + Testcontainers or CI Postgres service |
 | Provider contract | Paystack and Daily in test mode: checkout, charge authorization, refunds, subaccounts, room and token creation, webhook delivery | Paystack test keys, Daily dev account, webhook tunnel |
 | End-to-end | Critical journeys: book and pay; join session; chat; recurring setup; refund request; admin verification; test and certificate | Playwright |
+| AI evaluation | Fixed set of anonymised example descriptions (including local languages and crisis cases) with expected needs and acceptable matches; run on every prompt or model change | Script in CI, manual review of failures |
 | Load | 50 concurrent API users; 200–500 concurrent chat sockets | k6 |
 | Security | Access-control test suite, dependency audit, OWASP ZAP baseline scan, manual review of auth and webhooks | CI + manual |
 | Accessibility and devices | axe checks; low-end Android on throttled network | axe, Playwright, real devices |
