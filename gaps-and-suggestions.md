@@ -7,14 +7,15 @@ Review notes on [Eunoia_Product_Requirements_Document.docx.md](Eunoia_Product_Re
 | Item | Decision | PRD |
 | :---- | :---- | :---- |
 | Pricing | Per session and per test. Recurring schedules are charged monthly. | Section 6, journey 3, F-24, F-25, section 12 |
-| Video | Zoom, opened in the Zoom app or browser (not embedded). Each practitioner has a licensed host seat on Eunoia's account; one meeting per booking, created by API, not recorded. No audio fallback. | Section 6, journey 4, F-07, sections 10, 17 |
+| Video | Daily, running inside Eunoia through its SDK (ready-made call screen embedded first, custom screen later). One private room per booking with expiring per-person tokens; attendance from webhooks; not recorded. No audio fallback. See prd/02-tech-stack.md DR-3. | Section 6, journey 4, F-07, sections 10, 17 |
 | Refunds | Admins process refunds back to the original payment method under a published policy: full refund 24h+ before; none for late cancellation or no-show; full refund if the practitioner cancels; rebook or refund for platform faults; no refund once a test has started unless there's a fault. No wallet credits. | F-06, section 12 |
 | Chat | Text-only, real time over WebSocket, open to a client and any practitioner they've booked. Use is up to them; no reply hours. History is kept while the account exists and deleted when the client deletes their account. | Journey 8, F-08, F-26, F-27, section 9 |
 | Testing | Professional service on Eunoia's platform. Certificate is a PDF with name, "psychological assessment", date, psychologist and certificate ID; no test name or results. | Journey 7, F-18, section 9 |
 | Recurring billing | Charged in advance via Paystack on the same date each month for the sessions until the next charge (no proration). Failed charge: retry 3 days, then release that period's sessions and pause the schedule. Practitioner blocks a slot or is suspended: affected sessions refunded. | F-24, F-25 |
-| Payments and payouts | Paystack (proposed). Eunoia's commission is taken automatically at payment with split payments; Paystack settles the rest to the practitioner. No payout system to build. | Section 12, section 17 |
-| Practitioner subscriptions | Moved to v2. Ranking uses service fit, preferences and availability only. | Sections 4, 6, 12, 14, F-19, F-20, F-22 |
-| Ratings and check-ins | Moved to later scope. Few sessions at launch make ratings unreliable, and chat covers communication between sessions. | Section 6, F-11, F-21, F-23 |
+| Payments and payouts | Paystack (approved). Eunoia's commission is taken automatically at payment with split payments; Paystack settles the rest to the practitioner. No payout system to build. | Section 12, section 17 |
+| Practitioner subscriptions | Dropped entirely; not planned. No paid placement. | Sections 4, 6, 12, 14, F-19, F-20, F-22 |
+| Ratings and reviews | In the MVP. Clients rate 1–10 after a completed session; anonymous reviews; admin moderation; a weighted rating feeds ranking. | F-21, F-22, F-23; prd/03-requirements.md FR-57 to FR-62 |
+| Check-ins | Later scope, under discussion. | Section 6, F-11 |
 | Clinical notes | Not stored by Eunoia in the MVP. Practitioners keep their own records. | Section 6 |
 | Notifications | Email and in-app only. SMS/WhatsApp later. | Section 6, F-08 |
 
@@ -22,6 +23,6 @@ Review notes on [Eunoia_Product_Requirements_Document.docx.md](Eunoia_Product_Re
 
 1. **Commission rate** and **client prices** per service.
 2. **Paystack confirmation**: fees and supported payment methods.
-3. **Zoom plan**: cost per practitioner seat and the vendor/privacy review.
+3. **Daily**: account with card on file (needed for webhooks), vendor/privacy review, and the Lagos call-quality test (prd M5-T0).
 4. **Clinical governance**: a named lead, approved tests, and the risk-escalation protocol (including risk disclosed in chat). These block launch under section 16.
 5. **Launch scope**: cities, and whether launch is adults only (section 17).

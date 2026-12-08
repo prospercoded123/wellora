@@ -11,13 +11,13 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 | 1–2 | [M1 Foundations](#milestone-m1-foundations) | Everything depends on auth, the database, deploys and access control |
 | 2–4 | [M2 Practitioner onboarding](#milestone-m2-practitioner-onboarding-and-verification), [M3 Discovery](#milestone-m3-discovery) (parallel) | Practitioners must exist and be verified before anyone can book; recruitment runs alongside |
 | 4–7 | [M4 Booking and payments](#milestone-m4-booking-and-payments), [M5 Video and attendance](#milestone-m5-video-sessions-and-attendance) | The core paid journey |
-| 6–8 | [M6 Chat](#milestone-m6-chat) (parallel) | Independent of payments once bookings exist |
+| 6–8 | [M6 Chat](#milestone-m6-chat), [M11 Ratings and reviews](#milestone-m11-ratings-and-reviews) (parallel) | Both need completed bookings; neither needs the other |
 | 8–10 | [M7 Recurring schedules](#milestone-m7-recurring-schedules-and-monthly-billing), [M8 Online testing](#milestone-m8-online-testing-and-certificates) (parallel) | Built last so they can slip without blocking the pilot ([R-1](06-assumptions-risks-questions.md#r-1)) |
 | 10–12 | [M9 Launch readiness](#milestone-m9-launch-readiness-and-deployment), [M10 Documentation](#milestone-m10-documentation) | Security, load, legal, restore drill, cutover |
 
 **First vertical slice (end of week ~6):** an admin invites and approves one practitioner → the practitioner sets availability and a bank account → a client finds them, books a single session, pays with a Paystack test card → both join the Daily room → the outcome is recorded. This proves M1, a thin M2, M3, M4 and M5 together.
 
-**Pilot gate:** M1–M6 done = pilot can start with single bookings and chat. M7 and M8 can join the pilot when ready.
+**Pilot gate:** M1–M6 and M11 done = pilot can start with single bookings, chat and ratings. M7 and M8 can join the pilot when ready.
 
 ---
 
@@ -217,7 +217,7 @@ Acceptance: [FR-10](03-requirements.md#fr-10) criteria pass.
 
 <a id="m3-t5"></a>
 ### M3-T5 Ranking and explanation (S)
-- [ ] M3-T5.1 Rank by service match, preference match, soonest slot
+- [ ] M3-T5.1 Rank within the selected service by preference match and soonest slot; rating signal added in [M11-T4](#m11-t4)
 - [ ] M3-T5.2 "Why this match" line; public ranking explanation page
 Acceptance: unit tests for ranking order.
 
@@ -490,6 +490,46 @@ Acceptance: [FR-37](03-requirements.md#fr-37) and [FR-38](03-requirements.md#fr-
 - [ ] M8-T5.2 PDF certificate with react-pdf, contents per [FR-39](03-requirements.md#fr-39); stored in R2
 - [ ] M8-T5.3 Register test data in the deletion job
 Acceptance: [FR-39](03-requirements.md#fr-39) criteria pass.
+
+---
+
+## Milestone M11: Ratings and reviews
+
+**Goal:** clients rate and review practitioners after real sessions, and ratings fairly influence ranking.
+**Definition of done:** eligible clients can rate and review; profiles show scores; moderation works; ranking uses the weighted rating.
+**Depends on:** M5 (completed-session outcomes), M3 (profiles, ranking); review policy text ([GW-9](01-overview.md#groundwork)).
+**Covers:** [FR-57](03-requirements.md#fr-57)–[FR-62](03-requirements.md#fr-62), [FR-11](03-requirements.md#fr-11), [UP-37](04-architecture.md#up-37)–[UP-40](04-architecture.md#up-40)
+
+<a id="m11-t1"></a>
+### M11-T1 Rating and review submission (M)
+- [ ] M11-T1.1 Review table with a unique booking constraint; eligibility check on session outcome ([FR-57](03-requirements.md#fr-57))
+- [ ] M11-T1.2 Rating form with optional text and the privacy warning ([FR-58](03-requirements.md#fr-58))
+- [ ] M11-T1.3 Edit within the window; register review handling in the account deletion job ([M1-T11](#m1-t11))
+Acceptance: [FR-57](03-requirements.md#fr-57) and [FR-58](03-requirements.md#fr-58) criteria pass; access-control harness extended to reviews.
+
+<a id="m11-t2"></a>
+### M11-T2 Profile display (S)
+- [ ] M11-T2.1 Score, scale and count; "New on Eunoia" state ([FR-59](03-requirements.md#fr-59))
+- [ ] M11-T2.2 Paginated review list on the profile
+Acceptance: [FR-59](03-requirements.md#fr-59) criteria pass.
+
+<a id="m11-t3"></a>
+### M11-T3 Reporting and moderation (M)
+- [ ] M11-T3.1 Report button for clients and practitioners; admin queue
+- [ ] M11-T3.2 Hide text or remove a fraudulent rating with a recorded reason; audit entries ([FR-61](03-requirements.md#fr-61))
+- [ ] M11-T3.3 Published review policy page
+Acceptance: [FR-61](03-requirements.md#fr-61) criteria pass; no API path edits a rating value (test).
+
+<a id="m11-t4"></a>
+### M11-T4 Ranking integration (S)
+- [ ] M11-T4.1 Weighted (Bayesian) rating, recomputed on each new or removed rating ([FR-60](03-requirements.md#fr-60))
+- [ ] M11-T4.2 Combined ranking score and updated "why this match" text and explanation page ([FR-11](03-requirements.md#fr-11))
+Acceptance: [FR-60](03-requirements.md#fr-60) and [FR-11](03-requirements.md#fr-11) criteria pass; ranking unit tests with fixed fixtures.
+
+<a id="m11-t5"></a>
+### M11-T5 Rating prompt (S)
+- [ ] M11-T5.1 One in-app and email prompt after a completed session ([FR-62](03-requirements.md#fr-62))
+Acceptance: [FR-62](03-requirements.md#fr-62) criteria pass.
 
 ---
 

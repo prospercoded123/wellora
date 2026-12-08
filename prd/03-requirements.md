@@ -25,7 +25,18 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-8"></a>FR-8 | Clients can set preferences (need, service, language, session times, budget); every question is skippable and editable | M | Directory works with zero preferences set |
 | <a id="fr-9"></a>FR-9 | Directory lists only verified, active practitioners, filterable by service, specialty, language, availability and fee range | M | Filters combine; a suspended or expired practitioner never appears |
 | <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
-| <a id="fr-11"></a>FR-11 | Results are ranked by service match, then preferences, then soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+| <a id="fr-11"></a>FR-11 | Results include only practitioners offering the selected service, ranked by a published score combining preference match, rating ([FR-60](03-requirements.md#fr-60)) and soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+
+### Ratings and reviews
+
+| ID | Requirement | Priority | Acceptance criteria |
+| :---- | :---- | :---- | :---- |
+| <a id="fr-57"></a>FR-57 | After a session with outcome "completed", the client can rate the practitioner from 1 to 10 and optionally write a review (up to 1,000 characters); one rating per completed booking, editable for 14 days | M | Clients without a completed session with that practitioner can't rate them; a second rating for the same booking is refused |
+| <a id="fr-58"></a>FR-58 | Reviews are shown as "Verified client" with no name; before submitting, the client is warned not to include personal or health details | M | No client name, initials or photo appears on any review |
+| <a id="fr-59"></a>FR-59 | Profiles show the average score with the scale (out of 10) and the number of ratings once a practitioner has at least 3 ratings; before that they show "New on Eunoia" | M | Score and count match the stored ratings |
+| <a id="fr-60"></a>FR-60 | The rating used in ranking is a weighted (Bayesian) average that pulls practitioners with few ratings toward the platform average, so one 10/10 doesn't outrank forty 9/10s | M | Unit tests on the formula; weights published on the ranking explanation page |
+| <a id="fr-61"></a>FR-61 | Clients and practitioners can report a review; admins can hide review text that breaks the published review policy, with a recorded reason; numeric ratings are never edited, and are removed only when an admin confirms fraud, with a recorded reason | M | Every moderation action is in the audit log; the score never changes without a logged action |
+| <a id="fr-62"></a>FR-62 | Clients get one prompt (in-app and email) to rate after each completed session | S | No more than one prompt per session |
 
 ### Booking and payment
 
@@ -107,8 +118,8 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Note |
 | :---- | :---- | :---- |
-| <a id="fr-53"></a>FR-53 | Practitioner subscriptions and sponsored placement | v2 |
-| <a id="fr-54"></a>FR-54 | Client ratings and reviews | Later |
+| <a id="fr-53"></a>FR-53 | Practitioner subscriptions and sponsored placement | Dropped; not planned |
+| <a id="fr-54"></a>FR-54 | Client ratings and reviews | Retired: now in scope as [FR-57](03-requirements.md#fr-57) to [FR-62](03-requirements.md#fr-62) |
 | <a id="fr-55"></a>FR-55 | Private client check-ins | Later |
 | <a id="fr-56"></a>FR-56 | SMS/WhatsApp notifications, chat attachments, AI matching | Later |
 
@@ -159,6 +170,8 @@ flowchart LR
     UC11(("Manage bookings, refunds, reconciliation FR-17, FR-23, FR-50"))
     UC12(("Approve test instruments FR-34"))
     UC13(("Audit and notifications FR-51, FR-52"))
+    UC14(("Rate and review FR-57 to FR-62"))
+    UC15(("Moderate reviews FR-61"))
   end
 
   Client --- UC1
@@ -168,6 +181,7 @@ flowchart LR
   Client --- UC5
   Client --- UC6
   Client --- UC7
+  Client --- UC14
   Prac --- UC1
   Prac --- UC5
   Prac --- UC6
@@ -178,12 +192,13 @@ flowchart LR
   Admin --- UC11
   Admin --- UC12
   Admin --- UC13
+  Admin --- UC15
   UC3 --- Paystack
   UC4 --- Paystack
   UC11 --- Paystack
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 maps to a use case above; FR-53 to FR-56 are out of scope.
+Every FR from FR-1 to FR-52 and FR-57 to FR-62 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)

@@ -326,6 +326,8 @@ erDiagram
   TEST_ATTEMPT ||--o| CERTIFICATE : produces
   USER ||--o{ AUDIT_LOG : "acts in"
   USER ||--o{ NOTIFICATION : receives
+  BOOKING ||--o| REVIEW : "rated in"
+  PRACTITIONER_PROFILE ||--o{ REVIEW : receives
 ```
 
 | Entity | Key fields | Owner / access | Retention |
@@ -344,6 +346,7 @@ erDiagram
 | TestAttempt / TestAnswer | consent version, answers, score (psychologist only), risk flag, status | Client (answers only), psychologist, admins via audit | Deleted with client account |
 | Certificate | unique certificate ID, issued at, PDF key | Client | Deleted with client account |
 | AuditLog | actor, action, target, reason, timestamp | Admins, append-only | 2 years |
+| Review | booking (unique), rating 1–10, text, status (published, text_hidden, removed_fraud), edited until | Public as "Verified client"; client edits own within 14 days; admins moderate | On client deletion, text deleted and rating kept anonymised |
 
 ## API and integration contracts
 
@@ -359,6 +362,7 @@ erDiagram
 | Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses the session cookie; each socket joins only rooms for its own conversations |
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
+| Reviews | `POST /v1/bookings/:id/review` · `PATCH /v1/reviews/:id` (within 14 days) · `GET /v1/practitioners/:id/reviews` · `POST /v1/reviews/:id/report` · admin `POST /v1/admin/reviews/:id/moderation` |
 | Admin | `POST /v1/admin/invitations` · `GET /v1/admin/practitioners/:id/verification` · `POST /v1/admin/practitioners/:id/decision` · `GET /v1/admin/reconciliation?date=` · `GET /v1/admin/audit-log` |
 | Webhooks in | `POST /webhooks/paystack`: verify `x-paystack-signature` (HMAC-SHA512 of raw body with secret key), then re-verify the transaction via Paystack's verify endpoint before acting · `POST /webhooks/daily`: verify Daily's webhook signature; dedupe on event type + session ID |
 | Outbound | Paystack: initialize transaction (with `subaccount`), charge authorization, refund, create subaccount, resolve account number · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Resend: send email |
@@ -521,6 +525,10 @@ flowchart TD
 | <a id="up-34"></a>UP-34 | Practitioner's bank details are wrong | Payouts fail | Account name resolved via Paystack before saving; publication blocked until valid | [M2-T8](05-delivery-plan.md#m2-t8) |
 | <a id="up-35"></a>UP-35 | Daily attendance webhooks missing | Wrong outcome | Fallback: query Daily for participants after session; else "needs review" | [M5-T3](05-delivery-plan.md#m5-t3) |
 | <a id="up-36"></a>UP-36 | Reminder or job queue backs up | Late reminders | Job metrics and alert if any job waits more than 10 min | [M1-T9](05-delivery-plan.md#m1-t9) |
+| <a id="up-37"></a>UP-37 | Fake or retaliatory reviews (practitioner reviewing themselves, a competitor, an angry client after a refund dispute) | Unfair ranking | Only clients with a completed session can rate, once per booking; reports go to admins; ratings removed only for confirmed fraud with a logged reason | [M11-T1](05-delivery-plan.md#m11-t1), [M11-T3](05-delivery-plan.md#m11-t3) |
+| <a id="up-38"></a>UP-38 | A review reveals the client's identity or health details | Privacy breach | Anonymous display; warning before submitting; anyone can report; admins hide text quickly | [M11-T1](05-delivery-plan.md#m11-t1), [M11-T3](05-delivery-plan.md#m11-t3) |
+| <a id="up-39"></a>UP-39 | New practitioners with no ratings never get booked, or one rating swings their rank | Unfair ranking | "New on Eunoia" until 3 ratings; Bayesian average in ranking | [M11-T2](05-delivery-plan.md#m11-t2), [M11-T4](05-delivery-plan.md#m11-t4) |
+| <a id="up-40"></a>UP-40 | Staff or practitioners try to change scores | Loss of trust | No edit path for ratings; every moderation action audited | [M11-T3](05-delivery-plan.md#m11-t3) |
 
 ## Security, privacy, and compliance
 
