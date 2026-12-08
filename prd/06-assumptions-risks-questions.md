@@ -75,7 +75,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="q-2"></a>Q-2 | What evidence will Eunoia accept to verify a psychologist? | No single statutory register (A-5) | Clinical governance lead + legal | Before [M2-T3](05-delivery-plan.md#m2-t3) |
 | <a id="q-3"></a>Q-3 | Commission rate per session and per test | Needed to configure split payments | Business owner | Before [M2-T8](05-delivery-plan.md#m2-t8) |
 | <a id="q-4"></a>Q-4 | Client prices: set by practitioner within a range, or fixed by Eunoia? | Affects profile, booking and payment design | Business owner | Before [M2-T6](05-delivery-plan.md#m2-t6) |
-| <a id="q-5"></a>Q-5 | Adults only at launch? (assumed yes) | Minors need consent and guardian flows | Business owner + legal | Before launch |
+| <a id="q-5"></a>Q-5 | Adults only at launch? (assumed yes; sign-up asks users to confirm they're 18 or older, [FR-1](03-requirements.md#fr-1)) Is a self-declared tick box enough, or is age verification needed? | Minors need consent and guardian flows | Business owner + legal | Before launch |
 | <a id="q-6"></a>Q-6 | Launch cities for the pilot | Recruitment and crisis contacts | Business owner | Before pilot |
 | <a id="q-7"></a>Q-7 | Which test instruments are in the pilot (beyond PHQ-9 and GAD-7)? | Licences and build effort per test | Clinical governance lead | Before [M8](05-delivery-plan.md#milestone-m8-online-testing-and-certificates) |
 | <a id="q-8"></a>Q-8 | Are the proposed pilot metric targets right? | Sets success criteria | Business owner | Before pilot |

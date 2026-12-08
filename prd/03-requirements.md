@@ -10,7 +10,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-1"></a>FR-1 | Clients can sign up with email and password, choosing a preferred session language (default English; editable later), and must verify their email before booking | M | Unverified users can browse but are blocked at checkout; verification link expires after 24 hours and can be resent |
+| <a id="fr-1"></a>FR-1 | Clients can sign up with email and password, choosing a preferred session language (default English; editable later), and must verify their email before booking. Sign-up requires ticking "I confirm I am 18 or older" and accepting the terms and privacy notice | M | Sign-up is refused without the age confirmation; the confirmation, terms version and time are stored; unverified users can browse but are blocked at checkout; verification link expires after 24 hours and can be resent |
 | <a id="fr-2"></a>FR-2 | Users can sign in, sign out, and reset a forgotten password | M | Reset link expires in 1 hour and works once; all sessions end after a password change |
 | <a id="fr-3"></a>FR-3 | Every user has exactly one role: client, practitioner or admin; each sees only their own area | M | A client calling a practitioner or admin endpoint gets 403; tested per endpoint |
 | <a id="fr-4"></a>FR-4 | Admins must use two-factor authentication | M | Admin sign-in without a second factor is refused |

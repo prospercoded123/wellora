@@ -63,7 +63,7 @@ Acceptance: migrations run in CI and on deploy; seed produces a usable dev envir
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
-- [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies; preferred language chosen at sign-up ([FR-1](03-requirements.md#fr-1))
+- [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies; preferred language and "18 or older" confirmation at sign-up ([FR-1](03-requirements.md#fr-1))
 - [ ] M1-T5.2 Rate limiting (counters in Redis) and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
 - [ ] M1-T5.3 Roles (client, practitioner, admin); 2FA required for admins
 - [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](04-architecture.md#up-22))
