@@ -2,7 +2,7 @@
 
 **Product Requirements Document**
 
-Nigeria-first digital mental healthcare \| Version 1.2 \| 8 December 2026
+Nigeria-first digital mental healthcare \| Version 1.3 \| 8 December 2026
 
 This PRD defines what Eunoia will build first, who it serves, how success will be measured, and the safety and privacy conditions required to launch.
 
@@ -30,7 +30,7 @@ People seeking support can struggle to know whom to trust, whether care fits the
 
 * Reduce uncertainty at the first step with clear explanations and guided matching.  
 * Make availability, session format, fees, and cancellation terms visible before commitment.  
-* Support continuity through reminders, session notes controlled by the client, and agreed goals.  
+* Support continuity through reminders, recurring schedules, and chat with the practitioner.  
 * Build trust through verified professional profiles, clear privacy choices, and responsive support.  
 * Design for Nigerian connectivity, payment preferences, language needs, and variable affordability.
 
@@ -58,7 +58,7 @@ Mission: Help people connect with the right human support, with clarity, dignity
 | Offer optional Eunoia AI-assisted matching based on a user’s description and preferences, with transparent reasons and user control. | Diagnose, assess clinical risk, recommend treatment, or present an AI suggestion as clinical judgment. |
 | Onboard psychologists and occupational therapists only through an in-house, invitation-based admin workflow with documented credential and scope checks. | Allow practitioners to self-register, publish an unverified profile, or appear in search before administrator approval. |
 | Offer psychology, occupational therapy, and online administration and interpretation of approved psychological tests by eligible psychologists. | Offer self-scored psychological tests as a diagnosis or provide test administration outside the psychologist’s competence, test licence, or approved remote-use conditions. |
-| Provide Regular and Premium practitioner subscriptions with clear benefits and transparent, labelled paid placements. | Let payment change a practitioner’s qualification status, rating, clinical fit, or eligibility for a service. |
+| Charge clients per session, per test, or monthly for recurring schedules, with Eunoia's commission deducted automatically before practitioner settlement. | Charge practitioner subscriptions or sell paid placement in the MVP (deferred to v2). |
 
 # **5\. Target users**
 
@@ -66,7 +66,7 @@ Mission: Help people connect with the right human support, with clarity, dignity
 | :---- | :---- |
 | People seeking care | May be new to therapy; need privacy, fit, affordability, convenient times, and reassurance about what to expect. |
 | Returning clients | Need easy rebooking, continuity with their practitioner, and control over personal records and reminders. |
-| Therapists | Invited psychologists and occupational therapists need an approved profile, usable calendar, secure session tools, clear subscription terms, and reliable payout information. |
+| Therapists | Invited psychologists and occupational therapists need an approved profile, usable calendar, secure session tools, clear commission terms, and reliable payouts. |
 | Support operations | Need tools to handle booking issues, refunds, complaints, safety escalations, and account verification with auditability. |
 | Organizational sponsors | Need a simple way to sponsor access and understand aggregate utilization without access to private session content. |
 | Psychologists | Invited professionals whose identity, qualifications, current registration where applicable, experience, and service scope are reviewed in-house before activation; may administer and interpret tests only when appropriately qualified and authorized. |
@@ -79,19 +79,19 @@ Mission: Help people connect with the right human support, with clarity, dignity
 * Responsive web app; mobile-first layouts and low-bandwidth behavior.  
 * Public education pages, care pathways, transparent pricing and policies.  
 * Directory and profiles for approved psychologists and occupational therapists, with service, specialty, language, availability, format, fee filters, and guided preference-based discovery.  
-* Account creation, consent, booking, payment, cancellation, rescheduling, and notifications.  
+* Account creation, consent, booking, payment, cancellation, rescheduling, and email and in-app notifications.  
 * Single bookings paid per session, and recurring session schedules chosen on a calendar and charged monthly.  
-* Video sessions through a third-party provider (proposed: Zoom), with a unique, access-controlled meeting created for each booking, subject to vendor/security review.  
+* Video sessions through Zoom. Each active practitioner has a licensed host seat on Eunoia's Zoom account; Eunoia creates a unique meeting per booking through Zoom's API, and both parties join in the Zoom app or browser. Subject to vendor/security review.  
 * Secure in-app text chat between a client and their booked practitioner, delivered in real time over WebSocket. Text only in the MVP.  
-* Client portal with upcoming and past bookings, recurring schedules, rebooking, chat, refund requests, support, and optional check-ins.  
-* Admin-controlled practitioner onboarding and verification, plus a practitioner portal for invited psychologists and occupational therapists to manage approved profile details, availability, bookings, subscription plan, and payout information.  
+* Client portal with upcoming and past bookings, recurring schedules, rebooking, chat, refund requests, and support.  
+* Admin-controlled practitioner onboarding and verification, plus a practitioner portal for invited psychologists and occupational therapists to manage approved profile details, availability, bookings, and payout bank details.  
 * Operations console for verification, support cases, booking intervention, and audit logs.  
 * Crisis guidance and escalation pathways available throughout relevant user journeys.  
 * Psychology and occupational therapy service listings, booking, and remote-session support, with modality determined by practitioner scope and client suitability.  
 * Psychologist-led online tests delivered through Eunoia's platform: booking, consent, secure administration, scoring controls, psychologist interpretation, delivery of results by the psychologist, and a proof-of-completion certificate for the client.  
 * Admin console for practitioner sourcing, invitation, document collection, verification checklist, approval, suspension, renewal reminders, and audit history.  
-* Regular and Premium practitioner subscriptions with plan management and clearly labelled Premium paid placements.  
-* Ranked discovery that uses service fit and user-selected preferences, availability, and eligible client ratings, with paid placement disclosed and controlled.
+* Ranked discovery that uses service fit, user-selected preferences, and availability.  
+* Eunoia does not store practitioner clinical notes in the MVP; practitioners keep their own records under their professional obligations.
 
 ## **Later scope**
 
@@ -99,6 +99,10 @@ Mission: Help people connect with the right human support, with clarity, dignity
 * Employer, campus, HMO and community-sponsored access.  
 * Client-controlled progress tracking, therapist-approved exercises, and secure document exchange.  
 * Chat beyond text: voice notes, images, and file attachments.  
+* Practitioner subscriptions (Regular/Premium) and labelled sponsored placement, once there are enough practitioners per specialty for visibility to matter.  
+* Client ratings and reviews.  
+* Private client check-ins with optional sharing.  
+* SMS or WhatsApp reminders.  
 * Additional languages and in-person/hybrid listings where vetted supply exists.  
 * An optional AI-assisted matching pilot may help users find therapists. Launch it only after privacy, safety, quality, and clinical governance reviews; users must always be able to browse without AI.
 
@@ -108,10 +112,10 @@ Mission: Help people connect with the right human support, with clarity, dignity
 2. Choose: client selects needs, preferred language, availability, format, and budget; reviews ranked profiles and why each may fit.  
 3. Book: client selects a single slot, or sets a recurring schedule on a calendar (for example every Tuesday at 7pm); reviews the total charge (per session, or per month for a recurring schedule), refund policy and other policies; consents, pays, and receives confirmation.  
 4. Attend: both parties receive reminders and join the private video meeting created for that booking; support is available if connection fails.  
-5. Continue: client can message their practitioner in chat, rebook, change or cancel a recurring schedule, switch practitioner, request a refund, records or support, and optionally record a private check-in.  
+5. Continue: client can message their practitioner in chat, rebook, change or cancel a recurring schedule, switch practitioner, or request a refund, records or support.  
 6. Practitioner onboarding: an Eunoia administrator identifies and invites a psychologist or occupational therapist, collects and verifies required identity, qualification, registration/licence and scope-of-practice evidence, records the review, and activates the profile only after approval. There is no public practitioner registration or self-service application.  
 7. Online testing: client reviews the purpose, fee, consent, and preparation instructions; books an eligible psychologist; completes the approved test securely on Eunoia's platform; receives interpretation and results from the psychologist through a session or secure chat; and receives a proof-of-completion certificate.  
-8. Chat: a client and a practitioner they have a booking with exchange text messages in the app between sessions. The practitioner's reply hours and a "not for emergencies" notice with crisis resources are always visible.
+8. Chat: once a client has a booking with a practitioner, they can exchange text messages in the app at any time. How and when they use chat is up to them. A "not for emergencies" notice with crisis resources is always visible.
 
 # **8\. Functional requirements**
 
@@ -123,32 +127,31 @@ Mission: Help people connect with the right human support, with clarity, dignity
 | F-04 | Matching explains its factors and lets users browse alternatives or change preferences. | P0; transparent preference-based ranking, no clinical suitability claim or opaque automated decision. |
 | F-04a | With explicit consent, AI may summarize a user’s stated preferences and suggest practitioners using approved profile information; show the reasons and let users edit preferences or browse without AI. | P1 pilot; no diagnosis, urgency scoring, treatment advice, or inferred sensitive traits. No model training on descriptions without separate explicit consent. Record model version and recommendation basis; provide report and disable controls. |
 | F-05 | Booking displays slot timezone, total price, payment state, cancellation terms, refund policy, and confirmation status. | P0; no ambiguous pending booking. |
-| F-06 | Clients can cancel, request a change, or request a refund under a published refund policy. Administrators review and process refund requests; refunds and wallet credits are traceable. | P0; refund policy is visible before payment; request status and expected timing visible to the client. |
-| F-07 | Each booking creates its own meeting with the third-party video provider (proposed: Zoom). Join links are not publicly guessable, use a passcode or waiting room, are shown only to the booked client and practitioner, and session privacy expectations are stated. | P0; vendor assessment and access tests required before launch; sessions are not recorded by default. |
-| F-08 | Client can manage contact details, consent, notification preferences, and account deletion request. | P0; no sensitive content in lock-screen message previews by default. |
-| F-09 | Practitioner can set availability, block time, manage booking status and recurring schedules, set chat reply hours, and see payout records. | P0; actions logged. |
+| F-06 | Clients can cancel, request a change, or request a refund under a published refund policy. Administrators review and process refund requests; refunds go back to the original payment method and are traceable. | P0; refund policy is visible before payment; request status and expected timing visible to the client. |
+| F-07 | Each booking creates its own Zoom meeting through Zoom's API, hosted on the practitioner's licensed seat on Eunoia's account. Join links are not publicly guessable, use a passcode or waiting room, are shown only to the booked client and practitioner, and session privacy expectations are stated. | P0; vendor assessment and access tests required before launch; sessions are not recorded by default. |
+| F-08 | Client can manage contact details, consent, notification preferences, and account deletion request. | P0; notifications by email and in-app; no sensitive content in lock-screen message previews by default. Deleting an account deletes the client's chat history, and the client is told this before deleting. |
+| F-09 | Practitioner can set availability, block time, manage booking status and recurring schedules, and see payout records. | P0; actions logged. |
 | F-10 | Operations can verify credentials, suspend listings, resolve cases, issue approved refunds, and audit actions. | P0; least-privilege access. |
-| F-11 | Optional check-in and notes are private by default; sharing with practitioner requires explicit user action. | P1; sharing scope and revoke controls visible. |
+| F-11 | Moved to later scope (private check-ins). | — |
 | F-12 | Support pathways show crisis resources and explain platform limits. | P0; reviewed for launch locations and monitored for accuracy. |
 | F-13 | Only an administrator may create a practitioner account or issue an onboarding invitation. Public users cannot register as psychologists or occupational therapists. | P0; unauthenticated and practitioner users cannot self-create or activate practitioner listings. |
 | F-14 | Admin onboarding must collect identity, qualifications, professional body/regulator registration and current licence where applicable, references/experience, scope, service modalities, and required declarations. | P0; required evidence checklist is configurable by profession and jurisdiction. |
 | F-15 | An administrator must record verification outcomes, reviewer, evidence checked, dates, expiry, decision reason, and next review date; only approved practitioners can be published or booked. | P0; pending, rejected, suspended, or expired practitioners are hidden from discovery and booking. |
 | F-16 | Administrators must be able to invite, approve, return for more evidence, reject, suspend, reactivate, and set profile publication status, with auditable reasons. | P0; every transition is permission-checked and logged. |
 | F-17 | The service catalogue must distinguish psychology, occupational therapy, and psychologist-administered online testing, with eligibility, modality, duration, fee, preparation, and cancellation rules. | P0; a service can be booked only with an eligible, active practitioner. |
-| F-18 | Online testing must support test-specific consent, identity/session checks appropriate to the instrument, approved delivery conditions, secure response capture on Eunoia's platform, restricted scoring, psychologist interpretation, confidential result delivery, and a proof-of-completion certificate issued to the client once the psychologist marks the test complete. | P0 for a limited test pilot; test use must be approved for the practitioner, population, language, and online format. No automated diagnosis. |
-| F-19 | Practitioners must be assigned a Regular or Premium subscription. The system must show plan, price, billing period, renewal date, status, benefits, cancellation and refund terms to the practitioner. | P1; access to clinical services depends on active practitioner approval, not subscription tier. |
-| F-20 | Premium may receive a capped, clearly labelled sponsored placement in designated main-page slots. Organic results must remain available and paid placement must not be presented as a quality score. | P1; label is visible; placement rules, inventory, and rotation are auditable. |
-| F-21 | The directory may display client ratings on a 1–10 scale and an aggregated score with rating count, subject to verified-session eligibility, moderation, and anti-manipulation controls. | P1; show scale and count; do not treat a rating as a clinical outcome or professional credential. |
-| F-22 | Organic ranking must prioritize the selected service and relevant preferences, then availability and rating signals; sponsored Premium placements are a separate, labelled module and cannot override practitioner eligibility. | P1; publish a plain-language ranking explanation and preserve non-sponsored discovery. |
-| F-23 | Clients must be able to report a review; administrators can investigate, moderate, and document review actions without silently changing the numeric score. | P1; actions are logged and the moderation policy is visible. |
-| F-24 | Clients can set a recurring schedule on a calendar (day, time, frequency) with a practitioner, using only the practitioner's available slots. Clients can pause, change, or cancel the schedule. | P0; recurring slots are reserved so they cannot be double-booked; changes follow the published cancellation policy. |
-| F-25 | Recurring schedules are charged monthly for that month's sessions, with the amount, sessions covered, and next charge date shown before the client agrees. Clients receive a receipt for each charge. | P0; failed charges notify the client and do not silently cancel sessions; handling of failed charges is defined before launch. |
-| F-26 | A client and a practitioner they have a booking with can exchange text messages in real time over WebSocket. Messages are delivered when the recipient is offline and shown when they return. | P0; text only; chat is available only between a client and their booked practitioner. |
-| F-27 | Chat shows the practitioner's reply hours and a permanent "not for emergencies" notice with crisis resources. Either party can report a message or conversation. | P0; message content never appears in push notifications or lock-screen previews. |
+| F-18 | Online testing must support test-specific consent, identity/session checks appropriate to the instrument, approved delivery conditions, secure response capture on Eunoia's platform, restricted scoring, psychologist interpretation, confidential result delivery, and a proof-of-completion certificate issued to the client once the psychologist marks the test complete. The certificate is a downloadable PDF showing the client's name, "psychological assessment", the date, the psychologist, and a certificate ID; it does not name the test or show results. | P0 for a limited test pilot; test use must be approved for the practitioner, population, language, and online format. No automated diagnosis. |
+| F-19 | Moved to v2 (practitioner subscriptions). | — |
+| F-20 | Moved to v2 (sponsored placement). | — |
+| F-21 | Moved to later scope (client ratings). | — |
+| F-22 | Ranking prioritizes the selected service and the client's preferences, then availability. | P0; publish a plain-language ranking explanation. |
+| F-23 | Moved to later scope (review moderation). | — |
+| F-24 | Clients can set a recurring schedule on a calendar (day, time, frequency) with a practitioner, using only the practitioner's available slots. Clients can pause, change, or cancel the schedule, or cancel a single session in it. | P0; recurring slots are reserved so they cannot be double-booked; cancellations follow the refund policy. If the practitioner blocks a booked slot or is suspended, affected paid sessions are refunded and the client is notified; on suspension the schedule ends and the client is prompted to choose another practitioner. |
+| F-25 | Recurring schedules are charged in advance through Paystack on the same date each month as the schedule started, for the sessions booked until the next charge date (no proration). The amount, sessions covered, and next charge date are shown before the client agrees; each charge has a receipt. | P0; a failed charge is retried for up to 3 days with client notification; if still unpaid, that period's sessions are released and the schedule is paused. |
+| F-26 | A client with a past or upcoming booking with a practitioner can exchange text messages with them in real time over WebSocket. Messages are delivered when the recipient is offline and shown when they return. | P0; text only; chat history is kept while the client's account exists and is deleted when the account is deleted. |
+| F-27 | Chat shows a permanent "not for emergencies" notice with crisis resources. Either party can report a message or conversation. | P0; message content never appears in push notifications or lock-screen previews. |
 
 # **9\. Safety and clinical governance**
 
-* Paid placement and ratings must not be used to imply clinical superiority. Display sponsored placements distinctly from organic results, explain the 1–10 rating scale and number of ratings, moderate reviews consistently, and prevent staff or practitioners from manipulating ratings.  
 * Online psychological testing is a professional service, not a self-service quiz. Before launch, the clinical governance lead must approve each instrument, its language and population suitability, online administration conditions, test-security controls, scoring rights, interpretation process, result-delivery method, and escalation pathway. A qualified psychologist must review and explain results; results must not be generated as a standalone diagnosis.  
 * Occupational therapy must be provided only by practitioners whose current registration/licence and scope are verified for the relevant location. Remote care must be offered only where the practitioner confirms it is appropriate for the client and service.  
 * Practitioner eligibility is an internal Eunoia decision based on verified evidence and applicable professional requirements. Eunoia administrators must not treat self-attested profile information as verification. Re-check time-limited licences and suspend booking when required evidence expires or a material concern is unresolved.  
@@ -157,8 +160,8 @@ Mission: Help people connect with the right human support, with clarity, dignity
 Eunoia is a connection and care-support service, not an emergency response provider. The service must make this distinction visible before and during use. A clinical governance lead should approve intake language, practitioner standards, escalation procedures, complaints handling, and any user-facing screening content.
 
 * Create a documented risk escalation protocol covering imminent harm, abuse disclosures, and practitioner concerns. Define staffed hours, responsible roles, escalation time targets, and local emergency referral options before launch.  
-* Use direct, non-alarming language and avoid implying continuous monitoring of check-ins or messages. State response hours and emergency alternatives.  
-* Chat is not monitored continuously. Define what a practitioner must do when a client discloses risk of harm in chat, including outside their reply hours.  
+* Use direct, non-alarming language and avoid implying continuous monitoring of messages. State that chat is not monitored and give emergency alternatives.  
+* Chat is not monitored continuously. Define what a practitioner must do when a client discloses risk of harm in chat, including when they read it some time after it was sent.  
 * A proof-of-completion certificate confirms only that the client completed the test. It must not state a score, result, or diagnosis.  
 * Do not use automated screening scores to diagnose, determine eligibility, or rank clinical urgency without validated clinical governance and human review.  
 * Provide report-a-concern and practitioner complaint routes; protect against retaliation and preserve relevant records under policy.  
@@ -196,9 +199,17 @@ Treat mental-health information as highly sensitive. Before launch, obtain quali
 
 # **12\. Business model and pricing**
 
-Revenue may come from client session and assessment fees, sponsored access, group programs, and two practitioner subscriptions: Regular and Premium. Practitioners are invited and approved before they can subscribe. Premium may include clearly labelled paid placement on the main discovery page; subscription status must not alter clinical eligibility, user ratings, or the stated fit score. Define plan prices, benefits, billing, renewal, cancellation, refunds, and payout economics before launch. Show clients the full service price and any sponsor coverage before booking. Practitioner subscriptions do not determine whether clients can access core care.
+Revenue comes from client session and test fees. Eunoia takes a fixed commission on each paid session and test, deducted at payment through Paystack split payments; the rest is settled to the practitioner's bank account on Paystack's settlement schedule. Sponsored access and group programs may follow later; practitioner subscriptions are deferred to v2. Set the commission rate before launch and show it to practitioners at onboarding. Show clients the full service price and any sponsor coverage before booking.
 
-Clients pay per service: once per single booking or test, or monthly for a recurring schedule covering that month's sessions. Refunds follow a published refund policy and are reviewed and processed by administrators.
+Clients pay per service: once per single booking or test, or monthly for a recurring schedule covering that month's sessions. Refunds follow the published refund policy below and are reviewed and processed by administrators, back to the original payment method.
+
+**Refund policy**
+
+* Client cancels 24 hours or more before a session: full refund.  
+* Client cancels less than 24 hours before, or doesn't attend: no refund.  
+* Practitioner cancels, doesn't attend, or blocks a booked slot: full refund.  
+* Session fails because of a platform or Zoom fault: free rebooking, or a full refund if the client prefers.  
+* Online test already started: no refund, unless it failed because of a technical fault.
 
 # **13\. Success metrics**
 
@@ -220,9 +231,9 @@ Set numeric targets after baseline research and pilot data. Do not treat session
 
 | Phase | Focus | Exit criteria |
 | :---- | :---- | :---- |
-| 0\. Discovery and governance | User and practitioner research; legal/privacy review; clinical governance; pricing and supply validation; vendor evaluation. Confirm psychologist and occupational therapist onboarding evidence; define Regular/Premium benefits, rating and sponsored-placement policy; approve online tests and delivery conditions. | Approved service model, risk protocol, data map, initial practitioner cohort, and testable prototypes. |
-| 1\. MVP foundation | Responsive directory, verified profiles, guided preferences, single and recurring booking, per-session and monthly payment, third-party video sessions, in-app text chat, notifications, practitioner portal, operations console with refund handling. Admin-managed invitation and verification; Regular/Premium plan controls; psychology and occupational therapy booking; limited psychologist-led online testing where governance approves. | End-to-end pilot with verified practitioners, support coverage, reconciled payments, and no critical safety/security gaps. No practitioner can self-register or appear before admin approval; eligible test workflow passes clinical governance. |
-| 2\. Continuity | Rebooking, optional private check-ins, consent-based sharing, low-bandwidth session improvements, feedback loops.; gated AI-assisted matching pilot with explanation, opt-out, and human-independent browsing. | Improved attendance/continuity with trust and safety guardrails maintained. AI pilot requires privacy, safety, quality, and bias review. |
+| 0\. Discovery and governance | User and practitioner research; legal/privacy review; clinical governance; pricing and supply validation; vendor evaluation. Confirm psychologist and occupational therapist onboarding evidence; approve online tests and delivery conditions. | Approved service model, risk protocol, data map, initial practitioner cohort, and testable prototypes. |
+| 1\. MVP foundation | Responsive directory, verified profiles, guided preferences, single and recurring booking, per-session and monthly payment, third-party video sessions, in-app text chat, notifications, practitioner portal, operations console with refund handling. Admin-managed invitation and verification; psychology and occupational therapy booking; limited psychologist-led online testing where governance approves. | End-to-end pilot with verified practitioners, support coverage, reconciled payments, and no critical safety/security gaps. No practitioner can self-register or appear before admin approval; eligible test workflow passes clinical governance. |
+| 2\. Continuity | Rebooking, client ratings and reviews, optional private check-ins with consent-based sharing, low-bandwidth session improvements, feedback loops.; gated AI-assisted matching pilot with explanation, opt-out, and human-independent browsing. | Improved attendance/continuity with trust and safety guardrails maintained. AI pilot requires privacy, safety, quality, and bias review. |
 | 3\. Access expansion | Group programs and sponsored access for selected employers/campuses; aggregate reporting; broader language support. | Operational readiness, equitable access evidence, partner safeguards, and tested reporting privacy. |
 | 4\. Scale and ecosystem | Native apps if justified, additional regions, broader practitioner supply, carefully evaluated care navigation tools. | Sustainable unit economics, governance capacity, reliable support, and region-by-region launch readiness. |
 
@@ -243,8 +254,6 @@ Set numeric targets after baseline research and pilot data. Do not treat session
 | AI match errors, bias, or sensitive-data use | Keep AI optional and non-clinical; use approved profile fields; evaluate suggestions across user groups; disclose limitations; preserve browse-only choice; disable quickly if quality or privacy issues emerge. |
 | Unverified or expired practitioner credentials | Invitation-only onboarding; profession-specific checks, expiry reminders, re-verification, suspension, and complete audit history. |
 | Online test misuse, insecure content, or misinterpretation | Approve each instrument, remote conditions, test permissions, and client population; restrict access; require psychologist interpretation and controlled result delivery. |
-| Premium placement mistaken for clinical endorsement | Separate and label sponsored placements; cap inventory; explain organic ranking; keep clinical eligibility and rating independent of payment. |
-| Ratings manipulation or unfair ranking | Use verified-session reviews, show rating count and scale, moderate consistently, audit changes, and monitor for anomalous patterns. |
 
 # **16\. Launch readiness checklist**
 
@@ -263,12 +272,10 @@ Set numeric targets after baseline research and pilot data. Do not treat session
 
 * Initial launch cities and whether remote psychology, occupational therapy, and online testing will be available nationwide from day one.  
 * In-house verification checklist, responsible approvers, re-verification cadence, and credential evidence for psychologists and occupational therapists; confirm requirements against current professional rules before launch.  
-* Confirm Zoom as the video provider: integration model (meetings created by API and opened in Zoom, or embedded with Zoom's SDK), licensing, and how many sessions can run at the same time.  
-* Payment provider and supported payment methods, including saved cards for monthly recurring charges, and practitioner settlement cadence.  
-* Refund policy content: cancellation windows, no-shows, practitioner cancellations, technical failures, and refund timing.  
-* How practitioner relevance, rating, availability, and clearly labelled Premium placements combine in the MVP ranking.  
+* Zoom plan and number of licensed seats (one per active practitioner), and Zoom vendor/privacy review.  
+* Confirm Paystack as the payment provider (card payments, saved cards for monthly charges, split payments, refunds), its fees, and supported payment methods.  
 * Clinical governance ownership, staffing hours, and crisis escalation coverage.  
-* Client service pricing, Regular and Premium practitioner subscription prices and benefits, sponsor eligibility, and any reduced-fee pathway.  
+* Client service pricing, Eunoia's commission rate, sponsor eligibility, and any reduced-fee pathway.  
 * Whether adults-only launch is appropriate; requirements for minors, guardians, and online psychological testing for minors need separate design and review.
 
 # **18\. Glossary**
