@@ -43,6 +43,11 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="a-36"></a>A-36 | BullMQ in production needs Redis `maxmemory-policy noeviction` and persistence (AOF preferred) | Verified | [BullMQ: going to production](https://docs.bullmq.io/guide/going-to-production) | 2026-12-08 |
 | <a id="a-37"></a>A-37 | Railway runs Redis as a service with a persistent volume; usage-priced | Verified | [Railway databases](https://docs.railway.com/databases), [volumes](https://docs.railway.com/volumes/reference) | 2026-12-08 |
 | <a id="a-38"></a>A-38 | Paystack does not retry failed charge-authorization calls itself; retries are ours. Paystack Subscriptions do retry, on an undocumented schedule | Verified (charge authorization is a one-off charge); subscription retry schedule unverified | [Paystack recurring charges](https://paystack.com/docs/payments/recurring-charges), [third-party guide](https://mctaba.com/learn/paystack/paystack-invoice-events-for-subscription-lifecycles) | 2026-12-08 |
+| <a id="a-39"></a>A-39 | Paystack subaccounts can use a manual payout schedule ("payout only when requested"); in Nigeria this needs a Manual Payout Account with Paystack's banking partner, for registered, compliance-approved businesses, switched on by Paystack support | Verified | [Subaccount API](https://paystack.com/docs/api/subaccount/), [Manual payouts](https://support.paystack.com/en/articles/2131074) | 2026-12-08 |
+| <a id="a-40"></a>A-40 | We can release a chosen amount to one practitioner's subaccount from our code | Unverified (only a third-party guide mentions an endpoint) | [third-party guide](https://mctaba.com/learn/paystack/delayed-settlement-patterns-for-marketplaces) | — |
+| <a id="a-41"></a>A-41 | Paystack allows funds to be held for about 35 days | Unverified (no published limit; a third-party guide suggests 7–30 days) | [third-party guide](https://mctaba.com/learn/paystack/escrow-style-flows-on-paystack-and-their-limits) | — |
+| <a id="a-42"></a>A-42 | Paystack transfers cost ₦10–50 each, plus ₦50 stamp duty on ₦10,000 or more (from 18 Feb 2026) | Verified | [Transfers pricing](https://support.paystack.com/en/articles/2130370), [stamp duty](https://support.paystack.com/en/articles/7573314) | 2026-12-08 |
+| <a id="a-43"></a>A-43 | Holding customer funds ourselves (our own wallet) likely needs a Central Bank of Nigeria licence | Verified (secondary sources) | [PwC on CBN circular](https://www.pwc.com/ng/en/assets/pdf/cbn-circular-payment-service-providers.pdf), [Nairametrics](https://nairametrics.com/2020/12/11/cbn-approves-new-license-categorizations-for-payment-systems/) | 2026-12-08 |
 | <a id="a-24"></a>A-24 | Railway provides daily Postgres backups suitable for a 14-day retention | Unverified | Check Railway backup docs during M1 | — |
 
 ## Risk register
@@ -65,6 +70,9 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="r-15"></a>R-15 | Poor recommendations for descriptions in Nigerian languages | Medium | Medium | Editable needs; local-language evaluation; browse option always available | Engineering |
 | <a id="r-16"></a>R-16 | Real practitioner identity documents sit in a bucket without confirmed encryption during the beta | Medium | High | Keep the beta small and invite-only; least-privilege bucket credentials; move to encrypted Google Cloud Storage as a launch gate ([M9-T7](05-delivery-plan.md#m9-t7)) | Engineering |
 | <a id="r-17"></a>R-17 | Shared Redis for queue and cache: a cache leak fills memory and stops jobs | Low | High | Expiry on every cache key, 70% memory alert, split the cache out if it grows ([DR-9](02-tech-stack.md#dr-9-redis-for-jobs-and-cache)) | Engineering |
+| <a id="r-18"></a>R-18 | Paystack can't release per-practitioner amounts from our code | Medium | Medium | Transfers fallback (same practitioner experience, ₦60–100 per payout) | Engineering |
+| <a id="r-19"></a>R-19 | Paystack's hold limit is shorter than our longest hold (~35 days) | Medium | Medium | Booking-horizon cap or staged release; confirm in M13-T0 | Product lead |
+| <a id="r-20"></a>R-20 | Manual Payout Account isn't approved in time for the pilot | Medium | High | Apply early (needs business registration and compliance approval); fallback route | Product lead |
 | <a id="r-11"></a>R-11 | Single API instance becomes a bottleneck for chat | Low | Medium | Load test at 10x; add the Socket.IO Redis adapter and a second instance if needed | Engineering |
 
 ## Open questions
@@ -88,6 +96,8 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="q-15"></a>Q-15 | What is the fixed list of concerns the AI maps descriptions to? | Matching quality and safety | Clinical governance lead | Before M12-T4 |
 | <a id="q-16"></a>Q-16 | Is sending client descriptions to OpenRouter and Google lawful under NDPA/GAID with consent, and what must the consent say? | R-13 | Legal | Before M12 goes live |
 | <a id="q-17"></a>Q-17 | How does Paystack report decline reasons and pending states for charge-authorization calls, and does it send a dispute webhook? | Retry table and dispute handling ([FR-73](03-requirements.md#fr-73), [FR-76](03-requirements.md#fr-76)) | Engineering: Paystack docs and test mode | Before M7-T3 |
+| <a id="q-18"></a>Q-18 | For Paystack: (1) can manual payouts be enabled on our practitioners' subaccounts, (2) can we release a specific amount to one subaccount through the API (or only the whole balance, or only from the dashboard), and (3) what's the longest Paystack will hold funds? | Decides the payout route ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts)) | Product lead: Paystack support / account manager | Before [M13-T0](05-delivery-plan.md#m13-t0) |
+| <a id="q-19"></a>Q-19 | Are a 3-day refund window and a ₦5,000 minimum payout the right defaults? | Practitioner cash flow vs refund protection | Business owner + pilot practitioners | Before M13-T6 |
 
 ## Sources
 

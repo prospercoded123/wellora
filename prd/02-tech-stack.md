@@ -98,7 +98,7 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Context:** per-session, per-test and monthly recurring card payments in naira; automatic commission; admin-processed refunds.
 - **Options:** Paystack, Flutterwave.
 - **Decision (approved):** Paystack, using split payments (practitioner subaccounts, Eunoia's commission as a percentage) and charge-authorization for monthly charges, with our own scheduler controlling when they run.
-- **Consequences:** no payout system to build. We store only Paystack authorization codes, never card data. A `PaymentProvider` interface keeps Flutterwave possible later.
+- **Consequences:** practitioner payouts are held and released by Eunoia's rules (see [DR-10](#dr-10-practitioner-payouts)). We store only Paystack authorization codes, never card data. A `PaymentProvider` interface keeps Flutterwave possible later.
 
 ### DR-5: Auth inside our own system
 - **Context:** identity and health-adjacent data should stay in our database; budget is tight.
@@ -133,6 +133,19 @@ Status: all records **approved** by the user on 8 December 2026.
   - A booking (in Postgres) and its follow-up job (in Redis) can't be saved in one transaction. So jobs that must not be lost (room creation, outcome check, monthly charge, refund) are written to an **outbox table** in the same Postgres transaction, and a relay moves them into BullMQ. Reconciliation jobs catch anything missed ([UP-48](04-architecture.md#up-48)).
   - Postgres stays the source of truth. Booking holds and availability are always checked in Postgres, never only in the cache.
 
+### DR-10: Practitioner payouts
+- **Context:** practitioners shouldn't be paid for a session until its refund window has closed, and they need to see what they've earned and what they can withdraw now. Admins set the refund window and a minimum payout.
+- **Options:** Paystack automatic next-day payout (pays before sessions happen, so refunds must be clawed back); Paystack weekly or monthly schedules (no per-session control, no minimum); **manual payouts released by Eunoia**; Eunoia's own wallet with bank transfers (likely needs a Central Bank of Nigeria licence to hold customer funds).
+- **Decision (approved by the user, 8 December 2026):** manual payouts released by Eunoia. Each session's practitioner share moves through Upcoming → In refund window → Available → Paid out in our ledger. Practitioners press **Withdraw** once their available balance passes the minimum, or turn on a weekly auto-payout.
+- **How money moves (two routes, chosen after Paystack confirms, [Q-18](06-assumptions-risks-questions.md#q-18)):**
+  1. **Preferred:** keep the split; set each practitioner's subaccount to Paystack's **manual** payout schedule ("payout only when requested", [Paystack subaccount API](https://paystack.com/docs/api/subaccount/)) and release the available amount when they withdraw.
+  2. **Fallback:** no split; payments land in Eunoia's Paystack balance and we pay practitioners with **Paystack Transfers** when they withdraw. Costs ₦10–50 per transfer plus ₦50 stamp duty on ₦10,000 or more ([Paystack transfer pricing](https://support.paystack.com/en/articles/2130370), [stamp duty](https://support.paystack.com/en/articles/7573314)).
+- **Caveats:**
+  - Manual payouts in Nigeria need a **Manual Payout Account** with Paystack's banking partner, which Paystack describes as the regulatory requirement for holding funds. Only registered businesses that have passed Paystack's compliance review qualify, and Paystack support must switch it on ([Paystack: manual payouts](https://support.paystack.com/en/articles/2131074)).
+  - **Not confirmed:** whether we can release a chosen amount to one practitioner's subaccount from our code. Paystack's official docs show no such endpoint; only a third-party guide mentions one ([guide](https://mctaba.com/learn/paystack/delayed-settlement-patterns-for-marketplaces)). If we can't, use the fallback.
+  - **Not published:** how long Paystack will hold funds. A third-party guide suggests keeping holds to about 7–30 days ([guide](https://mctaba.com/learn/paystack/escrow-style-flows-on-paystack-and-their-limits)). Monthly recurring billing can mean ~35-day holds, so a booking-horizon or staged-release rule may be needed ([UP-61](04-architecture.md#up-61)).
+  - A payout, once released, can't be reversed through Paystack; a refund after payout becomes an amount the practitioner owes, deducted from their next payout.
+
 ## Estimated running cost
 
 Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x = 1,500 sessions/month.
@@ -144,6 +157,7 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | Resend | $0 | $20 | Free until >100 emails/day |
 | Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
 | Railway Redis (jobs, cache) | ~$3–10 | ~$10–20 | Small instance plus a persistent volume; usage-priced |
+| Payout transfers (fallback route only) | ~₦60–100 per payout | same | ₦10–50 Paystack fee + ₦50 stamp duty on ₦10,000 or more; paid by Eunoia |
 | Sentry, PostHog | $0 | $0–30 | Free tiers |
 | Domain | ~$2 | ~$2 | |
 | OpenRouter + Gemini Embedding | ~$1–5 | ~$10–30 | Short texts; embedding at $0.15/1M tokens is negligible; language-model cost depends on the model chosen ([Q-14](06-assumptions-risks-questions.md#q-14)); per-user rate limit and monthly budget cap |

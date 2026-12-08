@@ -50,7 +50,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | :---- | :---- | :---- | :---- |
 | <a id="fr-12"></a>FR-12 | A client can book a single session or test in an open slot; the slot is held for 10 minutes during checkout | M | Two clients can never both confirm the same slot; an abandoned hold frees the slot after 10 minutes |
 | <a id="fr-13"></a>FR-13 | Before paying, the client sees time (in their timezone, labelled), total price, refund policy and consent | M | Booking can't proceed without consent ticked |
-| <a id="fr-14"></a>FR-14 | Payment goes through Paystack; Eunoia's commission is split automatically and the rest settles to the practitioner | M | Every successful payment has a matching internal record with commission and practitioner share |
+| <a id="fr-14"></a>FR-14 | Payment goes through Paystack; Eunoia's commission is separated automatically and the practitioner's share is held until it becomes available ([FR-79](03-requirements.md#fr-79)) | M | Every successful payment has a matching internal record with commission and practitioner share |
 | <a id="fr-15"></a>FR-15 | A booking is confirmed only after payment is verified server-side; client and practitioner both get a confirmation | M | No booking ever shows "confirmed" without a verified payment |
 | <a id="fr-16"></a>FR-16 | Clients can cancel or reschedule; refunds follow the published policy (24h+ full refund, under 24h none) | M | Policy outcome is shown before the client confirms the cancellation |
 | <a id="fr-17"></a>FR-17 | Clients can request a refund with a reason; admins approve or decline with a recorded reason; approved refunds go back to the original payment method | M | Client sees request status; every decision is in the audit log |
@@ -112,8 +112,21 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-40"></a>FR-40 | Practitioners edit bio, session languages (from a fixed list), specialties, and services with fee and duration (within admin-set fee ranges) | M | Credential fields are read-only to them |
 | <a id="fr-41"></a>FR-41 | Practitioners set weekly availability and one-off blocks | M | Blocking a booked slot asks for confirmation and triggers a full refund to the client |
 | <a id="fr-42"></a>FR-42 | Practitioners see upcoming and past bookings and recurring clients | M | |
-| <a id="fr-43"></a>FR-43 | Practitioners add bank details once; the account name is verified and a Paystack subaccount created | M | Unverifiable accounts are rejected; practitioner can't be published without a payout account |
-| <a id="fr-44"></a>FR-44 | Practitioners see earnings per session (price, commission, net) | S | Matches the reconciliation |
+| <a id="fr-43"></a>FR-43 | Practitioners add bank details once; the account name is verified and a Paystack subaccount created on the manual payout schedule (or a transfer recipient on the fallback route, [DR-10](02-tech-stack.md#dr-10-practitioner-payouts)) | M | Unverifiable accounts are rejected; practitioner can't be published without a payout account |
+| <a id="fr-44"></a>FR-44 | Retired: earnings detail is now covered by [FR-81](03-requirements.md#fr-81) | — | — |
+
+### Practitioner earnings and payouts
+
+| ID | Requirement | Priority | Acceptance criteria |
+| :---- | :---- | :---- | :---- |
+| <a id="fr-79"></a>FR-79 | Each paid session's practitioner share (price minus commission) moves through four stages: **Upcoming** (paid, session not yet held), **In refund window** (session completed, refunds still allowed), **Available** (window closed, withdrawable), **Paid out**. A share refunded before payout is marked **Reversed** | M | Every share is in exactly one stage; stage totals reconcile with Paystack daily |
+| <a id="fr-80"></a>FR-80 | Admins set the refund window (days after a completed session; proposed default 3) and the minimum payout (proposed default ₦5,000). Changes apply only to sessions completed after the change and are audited | M | Settings change logged with old and new values; existing shares keep the window they started with |
+| <a id="fr-81"></a>FR-81 | The practitioner earnings page shows totals per stage, each session's share with days left in its refund window, and payout history with status | M | Totals match the ledger; a share shows "2 days left" when 2 days remain |
+| <a id="fr-82"></a>FR-82 | Practitioners can press **Withdraw** when their available balance is at least the minimum; it pays out the whole available balance. Only one payout can be in progress at a time | M | Withdraw is disabled below the minimum or while a payout is in progress; a double click creates one payout |
+| <a id="fr-83"></a>FR-83 | Practitioners can turn on a weekly auto-payout that withdraws their available balance on a set day if it's at least the minimum | S | Auto-payout uses the same rules as a manual withdrawal |
+| <a id="fr-84"></a>FR-84 | Post-session refund requests (technical failure, complaint) must be made within the refund window. A refund approved while a share is Upcoming or In refund window reverses that share. An admin exception after payout records the amount as owed by the practitioner and deducts it from their next payout | M | No clawback needed for refunds inside the window; owed amounts show on the earnings page |
+| <a id="fr-85"></a>FR-85 | If a payout fails (e.g. the bank rejects it), the amount returns to Available, the practitioner is asked to check their bank details, and admins are alerted | M | Failed payout restores the balance exactly once |
+| <a id="fr-86"></a>FR-86 | A session whose outcome is "needs review", or with an open refund request, stays In refund window until resolved | M | Release job skips shares with open reviews or requests |
 
 ### Admin
 
@@ -199,11 +212,13 @@ flowchart LR
     UC6(("Chat FR-29 to FR-33"))
     UC7(("Take online test FR-35 to FR-36"))
     UC8(("Score and certify test FR-37, FR-39"))
-    UC9(("Manage profile, availability, payouts FR-40 to FR-44"))
+    UC9(("Manage profile, availability, payout account FR-40 to FR-43"))
     UC10(("Invite and verify practitioners FR-45 to FR-49"))
     UC11(("Manage bookings, refunds, reconciliation FR-17, FR-23, FR-50"))
     UC12(("Approve test instruments FR-34"))
     UC13(("Audit and notifications FR-51, FR-52"))
+    UC18(("View earnings and withdraw FR-79, FR-81 to FR-86"))
+    UC19(("Set refund window and minimum payout FR-80"))
     UC14(("Rate and review FR-57 to FR-62"))
     UC15(("Moderate reviews FR-61"))
     UC16(("Describe needs and get recommendations FR-63 to FR-68"))
@@ -223,6 +238,7 @@ flowchart LR
   Prac --- UC5
   Prac --- UC6
   Prac --- UC9
+  Prac --- UC18
   Psy --- UC8
   Psy --- UC9
   Admin --- UC10
@@ -231,12 +247,13 @@ flowchart LR
   Admin --- UC13
   Admin --- UC15
   Admin --- UC17
+  Admin --- UC19
   UC3 --- Paystack
   UC4 --- Paystack
   UC11 --- Paystack
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-78 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-86 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)

@@ -51,7 +51,7 @@ Prices are the platforms' own published figures where found ([A-3](06-assumption
 - Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Eunoia, text chat, refund requests, account controls
 - Online testing: approved instruments taken on Eunoia, psychologist scores and interprets, client receives a proof-of-completion certificate
 - Optional AI recommendations: the client describes what's going on in a simple chat and gets suggested practitioners (planned right after pilot launch, [M12](05-delivery-plan.md#milestone-m12-ai-practitioner-recommendations))
-- Practitioner portal: availability, bookings, chat, test scoring, earnings
+- Practitioner portal: availability, bookings, chat, test scoring, earnings and withdrawals (money becomes withdrawable after each session's refund window closes)
 - Admin console: invite and verify practitioners, manage bookings and refunds, audit log
 
 **Out of the MVP:** see [non-goals](#non-goals).

@@ -207,7 +207,8 @@ Clients pay per service: once per single booking or test, or monthly for a recur
 * Client cancels less than 24 hours before, or doesn't attend: no refund.  
 * Practitioner cancels, doesn't attend, or blocks a booked slot: full refund.  
 * Session fails because of a platform or Zoom fault: free rebooking, or a full refund if the client prefers.  
-* Online test already started: no refund, unless it failed because of a technical fault.
+* Online test already started: no refund, unless it failed because of a technical fault.  
+* Post-session refund requests (technical failure, complaint) must be made within the refund window set by admins (proposed 3 days after the session). Practitioners are paid for a session only after this window closes.
 
 # **13\. Success metrics**
 

@@ -11,6 +11,7 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 | 1–2 | [M1 Foundations](#milestone-m1-foundations) | Everything depends on auth, the database, deploys and access control |
 | 2–4 | [M2 Practitioner onboarding](#milestone-m2-practitioner-onboarding-and-verification), [M3 Discovery](#milestone-m3-discovery) (parallel) | Practitioners must exist and be verified before anyone can book; recruitment runs alongside |
 | 4–7 | [M4 Booking and payments](#milestone-m4-booking-and-payments), [M5 Video and attendance](#milestone-m5-video-sessions-and-attendance) | The core paid journey |
+| 7–9 | [M13 Practitioner earnings and payouts](#milestone-m13-practitioner-earnings-and-payouts) | Needs paid bookings (M4) and session outcomes (M5); practitioners must be paid during the pilot |
 | 6–8 | [M6 Chat](#milestone-m6-chat), [M11 Ratings and reviews](#milestone-m11-ratings-and-reviews) (parallel) | Both need completed bookings; neither needs the other |
 | 8–10 | [M7 Recurring schedules](#milestone-m7-recurring-schedules-and-monthly-billing), [M8 Online testing](#milestone-m8-online-testing-and-certificates) (parallel) | Built last so they can slip without blocking the pilot ([R-1](06-assumptions-risks-questions.md#r-1)) |
 | 10–12 | [M9 Launch readiness](#milestone-m9-launch-readiness-and-deployment), [M10 Documentation](#milestone-m10-documentation) | Security, load, legal, restore drill, cutover |
@@ -18,7 +19,7 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 
 **First vertical slice (end of week ~6):** an admin invites and approves one practitioner → the practitioner sets availability and a bank account → a client finds them, books a single session, pays with a Paystack test card → both join the Daily room → the outcome is recorded. This proves M1, a thin M2, M3, M4 and M5 together.
 
-**Pilot gate:** M1–M6 and M11 done = pilot can start with single bookings, chat and ratings. M7 and M8 can join the pilot when ready.
+**Pilot gate:** M1–M6, M11 and M13 done = pilot can start with single bookings, chat and ratings. M7 and M8 can join the pilot when ready.
 
 ---
 
@@ -174,7 +175,7 @@ Acceptance: unit tests for slot generation across timezones and DST-free WAT.
 <a id="m2-t8"></a>
 ### M2-T8 Payout account (S)
 - [ ] M2-T8.1 Bank list and account-number resolution via Paystack ([UP-34](04-architecture.md#up-34))
-- [ ] M2-T8.2 Create Paystack subaccount with Eunoia's commission percentage ([Q-3](06-assumptions-risks-questions.md#q-3))
+- [ ] M2-T8.2 Create Paystack subaccount with Eunoia's commission percentage on the manual payout schedule, or a transfer recipient on the fallback route ([M13-T0](#m13-t0)) ([Q-3](06-assumptions-risks-questions.md#q-3))
 - [ ] M2-T8.3 Block publication until a subaccount exists
 Acceptance: a test-mode subaccount is created and stored.
 
@@ -282,7 +283,7 @@ Acceptance: unit tests for every policy row in the [source PRD refund policy](..
 - [ ] M4-T6.1 Client request with reason; status tracking
 - [ ] M4-T6.2 Admin queue with suggested policy outcome; approve/decline with reason; second confirmation ([UP-26](04-architecture.md#up-26))
 - [ ] M4-T6.3 Paystack refund with idempotency; pending → processed via webhook; retry and flag admin after 3 failures ([UP-57](04-architecture.md#up-57))
-- [ ] M4-T6.4 Practitioner-owed ledger entry when the share has already settled ([UP-14](04-architecture.md#up-14), [Q-10](06-assumptions-risks-questions.md#q-10))
+- [ ] M4-T6.4 Refunds reverse the practitioner's earning, or record an owed amount after payout ([M13-T2](#m13-t2)) ([UP-14](04-architecture.md#up-14), [Q-10](06-assumptions-risks-questions.md#q-10))
 Acceptance: refund appears in Paystack test dashboard and in the client's receipts.
 
 <a id="m4-t7"></a>
@@ -504,6 +505,60 @@ Acceptance: [FR-37](03-requirements.md#fr-37) criteria pass (access-control test
 - [ ] M8-T5.2 PDF certificate with react-pdf, contents per [FR-39](03-requirements.md#fr-39); stored in the storage bucket
 - [ ] M8-T5.3 Register test data in the deletion job
 Acceptance: [FR-39](03-requirements.md#fr-39) criteria pass.
+
+---
+
+## Milestone M13: Practitioner earnings and payouts
+
+**Goal:** practitioners are paid for completed sessions once the refund window closes, and can see exactly what they've earned and can withdraw.
+**Definition of done:** every paid session creates an earning that moves through its stages automatically; practitioners withdraw or use weekly auto-payout; failures and refunds are handled; admins control the window and minimum.
+**Depends on:** M4 (payments, refunds), M5 (session outcomes); Paystack answers to [Q-18](06-assumptions-risks-questions.md#q-18); Manual Payout Account approved (preferred route).
+**Covers:** [FR-14](03-requirements.md#fr-14), [FR-43](03-requirements.md#fr-43), [FR-79](03-requirements.md#fr-79)–[FR-86](03-requirements.md#fr-86), [UP-14](04-architecture.md#up-14), [UP-58](04-architecture.md#up-58)–[UP-63](04-architecture.md#up-63)
+
+<a id="m13-t0"></a>
+### M13-T0 Confirm the payout route with Paystack (S, do first)
+- [ ] M13-T0.1 Ask Paystack the three questions in [Q-18](06-assumptions-risks-questions.md#q-18)
+- [ ] M13-T0.2 Apply for the Manual Payout Account if the preferred route works; otherwise choose the Transfers fallback ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts))
+- [ ] M13-T0.3 If holds are capped, set a booking-horizon limit ([UP-61](04-architecture.md#up-61))
+Acceptance: route chosen and recorded in DR-10 before M13-T4 starts.
+
+<a id="m13-t1"></a>
+### M13-T1 Earnings ledger (M)
+- [ ] M13-T1.1 Earning created as Upcoming in the same transaction as a confirmed payment ([FR-79](03-requirements.md#fr-79))
+- [ ] M13-T1.2 Stage totals and daily reconciliation against Paystack
+Acceptance: [FR-79](03-requirements.md#fr-79) criteria pass.
+
+<a id="m13-t2"></a>
+### M13-T2 Stage changes and refunds (M)
+- [ ] M13-T2.1 On a completed outcome, move to In refund window and queue a release job for `available_at` (via the outbox)
+- [ ] M13-T2.2 Release job: idempotent; skips earnings with open requests or reviews ([FR-86](03-requirements.md#fr-86), [UP-63](04-architecture.md#up-63))
+- [ ] M13-T2.3 Refunds reverse unpaid earnings; after payout, create an owed (negative) earning ([FR-84](03-requirements.md#fr-84), [UP-14](04-architecture.md#up-14))
+Acceptance: [FR-84](03-requirements.md#fr-84) and [FR-86](03-requirements.md#fr-86) criteria pass with a fixed clock.
+
+<a id="m13-t3"></a>
+### M13-T3 Earnings page (M)
+- [ ] M13-T3.1 Totals per stage, per-session list with days left, owed amounts, payout history ([FR-81](03-requirements.md#fr-81))
+Acceptance: [FR-81](03-requirements.md#fr-81) criteria pass.
+
+<a id="m13-t4"></a>
+### M13-T4 Withdraw and auto-payout (M)
+- [ ] M13-T4.1 `PayoutProvider` interface with the route chosen in M13-T0
+- [ ] M13-T4.2 Withdraw: minimum check, one payout in progress per practitioner, idempotency key ([FR-82](03-requirements.md#fr-82), [UP-58](04-architecture.md#up-58))
+- [ ] M13-T4.3 Weekly auto-payout job per practitioner ([FR-83](03-requirements.md#fr-83))
+Acceptance: [FR-82](03-requirements.md#fr-82) and [FR-83](03-requirements.md#fr-83) criteria pass; concurrent withdraw test creates one payout.
+
+<a id="m13-t5"></a>
+### M13-T5 Payout results and failures (S)
+- [ ] M13-T5.1 Webhooks for payout success and failure; failure returns the amount to Available ([FR-85](03-requirements.md#fr-85), [UP-59](04-architecture.md#up-59))
+- [ ] M13-T5.2 Re-check processing payouts after 1 hour ([UP-60](04-architecture.md#up-60))
+- [ ] M13-T5.3 Bank detail change: re-verify, email confirmation, 24-hour payout hold
+Acceptance: [FR-85](03-requirements.md#fr-85) criteria pass.
+
+<a id="m13-t6"></a>
+### M13-T6 Admin payout settings and oversight (S)
+- [ ] M13-T6.1 Settings screen for refund window and minimum payout; audit log; applies to new completions only ([FR-80](03-requirements.md#fr-80), [UP-62](04-architecture.md#up-62))
+- [ ] M13-T6.2 Admin view of upcoming, available and failed payouts
+Acceptance: [FR-80](03-requirements.md#fr-80) criteria pass.
 
 ---
 

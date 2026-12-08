@@ -75,7 +75,7 @@ flowchart LR
 
 ## Critical path views
 
-The diagram above is the full map. The views below split it into the eight critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [Unhappy paths](#unhappy-paths).
+The diagram above is the full map. The views below split it into the nine critical paths, each showing only the components that path touches. Steps are numbered in time order. Solid arrows are requests; dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most for each path is drawn; the rest are in [Unhappy paths](#unhappy-paths).
 
 | Path | Requirements | Components |
 | :---- | :---- | :---- |
@@ -87,6 +87,7 @@ The diagram above is the full map. The views below split it into the eight criti
 | [CP-6 Monthly recurring charge](#cp-6-monthly-recurring-charge) | FR-19–FR-21 | Worker, Postgres, Paystack, Resend |
 | [CP-7 Online test to certificate](#cp-7-online-test-to-certificate) | FR-35–FR-39 | Web, API, Postgres, Worker, Storage bucket |
 | [CP-8 AI recommendation](#cp-8-ai-recommendation) | FR-63–FR-68 | Web, API, OpenRouter, Gemini, Postgres (pgvector) |
+| [CP-9 Practitioner payout](#cp-9-practitioner-payout) | FR-79–FR-86 | Practitioner web, API, Postgres, Worker, Paystack |
 
 ### CP-1 Practitioner onboarding and verification
 
@@ -353,6 +354,42 @@ sequenceDiagram
   Note over API,GE: Practitioner profiles are embedded by the worker when profiles change
 ```
 
+### CP-9 Practitioner payout
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Prac as Practitioner
+  participant Web
+  participant API
+  participant DB as Postgres
+  participant Wk as Worker
+  participant PS as Paystack
+
+  Note over API,DB: At payment (CP-2) the practitioner share is recorded as Upcoming
+  Wk->>DB: Session outcome completed, share moves to In refund window
+  Wk->>DB: Schedule release job for the end of the refund window
+  alt Refund approved inside the window
+    API->>DB: Share reversed, nothing to claw back
+  else Window closes with no open request or review
+    Wk->>DB: Share moves to Available
+  end
+  Prac->>Web: Open earnings page
+  Web->>API: GET earnings
+  API-->>Web: Totals per stage, days left per session, payout history
+  Prac->>Web: Press Withdraw (or weekly auto-payout job starts here)
+  Web->>API: POST payout with idempotency key
+  API->>DB: Check available is at least minimum and no payout in progress, lock amount
+  API->>PS: Release manual payout to subaccount, or Transfer on the fallback route
+  PS-->>API: Payout succeeded or failed webhook
+  alt Succeeded
+    API->>DB: Shares marked Paid out, deduct any owed amount
+  else Failed
+    API->>DB: Amount back to Available
+    API-->>Prac: Check your bank details, admin alerted
+  end
+```
+
 ## Data model
 
 Read it in two steps: the **domain map** shows how the five areas connect, then each area has its own diagram with only the columns that matter (keys, statuses, money, and anything a rule depends on). An entity from another area appears as a stub with just its `id`, so every diagram stands on its own. Full column lists live in the Drizzle schema, not here.
@@ -368,11 +405,13 @@ flowchart LR
   C["Sessions and chat<br/>VIDEO_ROOM, ATTENDANCE_EVENT, CONVERSATION, MESSAGE"]
   D["Testing and reviews<br/>TEST_ATTEMPT, CERTIFICATE, REVIEW"]
   E["AI recommendations<br/>PRACTITIONER_EMBEDDING, RECOMMENDATION_LOG"]
+  P["Payouts<br/>EARNING, PAYOUT, PAYOUT_SETTINGS"]
   A -->|"client books a practitioner service"| B
   B -->|"a confirmed booking gets a room"| C
   A -->|"client and practitioner chat"| C
   B -->|"a completed booking can be rated or is a test"| D
   A -->|"profiles are embedded"| E
+  B -->|"each paid session creates a practitioner earning"| P
 ```
 
 ### Accounts and practitioners
@@ -623,6 +662,44 @@ erDiagram
   }
 ```
 
+### Payouts
+
+```mermaid
+erDiagram
+  BOOKING ||--o| EARNING : "creates"
+  PRACTITIONER_PROFILE ||--o{ EARNING : earns
+  PRACTITIONER_PROFILE ||--o{ PAYOUT : receives
+  PAYOUT ||--o{ EARNING : "pays out"
+
+  BOOKING {
+    uuid id PK
+  }
+  PRACTITIONER_PROFILE {
+    uuid id PK
+  }
+  EARNING {
+    uuid id PK
+    uuid booking_id FK "one earning per paid booking"
+    uuid practitioner_id FK
+    uuid payout_id FK "set when paid out"
+    int amount_kobo "price minus commission; negative for owed amounts"
+    string stage "upcoming, in_refund_window, available, paid_out, reversed"
+    timestamptz available_at "session end plus refund window"
+  }
+  PAYOUT {
+    uuid id PK
+    uuid practitioner_id FK
+    int amount_kobo
+    string status "requested, processing, paid, failed"
+    string trigger "withdraw or auto"
+    string provider_ref UK
+  }
+  PAYOUT_SETTINGS {
+    int refund_window_days "admin set, proposed 3"
+    int min_payout_kobo "admin set, proposed 500000"
+  }
+```
+
 `AUDIT_LOG` and `NOTIFICATION` link to `USER` and to almost everything else, so they aren't drawn; they're in the table below.
 
 ### Access and retention
@@ -633,6 +710,8 @@ erDiagram
 | PractitionerProfile, VerificationRecord, EvidenceDocument | Practitioner (own, non-credential fields editable); admins | While active + 6 years (to confirm, [Q-11](06-assumptions-risks-questions.md#q-11)) |
 | Booking, RecurringSchedule | Client, practitioner, admins | Anonymised on client deletion |
 | Payment, Refund | Admins; client sees own receipts | 6 years, anonymised |
+| Earning, Payout | Practitioner (own); admins | 6 years, anonymised |
+| PayoutSettings | Admins | Kept; every change audited |
 | VideoRoom, AttendanceEvent | System; admins | 1 year |
 | Conversation, Message | The two participants; admins only for reported messages | Deleted with client account |
 | TestAttempt, TestAnswer, Certificate | Client (answers, certificate); psychologist (score); admins via audit | Deleted with client account |
@@ -654,6 +733,7 @@ erDiagram
 | Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` |
 | Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses the session cookie; each socket joins only rooms for its own conversations |
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
+| Payouts | `GET /v1/practitioner/earnings` · `POST /v1/practitioner/payouts` (Idempotency-Key) · `PUT /v1/practitioner/payout-preferences` (weekly auto-payout) · admin `PUT /v1/admin/payout-settings` · webhook events for payout or transfer success and failure |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
 | Reviews | `POST /v1/bookings/:id/review` · `PATCH /v1/reviews/:id` (within 14 days) · `GET /v1/practitioners/:id/reviews` · `POST /v1/reviews/:id/report` · admin `POST /v1/admin/reviews/:id/moderation` |
 | AI recommendations | `POST /v1/ai-consent` · `POST /v1/match` (description in, editable needs and results out; raw text discarded after the request) · `POST /v1/recommendations/:id/report` · admin `PUT /v1/admin/ai-settings` (kill switch) |
@@ -682,7 +762,7 @@ erDiagram
 | <a id="up-11"></a>UP-11 | Monthly charge fails | Unpaid sessions | Notify immediately; at most 2 retries (24 h, 48 h) for fixable declines; sessions not joinable while unpaid; then cancel the period's sessions and pause | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-12"></a>UP-12 | Saved card expires or authorization isn't reusable | Charges will fail | Warn 7 days before charge date if card expiry is before it; prompt to update card | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-13"></a>UP-13 | Practitioner changes fee while clients have recurring schedules | Surprise charge | Existing schedules keep their price until the client accepts the new one | [M7-T4](05-delivery-plan.md#m7-t4) |
-| <a id="up-14"></a>UP-14 | Refund after the practitioner's share has already settled | Eunoia out of pocket | Refund from Eunoia's balance; practitioner share recorded as owed and deducted from future earnings; behaviour to confirm with Paystack ([Q-10](06-assumptions-risks-questions.md#q-10)) | [M4-T6](05-delivery-plan.md#m4-t6) |
+| <a id="up-14"></a>UP-14 | Refund after the practitioner has been paid out (admin exception outside the window) | Eunoia out of pocket | Refunds inside the window reverse the unpaid share; after payout, the amount is recorded as owed and deducted from the next payout ([FR-84](03-requirements.md#fr-84)) | [M13-T2](05-delivery-plan.md#m13-t2) |
 | <a id="up-15"></a>UP-15 | Chat message sent while connection is flaky | Lost or duplicate messages | Client-side outbox with client message ID; server dedupes; ack updates status | [M6-T2](05-delivery-plan.md#m6-t2), [M6-T3](05-delivery-plan.md#m6-t3) |
 | <a id="up-16"></a>UP-16 | Client discloses risk of harm in chat | Safety | Permanent crisis notice; practitioner follows the escalation protocol; report-to-admin route | [M6-T5](05-delivery-plan.md#m6-t5) |
 | <a id="up-17"></a>UP-17 | Retired with [FR-38](03-requirements.md#fr-38): no automatic risk detection in tests | — | — | — |
@@ -726,6 +806,12 @@ erDiagram
 | <a id="up-55"></a>UP-55 | Client pays manually while a retry is queued, or the retry and payment land together | Double charge | Paying cancels queued retries; the charge job checks the period is still unpaid inside the idempotency lock before charging | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-56"></a>UP-56 | Client cancels or pauses between the notice and the charge | Unwanted charge | The charge job re-checks schedule status before charging | [M7-T4](05-delivery-plan.md#m7-t4) |
 | <a id="up-57"></a>UP-57 | Paystack rejects or errors on an approved refund | Client not refunded | Retry with the same idempotency key; after 3 failures flag the admin and tell the client it's delayed | [M4-T6](05-delivery-plan.md#m4-t6) |
+| <a id="up-58"></a>UP-58 | Practitioner double-clicks Withdraw, or a manual withdrawal and the auto-payout run together | Paid twice | One payout in progress per practitioner (database lock); idempotency key per request | [M13-T4](05-delivery-plan.md#m13-t4) |
+| <a id="up-59"></a>UP-59 | Bank rejects a payout | Practitioner not paid | Amount back to Available exactly once; practitioner asked to fix bank details; admin alerted | [M13-T5](05-delivery-plan.md#m13-t5) |
+| <a id="up-60"></a>UP-60 | Payout webhook is lost | Payout stuck in processing | Worker re-checks processing payouts with Paystack after 1 hour; reconciliation flags mismatches | [M13-T5](05-delivery-plan.md#m13-t5) |
+| <a id="up-61"></a>UP-61 | Funds would be held longer than Paystack allows (bookings far ahead, monthly recurring) | Paystack may release or refuse holds | Confirm the limit with Paystack ([Q-18](06-assumptions-risks-questions.md#q-18)); if needed, cap how far ahead clients can book, or use the transfer fallback | [M13-T0](05-delivery-plan.md#m13-t0) |
+| <a id="up-62"></a>UP-62 | Admin changes the refund window or minimum while shares are in progress | Unfair or confusing changes | New settings apply only to sessions completed after the change; audited | [M13-T6](05-delivery-plan.md#m13-t6) |
+| <a id="up-63"></a>UP-63 | Release job runs twice or late | Share released twice or early | Release is idempotent per earning; job re-checks for open refund requests and reviews | [M13-T2](05-delivery-plan.md#m13-t2) |
 
 ## Security, privacy, and compliance
 
@@ -735,6 +821,7 @@ erDiagram
 | :---- | :---- | :---- | :---- |
 | Outsider | Client accounts | Credential stuffing, phishing | Rate limits, lockout, breached-password check (Better Auth plugin), email notice on password change |
 | Signed-in client | Other clients' data | Changing IDs in requests (broken access control) | Ownership checks, UUIDs, cross-account tests ([NFR-7](03-requirements.md#nfr-7)) |
+| Malicious practitioner | Payouts | Withdrawing more than earned, or changing bank details to someone else's account | Ledger-based balance; one payout at a time; bank detail changes need re-verification and email confirmation, with a 24-hour hold on payouts after a change |
 | Anyone | Free sessions | Forged payment webhooks, replayed join tokens | Signature checks + API re-verification; per-person expiring tokens |
 | Malicious practitioner | Client data beyond their clients | Querying clients they've never booked | Chat and booking queries scoped to existing bookings |
 | Insider (admin) | Chat and test content | Browsing sensitive data | Admins can't read chat except reported messages; scores visible only to the psychologist; every sensitive read logged |
