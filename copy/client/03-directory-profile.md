@@ -1,0 +1,58 @@
+# Directory and practitioner profile
+
+## On the page
+
+### Directory
+
+Heading: Find a practitioner
+
+Subtitle: Every practitioner here is verified.
+
+Filters: Service, Specialty, Language, Availability, Fee range. Button: Clear filters
+
+Sort note under results: Ordered by how well they match your preferences, then ratings. How we rank
+
+Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score}/10 ({count} ratings) or New on Wellora
+
+Empty: Nothing matches those filters. Try fewer filters or a wider fee range.
+
+Loading: Finding practitioners
+
+Error: We couldn't load practitioners. Check your connection and try again.
+
+### Profile
+
+Heading: {name}
+
+Subtitle: {profession}. Verified {month year}.
+
+Sections: About, Languages, Specialties, Services and fees, Next available times, Cancellation terms, Reviews
+
+Verified badge tooltip: We checked this licence with {regulator}. It's valid until {date}.
+
+Services row: {service}, {duration} minutes, ₦{fee}
+
+Cancellation terms: Cancel 24 hours or more before and you're refunded in full. Less than 24 hours before, there's no refund.
+
+Reviews heading: What clients say
+
+Reviews note: Reviews come from verified clients, with no names. Ratings are out of 10.
+
+Not enough ratings: New on Wellora
+
+Buttons: Book a session, Message (shown only after you've booked), Report this profile
+
+## Notes (not shown)
+
+- Job: Help a client choose with confidence, using only true facts.
+- Line budget: heading 1 line, subtitle 1, card text 1 line per field
+- Shows when: signed-in or signed-out browsing; directory lists only verified, active practitioners
+- Visual: profile photo if practitioners add one (not specified in the PRD, confirm); no stock
+- Proof: FR-9, FR-10, FR-11, FR-57 to FR-60 (score shown once 3 ratings, otherwise "New on Wellora"). {regulator} for psychologists is unresolved (A-5): the tooltip must fall back to "We checked this licence" until GW-3 settles it. Ranking has to be published ("How we rank"); a short page is needed.
+
+## Checks
+
+- [ ] Read as a first-time visitor: every line is clear on its own
+- [x] Checked against the project's language skill
+- [x] Humanizer rewrite pass done on this file
+- [ ] Approved
