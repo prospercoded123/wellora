@@ -57,7 +57,7 @@ Pidgin and Nigerian expressions: use only well-known ones (no wahala, well done,
 2. Each consent is its own choice: health details, video, chat, payment, test, AI recommendations. Never bundle them.
 3. No pre-ticked boxes. The decline option is as visible as accept. No guilt, no urgency.
 4. Say how to withdraw, where, and what changes when you do.
-5. Name the people: "only you and your practitioner can see this chat", not "authorised parties".
+5. Name the people: "you, your practitioner and our admin team (who open it only to resolve a report, refund or safety concern, and we log it)", not "authorised parties". Never say a chat is visible only to you and your practitioner: admins can access it.
 6. Before any payment: time in the reader's timezone, total price, refund policy, consent. Show the price in ₦.
 7. Say plainly what Wellora does not do: no recordings, no diagnosis, no emergency response.
 8. Crisis information and "not an emergency service" stay one tap away on every page and in chat.
@@ -73,7 +73,7 @@ Pidgin and Nigerian expressions: use only well-known ones (no wahala, well done,
 - Safety and crisis: shortest sentences, plain, no marketing.
 - Emails: lead with the event and the next step. Transactional emails carry no promotion.
 
-## Examples (approved direction, copy to be confirmed in copy/ files)
+## Examples (approved direction, copy to be confirmed in docs/design/copy/ files)
 
 Hero (home): **Talk to someone qualified. Privately.**
 Support: Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.
@@ -97,7 +97,7 @@ What the examples teach: plain verbs, contractions, the reader named, money and 
 
 ## Writing workflow
 
-1. Read the PRD requirement and any existing copy in `copy/`. Keep good lines.
+1. Read the PRD requirement and any existing copy in `docs/design/copy/`. Keep good lines.
 2. Identify the reader's task and the one action.
 3. Draft in the register for the surface above. Check facts against the PRD; use stable terms from the vocabulary table.
 4. Run the humanizer skill, keeping this voice.

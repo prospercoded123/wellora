@@ -10,7 +10,7 @@ Subtitle: Every practitioner here is verified.
 
 Filters: Service, Specialty, Language, Availability, Fee range. Button: Clear filters
 
-Sort note under results: Ordered by how well they match your preferences, then ratings. How we rank
+Sort note under results: Ordered by how well they match your preferences, then ratings. [How we rank](/how-we-rank)
 
 Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score}/10 ({count} ratings) or New on Wellora
 
@@ -28,7 +28,7 @@ Subtitle: {profession}. Verified {month year}.
 
 Sections: About, Languages, Specialties, Services and fees, Next available times, Cancellation terms, Reviews
 
-Verified badge tooltip: We checked this licence with {regulator}. It's valid until {date}.
+Verified badge tooltip: We checked this licence on NAMMS. It's valid until {date}.
 
 Services row: {service}, {duration} minutes, ₦{fee}
 
@@ -48,7 +48,7 @@ Buttons: Book a session, Message (shown only after you've booked), Report this p
 - Line budget: heading 1 line, subtitle 1, card text 1 line per field
 - Shows when: signed-in or signed-out browsing; directory lists only verified, active practitioners
 - Visual: profile photo if practitioners add one (not specified in the PRD, confirm); no stock
-- Proof: FR-9, FR-10, FR-11, FR-57 to FR-60 (score shown once 3 ratings, otherwise "New on Wellora"). {regulator} for psychologists is unresolved (A-5): the tooltip must fall back to "We checked this licence" until GW-3 settles it. Ranking has to be published ("How we rank"); a short page is needed.
+- Proof: FR-9, FR-10, FR-11, FR-57 to FR-60 (score shown once 3 ratings, otherwise "New on Wellora"). Verification is on NAMMS (owner, 2026-12-09); confirm it covers occupational therapists, else drop "on NAMMS" for them. Ranking has to be published ("How we rank"); published at /how-we-rank (public/12-how-we-rank.md).
 
 ## Checks
 

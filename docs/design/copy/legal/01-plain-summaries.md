@@ -6,7 +6,7 @@ These sit at the top of each formal page. The full text below them is formal and
 
 ### Privacy policy, in short
 
-We collect what we need to book your sessions, take payment and keep you safe: your account details, your preferences, your bookings, and the messages and test answers you create. Only you and the practitioner you booked can see your chat. Only you and your psychologist can see your test answers. We don't record sessions. We use a few services to run Wellora, such as payments and video, and the full policy names them. You can withdraw consents or delete your account in Settings.
+We collect what we need to book your sessions, take payment and keep you safe: your account details, your preferences, your bookings, and the messages and test answers you create. Only you and the practitioner you booked can see your chat, apart from our admin team, who may open it to resolve a report, a refund or a safety concern. We log each time they do. Only you and your psychologist can see your test answers. We don't record sessions. We use a few services to run Wellora, such as payments and video, and the full policy names them. You can withdraw consents or delete your account in Settings.
 
 ### Terms of service, in short
 

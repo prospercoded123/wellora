@@ -16,7 +16,7 @@ Header: {name}
 
 Permanent notice, always visible: This chat isn't for emergencies. If you're in danger, call {emergency_number} or see [crisis help](/crisis).
 
-Privacy line, top of a new chat: Only you and {first_name} can read this chat. Wellora doesn't read it unless you report a message.
+Privacy line, top of a new chat: Only you and {first_name} can read this chat, and our admin team can see it if we need to keep people safe or look into a report. We log every time they do.
 
 Input: Write a message
 Button: Send
@@ -25,7 +25,7 @@ States: Sending, Sent, Couldn't send. Tap to try again.
 
 Offline: You're offline. We'll send your message when you're back.
 
-Report: Report this message. Heading: Report a message. Body: Tell us what's wrong. Our team will see only the messages you report. Button: Send report
+Report: Report this message. Heading: Report a message. Body: Tell us what's wrong. Our team will look at the messages you report. Button: Send report
 
 Reported: Thanks. We'll look into it and get back to you.
 
@@ -39,7 +39,7 @@ New message notification, in-app and email: You have a new message.
 - Line budget: notice 2 lines, privacy line 2
 - Shows when: a client and practitioner have a booking, past or upcoming, between them
 - Visual: none
-- Proof: FR-29 to FR-33. "Wellora doesn't read it unless you report" holds only if admins truly can't read chats outside a report: confirm admin access rules and the audit log (FR-51) before shipping. Text only, no attachments (non-goals).
+- Proof: FR-29 to FR-33. Admins can access chats (owner, 2026-12-09); the access is stored, admin screens come later. The line above is honest about that. Every read must go in the audit log (FR-51). Confirm the reasons for access with legal (GW-1). Text only, no attachments (non-goals).
 
 ## Checks
 

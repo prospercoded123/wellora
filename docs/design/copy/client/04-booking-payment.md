@@ -27,7 +27,7 @@ Refund note: Cancel 24 hours or more before for a full refund. Less than 24 hour
 Consent, own checkbox, unticked:
 I agree to the refund policy and to a video session on Wellora. Sessions aren't recorded. You can turn your camera or microphone off at any time.
 
-Consent line under it: We share your name and the session time with {practitioner_first_name}. Nothing else from your account.
+Consent line under it: We share your first name and the session time with {practitioner_first_name}. Nothing else from your account.
 
 Buttons: Pay ₦{total}, Go back
 
@@ -61,7 +61,7 @@ Not verified email: Confirm your email first so we can send your booking details
 - Line budget: heading 1 line, summary 3, consent 3
 - Shows when: client picks a slot; hold lasts 10 minutes
 - Visual: none
-- Proof: FR-12 (10 minute hold), FR-13 (time in timezone, total, refund policy, consent before paying), FR-15 (confirmed only after verified payment), FR-16, FR-28 (no recording), FR-18 (receipt). "We share your name and the session time" and "Nothing else" must be checked against what practitioners actually see. Payment goes through Paystack: confirm name of the provider can appear in client copy.
+- Proof: FR-12 (10 minute hold), FR-13 (time in timezone, total, refund policy, consent before paying), FR-15 (confirmed only after verified payment), FR-16, FR-28 (no recording), FR-18 (receipt). Decided 2026-12-09: practitioners see first name, service and session time only, never email or phone. Payment goes through Paystack: confirm name of the provider can appear in client copy.
 
 ## Checks
 

@@ -28,7 +28,7 @@ Refund request: {client_id}, reason written by client, Approve or Decline. Decli
 
 ### Reports and reviews
 
-Reports show only the reported content. Hide review text needs a reason. Numeric ratings are not edited.
+Reports show the reported content. Admins can also open a chat when a safety concern or dispute needs it; every open is logged with a reason. Hide review text needs a reason. Numeric ratings are not edited.
 
 ### Payments
 
@@ -48,7 +48,7 @@ Heading: Audit log. Search by person, action or date. Note: Entries can't be edi
 - Line budget: labels 1 line
 - Shows when: admin role with two-factor on
 - Visual: dense tables
-- Proof: FR-4, FR-45 to FR-51, FR-80, FR-23, FR-69. Admins should see the least health information possible: reported messages only.
+- Proof: FR-4, FR-45 to FR-51, FR-80, FR-23, FR-69. Admins can access chat (owner decision). Screens for it aren't being built yet; the data is stored. When they are built, ask for a reason before opening and log each read.
 
 ## Checks
 

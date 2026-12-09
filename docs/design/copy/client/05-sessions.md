@@ -48,7 +48,7 @@ Done: Your session is cancelled. {refund_line} We've emailed you the details.
 
 Heading: Pick a new time
 
-Note: Your refund rules stay the same for the new time.
+Note: Rescheduling 24 hours or more before your session is free. Less than 24 hours before, it counts as a cancellation and there's no refund.
 
 ### Refund request
 
@@ -80,7 +80,7 @@ You didn't join: It looks like you missed this session. Rebooking or a refund de
 - Line budget: heading 1 line, status 1 line, body 3
 - Shows when: signed-in client
 - Visual: none
-- Proof: FR-16 (policy outcome shown before confirm), FR-17 (reason, admin decision, back to original method), FR-24 and FR-25 (token window: 10 minutes before to 15 after end, rejoin), FR-26, FR-27 (a Should-have: no-show and tech failure options). {working_days} is the published target of 5 working days (guardrail in overview). Reschedule refund wording depends on how the policy treats reschedules: confirm.
+- Proof: FR-16 (policy outcome shown before confirm), FR-17 (reason, admin decision, back to original method), FR-24 and FR-25 (token window: 10 minutes before to 15 after end, rejoin), FR-26, FR-27 (a Should-have: no-show and tech failure options). {working_days} is the published target of 5 working days (guardrail in overview). Decided 2026-12-09: a reschedule 24 hours or more ahead is free; under 24 hours it is treated as a cancellation.
 
 ## Checks
 

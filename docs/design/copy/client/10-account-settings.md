@@ -38,7 +38,7 @@ Buttons: Withdraw consent, Keep it
 
 Heading: Delete your account
 
-Body: This permanently deletes your profile, preferences, messages and test answers. We keep payment records, with your name removed, because the law and our payment provider require it. Upcoming sessions will be cancelled and refunded under our refund policy.
+Body: This permanently deletes your profile, preferences, messages and test answers. We keep payment records with your name removed. Your upcoming sessions will be cancelled and you'll be refunded in full.
 
 Confirm field: Type DELETE to confirm
 
@@ -52,7 +52,7 @@ Done: Your account is deleted. Take care of yourself.
 - Line budget: heading 1 line, body 4
 - Shows when: signed-in client
 - Visual: none
-- Proof: FR-5, FR-6 (deletion removes profile, preferences, chat, test responses; financial records kept anonymised; user is shown what will be deleted and must confirm), FR-52 and FR-33 (no content in notifications). Marketing toggle default off is a proposal, not in the PRD: confirm. What deletion does to upcoming sessions and the "law requires it" claim need legal review (GW-1). {what_stops} is filled per consent.
+- Proof: FR-5, FR-6 (deletion removes profile, preferences, chat, test responses; financial records kept anonymised; user is shown what will be deleted and must confirm), FR-52 and FR-33 (no content in notifications). Decided 2026-12-09: marketing toggle is off by default (remove it if there will be no marketing emails); deleting cancels and fully refunds upcoming sessions automatically; no "the law requires it" wording until counsel confirms the retention rule (GW-1). The page must list what will be deleted before the final confirm (FR-6). {what_stops} is filled per consent.
 
 ## Checks
 

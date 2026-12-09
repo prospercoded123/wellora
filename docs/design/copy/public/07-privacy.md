@@ -12,11 +12,11 @@ Plain answers first. The full policy is one click away.
 
 ### Body
 
-**Who sees what you share?** You and your practitioner. Our admins only look at your details when you ask us for help or a refund, and we keep a record of every time they do.
+**Who sees what you share?** You and your practitioner. Our admin team can also see your details and your chat when we need to resolve a refund, a report or a safety concern. We log every time they do.
 
 **Are sessions recorded?** No. Wellora doesn't record video sessions.
 
-**Is my chat private?** Yes. Only you and your practitioner can read it. Emails and alerts from us never include what you wrote or what you talked about.
+**Is my chat private?** It's private from everyone except you, your practitioner and our admin team, who open it only for the reasons above. Emails and alerts from us never include what you wrote.
 
 **Can I leave?** Yes. You can change your consents or close your account in your settings whenever you want.
 
@@ -33,7 +33,7 @@ Plain answers first. The full policy is one click away.
 - Line budget: heading 1 line, subtitle 1, each answer 3 lines
 - Shows when: always, home page and privacy page top
 - Visual: none
-- Proof: chat and test data visible only to those who need it (goal 5); no session recording (non-goals); notifications never contain health details or message content (FR-52); audit log of admin actions (admin console). "Admins only look when you ask" is not yet confirmed: check admin access rules in the PRD and legal review (GW-1) before this ships. Account closing and consent withdrawal need to exist (FR-64 for AI; confirm account controls).
+- Proof: chat and test data visible only to those who need it (goal 5); no session recording (non-goals); notifications never contain health details or message content (FR-52); audit log of admin actions (admin console). Admins can access chat and details (owner, 2026-12-09), so the copy says so. Admin screens aren't built yet, but the access is stored. Get legal to confirm the listed reasons (GW-1) and keep the audit log (FR-51). Account closing and consent withdrawal need to exist (FR-64 for AI; confirm account controls).
 
 ## Checks
 
