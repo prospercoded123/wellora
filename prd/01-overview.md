@@ -58,6 +58,17 @@ Prices are the platforms' own published figures where found ([A-3](06-assumption
 
 **Launch path:** a closed pilot with a small verified cohort (proposed: 8–15 practitioners) in one or two cities, clients recruited through practitioners' own networks and partner organisations, then public launch once the pilot exit criteria below are met.
 
+## Owner and brand
+
+Wellora is administered by the **Slum and Rural Health Initiative (SRHIN)**, a Nigerian non-profit that works on health equity in underserved communities through advocacy, research and technology. Its mental health work includes the BraveHeart youth programme. Sources: [srhin.org](https://srhin.org/), [The Guardian on BraveHeart](https://guardian.ng/tag/srhin).
+
+Brand constraints for the design (decided 2026-12-09):
+
+- Wellora's palette is **green, blue and white**, taken from SRHIN's logo. Measured from the logo file: green `#009900`, blue `#0055AA`, black text, white background.
+- SRHIN's green on white is about 3.8:1, so it works for large text, icons and fills but not for body text. Wellora needs a darker green for text. Blue on white is about 7.3:1 and works for text.
+- The design system records the final tokens and contrast checks in `docs/design/design.md`.
+- Where SRHIN is credited (footer, practitioner agreement, privacy policy as the controller), the text and logo use must be confirmed with SRHIN. Their logo is not used on Wellora until they approve.
+
 ## Groundwork
 
 Settle these before or during the build. Each has an owner in [Open questions](06-assumptions-risks-questions.md#open-questions).
