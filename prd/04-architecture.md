@@ -67,7 +67,7 @@ flowchart LR
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
 | PostgreSQL | System of record, including the job outbox table | Accessed only by API and worker; always wins over the cache |
 | Redis | BullMQ job queue, short-lived cache (directory, slot lists), rate-limit counters; later the Socket.IO adapter | `noeviction` with persistence; every cache key has an expiry time; memory alert at 70% |
-| Paystack | Card payments into Eunoia's balance, saved-card charges, refunds, transfers to practitioners, transfer approval callbacks | Behind `PaymentProvider` and `PayoutProvider` interfaces |
+| Paystack | Card payments into Wellora's balance, saved-card charges, refunds, transfers to practitioners, transfer approval callbacks | Behind `PaymentProvider` and `PayoutProvider` interfaces |
 | Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
 | Resend | Transactional email | Behind `EmailProvider` interface |
 | Storage bucket | Practitioner evidence documents and certificates (Railway Storage Bucket in beta; Google Cloud Storage from launch) | Private bucket behind a `FileStorage` interface; access only through short-lived presigned URLs |
@@ -176,7 +176,7 @@ sequenceDiagram
   API->>DB: Check booking, role and time window
   API->>DY: Create meeting token, expires at window end
   API-->>Web: Room URL and token
-  Web->>DY: Join call inside Eunoia
+  Web->>DY: Join call inside Wellora
   Prac->>DY: Joins the same way
   DY-->>API: participant joined and left webhooks
   API->>DB: Store attendance events, dedupe
@@ -764,7 +764,7 @@ erDiagram
 | <a id="up-11"></a>UP-11 | Monthly charge fails | Unpaid sessions | Notify immediately; at most 2 retries (24 h, 48 h) for fixable declines; sessions not joinable while unpaid; then cancel the period's sessions and pause | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-12"></a>UP-12 | Saved card expires or authorization isn't reusable | Charges will fail | Warn 7 days before charge date if card expiry is before it; prompt to update card | [M7-T3](05-delivery-plan.md#m7-t3) |
 | <a id="up-13"></a>UP-13 | Practitioner changes fee while clients have recurring schedules | Surprise charge | Existing schedules keep their price until the client accepts the new one | [M7-T4](05-delivery-plan.md#m7-t4) |
-| <a id="up-14"></a>UP-14 | Refund after the practitioner has been paid out (admin exception outside the window) | Eunoia out of pocket | Refunds inside the window reverse the unpaid share; after payout, the amount is recorded as owed and deducted from the next payout ([FR-84](03-requirements.md#fr-84)) | [M13-T2](05-delivery-plan.md#m13-t2) |
+| <a id="up-14"></a>UP-14 | Refund after the practitioner has been paid out (admin exception outside the window) | Wellora out of pocket | Refunds inside the window reverse the unpaid share; after payout, the amount is recorded as owed and deducted from the next payout ([FR-84](03-requirements.md#fr-84)) | [M13-T2](05-delivery-plan.md#m13-t2) |
 | <a id="up-15"></a>UP-15 | Chat message sent while connection is flaky | Lost or duplicate messages | Client-side outbox with client message ID; server dedupes; ack updates status | [M6-T2](05-delivery-plan.md#m6-t2), [M6-T3](05-delivery-plan.md#m6-t3) |
 | <a id="up-16"></a>UP-16 | Client discloses risk of harm in chat | Safety | Permanent crisis notice; practitioner follows the escalation protocol; report-to-admin route | [M6-T5](05-delivery-plan.md#m6-t5) |
 | <a id="up-17"></a>UP-17 | Retired with [FR-38](03-requirements.md#fr-38): no automatic risk detection in tests | — | — | — |
@@ -789,7 +789,7 @@ erDiagram
 | <a id="up-36"></a>UP-36 | Reminder or job queue backs up | Late reminders | Job metrics and alert if any job waits more than 10 min | [M1-T9](05-delivery-plan.md#m1-t9) |
 | <a id="up-37"></a>UP-37 | Fake or retaliatory reviews (practitioner reviewing themselves, a competitor, an angry client after a refund dispute) | Unfair ranking | Only clients with a completed session can rate, once per booking; reports go to admins; ratings removed only for confirmed fraud with a logged reason | [M11-T1](05-delivery-plan.md#m11-t1), [M11-T3](05-delivery-plan.md#m11-t3) |
 | <a id="up-38"></a>UP-38 | A review reveals the client's identity or health details | Privacy breach | Anonymous display; warning before submitting; anyone can report; admins hide text quickly | [M11-T1](05-delivery-plan.md#m11-t1), [M11-T3](05-delivery-plan.md#m11-t3) |
-| <a id="up-39"></a>UP-39 | New practitioners with no ratings never get booked, or one rating swings their rank | Unfair ranking | "New on Eunoia" until 3 ratings; Bayesian average in ranking | [M11-T2](05-delivery-plan.md#m11-t2), [M11-T4](05-delivery-plan.md#m11-t4) |
+| <a id="up-39"></a>UP-39 | New practitioners with no ratings never get booked, or one rating swings their rank | Unfair ranking | "New on Wellora" until 3 ratings; Bayesian average in ranking | [M11-T2](05-delivery-plan.md#m11-t2), [M11-T4](05-delivery-plan.md#m11-t4) |
 | <a id="up-40"></a>UP-40 | Staff or practitioners try to change scores | Loss of trust | No edit path for ratings; every moderation action audited | [M11-T3](05-delivery-plan.md#m11-t3) |
 | <a id="up-41"></a>UP-41 | OpenRouter or Gemini is down, slow or rate-limited | No recommendations | 10 s timeout, then filter-based results; alert on error rate | [M12-T2](05-delivery-plan.md#m12-t2), [M12-T5](05-delivery-plan.md#m12-t5) |
 | <a id="up-42"></a>UP-42 | Client text tries to make the AI give advice or reveal its instructions (prompt injection) | Harmful or off-policy output | Output limited to a strict schema from a fixed list; summary length-capped and validated; no free-form AI text shown | [M12-T4](05-delivery-plan.md#m12-t4) |
@@ -824,7 +824,7 @@ erDiagram
 | Outsider | Client accounts | Credential stuffing, phishing | Rate limits, lockout, breached-password check (Better Auth plugin), email notice on password change |
 | Signed-in client | Other clients' data | Changing IDs in requests (broken access control) | Ownership checks, UUIDs, cross-account tests ([NFR-7](03-requirements.md#nfr-7)) |
 | Malicious practitioner | Payouts | Withdrawing more than earned, or changing bank details to someone else's account | Ledger-based balance; one payout at a time; bank detail changes need re-verification and email confirmation, with a 24-hour hold on payouts after a change |
-| Anyone with a stolen Paystack secret key | Eunoia's balance | Sending transfers to their own account | Transfer approval URL checks every transfer against the ledger; daily payout limit and alerts; key only in API and worker; rotation ([NFR-19](03-requirements.md#nfr-19)) |
+| Anyone with a stolen Paystack secret key | Wellora's balance | Sending transfers to their own account | Transfer approval URL checks every transfer against the ledger; daily payout limit and alerts; key only in API and worker; rotation ([NFR-19](03-requirements.md#nfr-19)) |
 | Anyone | Free sessions | Forged payment webhooks, replayed join tokens | Signature checks + API re-verification; per-person expiring tokens |
 | Malicious practitioner | Client data beyond their clients | Querying clients they've never booked | Chat and booking queries scoped to existing bookings |
 | Insider (admin) | Chat and test content | Browsing sensitive data | Admins can't read chat except reported messages; scores visible only to the psychologist; every sensitive read logged |

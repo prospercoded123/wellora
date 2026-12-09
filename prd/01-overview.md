@@ -2,7 +2,7 @@
 
 Status: Draft | Owner: SRHIN Creativity and Innovation team | Last updated: 8 December 2026
 
-Source documents: [product requirements v1.3](../Eunoia_Product_Requirements_Document.docx.md) and [gaps and suggestions](../gaps-and-suggestions.md). This PRD supersedes them for build purposes.
+Source documents: [product requirements v1.3](../Wellora_Product_Requirements_Document.docx.md) and [gaps and suggestions](../gaps-and-suggestions.md). This PRD supersedes them for build purposes.
 
 ## Problem and opportunity
 
@@ -25,7 +25,7 @@ Practitioners, for their part, need dependable scheduling, payment collection an
 | Returning clients | Need continuity with one practitioner without rebooking each week | Ad-hoc WhatsApp arrangements with their therapist, paid by transfer | [A-4](06-assumptions-risks-questions.md#a-4) |
 | Psychologists | Need clients, scheduling, payment collection and a credible platform | Private practice, hospital jobs, referrals, social media | Practitioner interviews needed ([Q-1](06-assumptions-risks-questions.md#q-1)) |
 | Occupational therapists | Same as psychologists; few platforms list OT at all | Hospital and private practice | [A-6](06-assumptions-risks-questions.md#a-6) |
-| Eunoia admins and support | Must verify practitioners and resolve booking and refund issues with an audit trail | No tooling yet | Internal |
+| Wellora admins and support | Must verify practitioners and resolve booking and refund issues with an audit trail | No tooling yet | Internal |
 
 Adults only at launch; minors need separate consent and guardian design ([Q-5](06-assumptions-risks-questions.md#q-5)).
 
@@ -33,7 +33,7 @@ Adults only at launch; minors need separate consent and guardian design ([Q-5](0
 
 Prices are the platforms' own published figures where found ([A-3](06-assumptions-risks-questions.md#a-3)).
 
-| Competitor | What they do well | Gaps Eunoia can target | Pricing | Source |
+| Competitor | What they do well | Gaps Wellora can target | Pricing | Source |
 | :---- | :---- | :---- | :---- | :---- |
 | Mytherapist.ng | Largest dedicated Nigerian platform; per-session booking; "pay later" financing; announced recurring slots with discounts | Verification depth not visible; mixed therapist types | From ₦3,000 per session; therapist sets rate | [mytherapist.ng](https://mytherapist.ng/blog/how-to-book-a-therapy-session-online-nigeria) |
 | Talk Space Counselling (talkspace.ng) | Premium positioning, packages | Expensive; counselling focus | ₦55,000 per 60 min | [talkspace.ng/pricing](https://www.talkspace.ng/pricing) |
@@ -44,12 +44,12 @@ Prices are the platforms' own published figures where found ([A-3](06-assumption
 
 ## Positioning and ship plan
 
-**Differentiator:** every practitioner is invited and verified in-house against their regulator, and that verification is visible. Eunoia also covers **psychology, occupational therapy and psychologist-led online testing** in one place, with honest prices, recurring care and private chat.
+**Differentiator:** every practitioner is invited and verified in-house against their regulator, and that verification is visible. Wellora also covers **psychology, occupational therapy and psychologist-led online testing** in one place, with honest prices, recurring care and private chat.
 
 **MVP (pilot release):**
 - Public site: services, pricing, privacy, crisis information
-- Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Eunoia, text chat, refund requests, account controls
-- Online testing: approved instruments taken on Eunoia, psychologist scores and interprets, client receives a proof-of-completion certificate
+- Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Wellora, text chat, refund requests, account controls
+- Online testing: approved instruments taken on Wellora, psychologist scores and interprets, client receives a proof-of-completion certificate
 - Optional AI recommendations: the client describes what's going on in a simple chat and gets suggested practitioners (planned right after pilot launch, [M12](05-delivery-plan.md#milestone-m12-ai-practitioner-recommendations))
 - Practitioner portal: availability, bookings, chat, test scoring, earnings and withdrawals (money becomes withdrawable after each session's refund window closes)
 - Admin console: invite and verify practitioners, manage bookings and refunds, audit log
@@ -65,13 +65,13 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 | ID | Item | Why | Status |
 | :---- | :---- | :---- | :---- |
 | GW-1 | Legal review under the Nigeria Data Protection Act 2023 and GAID 2025: lawful basis and consent for health data, privacy notice, data protection impact assessment, and cross-border transfer (hosting will be outside Nigeria) | Health data is sensitive personal data; transfers need adequacy or an approved instrument ([A-7](06-assumptions-risks-questions.md#a-7)) | Not started |
-| GW-2 | NDPC registration as a data controller of major importance, if Eunoia qualifies | Registration tiers and fees exist; health-sector placement unclear ([A-8](06-assumptions-risks-questions.md#a-8)) | Not started |
+| GW-2 | NDPC registration as a data controller of major importance, if Wellora qualifies | Registration tiers and fees exist; health-sector placement unclear ([A-8](06-assumptions-risks-questions.md#a-8)) | Not started |
 | GW-3 | Practitioner verification checklist per profession: occupational therapists via the Medical Rehabilitation Therapists Board (licence renews every 31 December); psychologists via the applicable register | OT licensing is clear ([A-6](06-assumptions-risks-questions.md#a-6)); the statutory route for psychologists is not ([A-5](06-assumptions-risks-questions.md#a-5)) | Not started |
 | GW-4 | Clinical governance lead appointed; risk-escalation protocol written; crisis contacts verified | Launch blocker in the source PRD | Not started |
 | GW-5 | Online test instruments approved, with licences. PHQ-9 and GAD-7 (English) are free to use ([A-9](06-assumptions-risks-questions.md#a-9)); others need licence checks | Licensing and validity | Not started |
 | GW-6 | Paystack registered business account approved (business registration, KYC); manual payouts switched on and transfer OTP disabled for practitioner payouts ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts)) | Needed before any live payment or payout | Not started |
 | GW-7 | Video provider account and data-processing terms | Vendor assessment | Not started |
-| GW-8 | Brand checks: trademark, CAC business name, domain for "Eunoia" | From source PRD | Not started |
+| GW-8 | Brand checks: trademark, CAC business name, domain for "Wellora" | From source PRD | Not started |
 | GW-9 | Written refund policy, terms of service, practitioner agreement (commission, payouts, conduct) | Shown to users before payment | Draft rules exist in the source PRD |
 
 ## Goals, non-goals, success metrics
@@ -96,7 +96,7 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 - Employer, campus and HMO sponsored access; group or couples sessions
 - SMS or WhatsApp notifications
 - Minors as clients
-- Emergency response: Eunoia signposts crisis services, it doesn't provide them
+- Emergency response: Wellora signposts crisis services, it doesn't provide them
 
 ### Success metrics
 

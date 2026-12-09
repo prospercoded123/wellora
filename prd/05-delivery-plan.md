@@ -189,7 +189,7 @@ Acceptance: both render with seed data.
 
 ## Milestone M3: Discovery
 
-**Goal:** clients understand Eunoia and find a suitable practitioner.
+**Goal:** clients understand Wellora and find a suitable practitioner.
 **Definition of done:** public pages live; a client with or without preferences sees a ranked, filtered directory with reasons; profiles show next slots.
 **Depends on:** M1; M2 data (can use seed data in parallel).
 **Covers:** [FR-7](03-requirements.md#fr-7)–[FR-11](03-requirements.md#fr-11), [FR-78](03-requirements.md#fr-78), [UP-33](04-architecture.md#up-33)
@@ -276,7 +276,7 @@ Acceptance: [FR-15](03-requirements.md#fr-15), [FR-18](03-requirements.md#fr-18)
 ### M4-T5 Cancel and reschedule (M)
 - [ ] M4-T5.1 Policy engine: 24h+ full refund, under 24h none; practitioner-initiated always full
 - [ ] M4-T5.2 Show outcome before confirm; reschedule to another free slot of the same practitioner
-Acceptance: unit tests for every policy row in the [source PRD refund policy](../Eunoia_Product_Requirements_Document.docx.md).
+Acceptance: unit tests for every policy row in the [source PRD refund policy](../Wellora_Product_Requirements_Document.docx.md).
 
 <a id="m4-t6"></a>
 ### M4-T6 Refund requests and admin processing (M)
@@ -310,7 +310,7 @@ Acceptance: suite runs in CI on every merge.
 ## Milestone M5: Video sessions and attendance
 
 **Goal:** booked sessions happen privately and their outcome is recorded automatically.
-**Definition of done:** both parties join the call inside Eunoia in the window; attendance webhooks set outcomes; reminders send; outage path works.
+**Definition of done:** both parties join the call inside Wellora in the window; attendance webhooks set outcomes; reminders send; outage path works.
 **Depends on:** M4; Daily account with card on file (webhooks). M5-T0 can run as early as week 2, since it needs only a Daily account.
 **Covers:** [FR-24](03-requirements.md#fr-24)–[FR-28](03-requirements.md#fr-28), [UP-7](04-architecture.md#up-7)–[UP-10](04-architecture.md#up-10), [UP-35](04-architecture.md#up-35)
 
@@ -335,7 +335,7 @@ Acceptance: room created in Daily dev account for a confirmed test booking.
 - [ ] M5-T2.2 Session page with a `VideoCall` component that embeds Daily's ready-made call screen (Prebuilt) using `@daily-co/daily-js`
 - [ ] M5-T2.3 Token expiry at window end with eject; rejoin from the session page ([UP-10](04-architecture.md#up-10))
 - [ ] M5-T2.4 Pre-join check: camera/mic permissions, low-bandwidth tips, camera-off option
-Acceptance: [FR-24](03-requirements.md#fr-24) and [FR-25](03-requirements.md#fr-25) criteria pass with the call running inside Eunoia.
+Acceptance: [FR-24](03-requirements.md#fr-24) and [FR-25](03-requirements.md#fr-25) criteria pass with the call running inside Wellora.
 
 <a id="m5-t3"></a>
 ### M5-T3 Attendance and outcomes (M)
@@ -358,7 +358,7 @@ Acceptance: simulated Daily failure produces the right notices.
 <a id="m5-t6"></a>
 ### M5-T6 Custom call screen (L, could, after pilot)
 - [ ] M5-T6.1 Replace the embedded ready-made screen with our own using `@daily-co/daily-react`, behind the same `VideoCall` component
-- [ ] M5-T6.2 Eunoia design, crisis link and session timer in the call; network-quality indicator
+- [ ] M5-T6.2 Wellora design, crisis link and session timer in the call; network-quality indicator
 Acceptance: same join, token and attendance behaviour as M5-T2; no regressions in the M5 test suite.
 
 ---
@@ -579,7 +579,7 @@ Acceptance: [FR-57](03-requirements.md#fr-57) and [FR-58](03-requirements.md#fr-
 
 <a id="m11-t2"></a>
 ### M11-T2 Profile display (S)
-- [ ] M11-T2.1 Score, scale and count; "New on Eunoia" state ([FR-59](03-requirements.md#fr-59))
+- [ ] M11-T2.1 Score, scale and count; "New on Wellora" state ([FR-59](03-requirements.md#fr-59))
 - [ ] M11-T2.2 Paginated review list on the profile
 Acceptance: [FR-59](03-requirements.md#fr-59) criteria pass.
 

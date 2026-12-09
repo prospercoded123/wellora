@@ -1,4 +1,4 @@
-# Eunoia: PRD
+# Wellora: PRD
 
 - [Overview](01-overview.md)
 - [Tech Stack and Tools](02-tech-stack.md)

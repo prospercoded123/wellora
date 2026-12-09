@@ -21,7 +21,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-7"></a>FR-7 | Public pages explain services, how verification works, pricing, refund policy, privacy, and that Eunoia isn't an emergency service | M | Crisis information is reachable in one tap from every page |
+| <a id="fr-7"></a>FR-7 | Public pages explain services, how verification works, pricing, refund policy, privacy, and that Wellora isn't an emergency service | M | Crisis information is reachable in one tap from every page |
 | <a id="fr-8"></a>FR-8 | Clients can set preferences (need, service, language, session times, budget); every question is skippable and editable | M | Directory works with zero preferences set |
 | <a id="fr-9"></a>FR-9 | Directory lists only verified, active practitioners, filterable by service, specialty, language, availability and fee range | M | Filters combine; a suspended or expired practitioner never appears |
 | <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, session languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
@@ -39,7 +39,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | :---- | :---- | :---- | :---- |
 | <a id="fr-57"></a>FR-57 | After a session with outcome "completed", the client can rate the practitioner from 1 to 10 and optionally write a review (up to 1,000 characters); one rating per completed booking, editable for 14 days | M | Clients without a completed session with that practitioner can't rate them; a second rating for the same booking is refused |
 | <a id="fr-58"></a>FR-58 | Reviews are shown as "Verified client" with no name; before submitting, the client is warned not to include personal or health details | M | No client name, initials or photo appears on any review |
-| <a id="fr-59"></a>FR-59 | Profiles show the average score with the scale (out of 10) and the number of ratings once a practitioner has at least 3 ratings; before that they show "New on Eunoia" | M | Score and count match the stored ratings |
+| <a id="fr-59"></a>FR-59 | Profiles show the average score with the scale (out of 10) and the number of ratings once a practitioner has at least 3 ratings; before that they show "New on Wellora" | M | Score and count match the stored ratings |
 | <a id="fr-60"></a>FR-60 | The rating used in ranking is a weighted (Bayesian) average that pulls practitioners with few ratings toward the platform average, so one 10/10 doesn't outrank forty 9/10s | M | Unit tests on the formula; weights published on the ranking explanation page |
 | <a id="fr-61"></a>FR-61 | Clients and practitioners can report a review; admins can hide review text that breaks the published review policy, with a recorded reason; numeric ratings are never edited, and are removed only when an admin confirms fraud, with a recorded reason | M | Every moderation action is in the audit log; the score never changes without a logged action |
 | <a id="fr-62"></a>FR-62 | Clients get one prompt (in-app and email) to rate after each completed session | S | No more than one prompt per session |
@@ -50,7 +50,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | :---- | :---- | :---- | :---- |
 | <a id="fr-12"></a>FR-12 | A client can book a single session or test in an open slot; the slot is held for 10 minutes during checkout | M | Two clients can never both confirm the same slot; an abandoned hold frees the slot after 10 minutes |
 | <a id="fr-13"></a>FR-13 | Before paying, the client sees time (in their timezone, labelled), total price, refund policy and consent | M | Booking can't proceed without consent ticked |
-| <a id="fr-14"></a>FR-14 | Payments go through Paystack into Eunoia's balance; at payment, Eunoia's commission and the practitioner's share are recorded, and the share is held until it becomes available ([FR-79](03-requirements.md#fr-79)) | M | Every successful payment has a matching internal record with commission and practitioner share |
+| <a id="fr-14"></a>FR-14 | Payments go through Paystack into Wellora's balance; at payment, Wellora's commission and the practitioner's share are recorded, and the share is held until it becomes available ([FR-79](03-requirements.md#fr-79)) | M | Every successful payment has a matching internal record with commission and practitioner share |
 | <a id="fr-15"></a>FR-15 | A booking is confirmed only after payment is verified server-side; client and practitioner both get a confirmation | M | No booking ever shows "confirmed" without a verified payment |
 | <a id="fr-16"></a>FR-16 | Clients can cancel or reschedule; refunds follow the published policy (24h+ full refund, under 24h none) | M | Policy outcome is shown before the client confirms the cancellation |
 | <a id="fr-17"></a>FR-17 | Clients can request a refund with a reason; admins approve or decline with a recorded reason; approved refunds go back to the original payment method | M | Client sees request status; every decision is in the audit log |
@@ -78,7 +78,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-24"></a>FR-24 | Each confirmed booking gets its own private Daily room; client and practitioner join the call inside Eunoia with personal tokens valid from 10 minutes before until 15 minutes after the scheduled end | M | A token used by anyone else, or outside the window, doesn't admit them |
+| <a id="fr-24"></a>FR-24 | Each confirmed booking gets its own private Daily room; client and practitioner join the call inside Wellora with personal tokens valid from 10 minutes before until 15 minutes after the scheduled end | M | A token used by anyone else, or outside the window, doesn't admit them |
 | <a id="fr-25"></a>FR-25 | If a connection drops, either person can rejoin from the session page within the window | M | Rejoin works without contacting support |
 | <a id="fr-26"></a>FR-26 | The system records who joined and when, and sets the session outcome automatically: completed, client no-show, practitioner no-show, or technical failure | M | Outcome set within 30 minutes of session end; unclear cases go to admin review |
 | <a id="fr-27"></a>FR-27 | Practitioner no-shows and technical failures trigger the policy outcome (full refund or free rebook) without the client having to ask | S | Client notified with the options |
@@ -100,7 +100,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | :---- | :---- | :---- | :---- |
 | <a id="fr-34"></a>FR-34 | Admins approve which test instruments each psychologist may offer | S | A psychologist can't list an unapproved test |
 | <a id="fr-35"></a>FR-35 | A client can book a test, read its purpose, fee and preparation, and give test-specific consent | S | Consent is stored with version and timestamp |
-| <a id="fr-36"></a>FR-36 | The client takes the test on Eunoia within an open window; answers save as they go and the test can be resumed | S | Closing the browser loses no answers |
+| <a id="fr-36"></a>FR-36 | The client takes the test on Wellora within an open window; answers save as they go and the test can be resumed | S | Closing the browser loses no answers |
 | <a id="fr-37"></a>FR-37 | Scores are calculated automatically but visible only to the psychologist; the client never sees a raw score | S | Client API never returns scores |
 | <a id="fr-38"></a>FR-38 | Retired: automatic detection of risk answers in tests, with crisis contacts and psychologist alerts, is removed from this release. There is no agreed owner to set, mark and review the risk rules. The psychologist reviews all answers when interpreting results | — | — |
 | <a id="fr-39"></a>FR-39 | The psychologist marks the test complete after explaining results (in a session or chat); the client then gets a downloadable certificate: name, "psychological assessment", date, psychologist, certificate ID; no test name or results | S | Certificate ID is unique |
@@ -204,7 +204,7 @@ flowchart LR
   Paystack(["Paystack"])
   Daily(["Daily"])
 
-  subgraph Eunoia["Eunoia system"]
+  subgraph Wellora["Wellora system"]
     UC1(("Manage account FR-1 to FR-6"))
     UC2(("Browse and match FR-7 to FR-11, FR-78"))
     UC3(("Book and pay FR-12 to FR-18"))
