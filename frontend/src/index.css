@@ -93,61 +93,30 @@
 
 /* Mobile sizes (design.md): set per element with md: variants, since @theme values are inlined. */
 
-/* Named effect: Pill fill. A circle rises from the bottom of the tile and the label rolls up. */
-.pill-fill {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+/*
+ * Raised: the one surface treatment for buttons, tiles and the header nav (owner, 2026-12-10).
+ * A quiet skeuomorphic look: soft top-lit gradient, thin highlight on the top edge, small shadow.
+ * `.raised` is blue (actions, the active nav pill); `.raised-light` is white (tiles at rest).
+ */
+:root {
+  --raised-fill: linear-gradient(180deg, var(--brand-highlight) -40%, var(--brand) 60%);
+  --raised-fill-light: linear-gradient(180deg, var(--on-ink) 0%, var(--muted) 100%);
+  --raised-highlight: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --raised-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
 }
-.pill-fill::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 160%;
-  aspect-ratio: 1;
-  border-radius: 9999px;
-  background: var(--block-sky);
-  transform: translate(-50%, 100%) scale(0.6);
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: -1;
+.raised {
+  background: var(--raised-fill);
+  box-shadow: var(--raised-highlight), var(--raised-shadow);
 }
-.pill-fill:hover::before,
-.pill-fill:focus-visible::before {
-  transform: translate(-50%, 35%) scale(1);
-}
-.pill-fill .pill-label {
-  display: grid;
-  overflow: hidden;
-}
-.pill-fill .pill-label > span {
-  grid-area: 1 / 1;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.pill-fill .pill-label > span + span {
-  transform: translateY(110%);
-}
-.pill-fill:hover .pill-label > span:first-child,
-.pill-fill:focus-visible .pill-label > span:first-child {
-  transform: translateY(-110%);
-}
-.pill-fill:hover .pill-label > span + span,
-.pill-fill:focus-visible .pill-label > span + span {
-  transform: translateY(0);
+.raised-light {
+  background: var(--raised-fill-light);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--raised-shadow);
 }
 
-/*
- * Raised button: a quiet skeuomorphic blue pill. Soft top-lit gradient, a faint light rim,
- * a thin highlight on the top edge and a small shadow. Kept subtle on purpose.
- */
+/* Raised button: blue pill for actions. */
 .raised-btn {
-  border: 1px solid rgb(255 255 255 / 0.28);
   border-radius: var(--radius-btn);
   color: var(--brand-foreground);
-  background: linear-gradient(180deg, var(--brand-highlight) -40%, var(--brand) 60%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 2px 6px rgb(0 0 0 / 0.25);
   transition: filter 180ms ease-out;
 }
 .raised-btn:hover {
@@ -155,6 +124,32 @@
 }
 .raised-btn:active {
   filter: brightness(0.96);
+}
+
+/* Named effect: Raised fade. A white raised tile fades into a blue raised tile on hover and focus. */
+.raised-tile {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 220ms ease-out;
+}
+.raised-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--raised-fill);
+  box-shadow: var(--raised-highlight);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  z-index: -1;
+}
+.raised-tile:hover,
+.raised-tile:focus-visible {
+  color: var(--brand-foreground);
+}
+.raised-tile:hover::before,
+.raised-tile:focus-visible::before {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

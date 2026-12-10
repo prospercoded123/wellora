@@ -5,6 +5,8 @@ export type NavItem = { label: string; href: string }
 /*
  * Named effect: Notch slide.
  * The bar is one SVG path. The active item rises out of the bar inside a blue pill (white text, 7.29:1),
+ * Both use the Raised treatment: the bar has a soft white-to-muted gradient and a small drop shadow,
+ * the pill is `.raised`.
  * and the bar opens a rounded notch around it. On click the notch and pill slide
  * to the new item (380ms, ease-out). Instant under prefers-reduced-motion.
  */
@@ -135,13 +137,23 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
   return (
     <nav aria-label="Main" className="w-fit">
       <div ref={wrapRef} className="relative" style={{ height: LIFT + BAR_H }}>
-        <svg className="absolute inset-0 h-full w-full" aria-hidden="true" preserveAspectRatio="none">
-          <path ref={pathRef} className="fill-on-ink" />
+        <svg
+          className="absolute inset-0 h-full w-full overflow-visible drop-shadow-[0_2px_6px_rgb(0_0_0/0.25)]"
+          aria-hidden="true"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="notch-bar-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" style={{ stopColor: 'var(--on-ink)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--muted)' }} />
+            </linearGradient>
+          </defs>
+          <path ref={pathRef} fill="url(#notch-bar-fill)" />
         </svg>
         <span
           ref={pillRef}
           aria-hidden="true"
-          className="absolute left-0 top-0 rounded-full bg-brand"
+          className="raised absolute left-0 top-0 rounded-full"
           style={{ height: PILL_H }}
         />
         <ul className="relative flex h-full items-end gap-2 px-5" style={{ paddingTop: LIFT }}>

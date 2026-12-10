@@ -6,7 +6,8 @@ import Header from './Header'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
 import TopicTiles from './TopicTiles'
-import heroIllustration from '@/assets/illustrations/hero.png'
+import heroIllustration from '@/assets/illustrations/hero.webp'
+import videoIllustration from '@/assets/illustrations/video-session-therapist.webp'
 
 // SlicedWaves draws to a canvas, so it needs real colour values: read them from the tokens.
 function useTokenColours(names: string[]) {
@@ -94,20 +95,14 @@ export default function Hero() {
             {/* Illustration card */}
             <Glass tone="clear">
               <div className="flex h-full w-full flex-col items-center justify-between gap-8 px-6 pb-10 pt-10">
-                <a
-                  href="#find"
-                  className="group inline-flex h-12 items-center gap-2 rounded-btn bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
-                >
+                <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
                   Find a practitioner
-                  <ArrowRightIcon size={16} className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1" aria-hidden="true" />
-                </a>
-                <img
-                  src={heroIllustration}
-                  alt=""
-                  className="my-auto w-full max-w-[640px] self-center"
-                  width={1193}
-                  height={703}
-                />
+                </RaisedButton>
+                {/* Two scenes: talking in person, and a live video session with a practitioner */}
+                <div className="my-auto grid w-full grid-cols-1 items-end gap-6 sm:grid-cols-2">
+                  <img src={heroIllustration} alt="" className="w-full" width={1000} height={580} />
+                  <img src={videoIllustration} alt="" className="w-full" width={1000} height={633} />
+                </div>
               </div>
             </Glass>
 

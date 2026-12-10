@@ -142,7 +142,7 @@ Derived from the copy files. One Button component takes the type; screens never 
 | Withdraw money | Practitioner payout | Filled brand | bank | None | Withdraw ₦48,000 |
 | Approve | Admin decision | Filled accent (green) | check | None | Approve |
 | Crisis | One tap to crisis help, header and chat | Outline ink, never red | phone | None | Need help now? |
-| Raised | Action on the ink hero only (a flat blue fill is 2.26 to 1 on ink, so the light rim carries the edge) | Quiet skeuomorphic blue pill: faint 1px light rim, soft top-lit `--brand` gradient, thin top-edge highlight, small drop shadow (exception to no-shadow, owner 2026-12-10); `RaisedButton` / `.raised-btn` | By intent | Brightens slightly on hover | Log in |
+| Raised | The standard surface for actions, topic tiles and the header nav (owner, 2026-12-10). Replaces flat fills | Quiet skeuomorphic: soft top-lit gradient, thin top-edge highlight, small drop shadow (exception to no-shadow). Blue `.raised` for actions and the active nav pill, white `.raised-light` for tiles and the nav bar; `RaisedButton` | By intent | Brightens slightly on hover | Log in, Find a practitioner |
 | Inline link | Moves within text | Brand text, underline grows | None | Underline grows | Full refund policy |
 | External link | Leaves Wellora (Paystack, crisis lines) | Brand text | arrow-up-right | Nudges up-right 2px | Call {crisis_contact} |
 
@@ -163,8 +163,8 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Arrow slide | Continue, Back, Join icons on hover | 180ms ease-out, transform only |
 | Plane lift | Send icon on hover | 180ms ease-out |
 | Step rise | Each new question in one-at-a-time flows fades in and rises 8px | 220ms ease-out |
-| Notch slide | Header pill nav: active item rises into a blue (--brand) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
-| Pill fill | Hero topic tiles on hover and focus: a sky circle rises from the bottom, the label rolls up | 420ms cubic-bezier(0.22, 1, 0.36, 1) |
+| Notch slide | Header pill nav: active item rises into a blue raised (`.raised`) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
+| Raised fade | Hero topic tiles on hover and focus: the white raised tile fades into a blue raised tile, label turns white (replaced Pill fill, owner 2026-12-10) | 220ms ease-out, opacity only |
 | Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
 | Tick draw | Verified tick draws its stroke once, the first time a record scrolls into view | 400ms ease-out, once per page |
 

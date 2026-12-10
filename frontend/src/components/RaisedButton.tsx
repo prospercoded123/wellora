@@ -1,24 +1,28 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react'
 
 /*
- * RaisedButton: quiet skeuomorphic blue pill (faint rim, soft top-lit gradient, small shadow).
- * Made for the ink hero, where a flat brand fill has no visible edge.
- * The look lives in `.raised-btn` (index.css).
+ * RaisedButton: the blue action button (quiet skeuomorphic pill: soft top-lit gradient,
+ * thin top highlight, small shadow). The look lives in `.raised` and `.raised-btn` (index.css).
+ * `iconEnd` sits after the label and slides right 4px on hover (Arrow slide).
  */
 
 type RaisedButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
   icon?: ReactNode
+  iconEnd?: ReactNode
   children: ReactNode
 }
 
-export default function RaisedButton({ icon, children, className = '', ...rest }: RaisedButtonProps) {
+export default function RaisedButton({ icon, iconEnd, children, className = '', ...rest }: RaisedButtonProps) {
   return (
     <a
       {...rest}
-      className={`raised-btn inline-flex h-12 items-center gap-2 px-6 text-[15px] font-medium ${className}`}
+      className={`raised raised-btn group inline-flex h-12 items-center gap-2 px-6 text-[15px] font-medium ${className}`}
     >
       {icon}
       {children}
+      {iconEnd && (
+        <span className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1">{iconEnd}</span>
+      )}
     </a>
   )
 }
