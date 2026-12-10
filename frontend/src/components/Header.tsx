@@ -14,7 +14,7 @@ const items: NavItem[] = [
 
 function Logo() {
   return (
-    <a href="#top" className="flex shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
+    <a href="#top" className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
       {/* Placeholder wordmark until the logo is ready */}
       <span className="text-[19px] font-medium tracking-tight">wellora</span>
     </a>
@@ -25,10 +25,10 @@ function CrisisButton({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href="#crisis"
-      className="inline-flex h-11 items-center gap-2 rounded-btn border border-on-ink/60 px-4 text-[15px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
+      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-btn border border-on-ink/60 px-3 text-[14px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
       aria-label={compact ? 'Need help now?' : undefined}
     >
-      <PhoneIcon size={16} aria-hidden="true" />
+      <PhoneIcon size={14} aria-hidden="true" />
       {!compact && <span>Need help now?</span>}
     </a>
   )
@@ -39,21 +39,23 @@ export default function Header() {
 
   return (
     <header className="relative z-10">
-      <div className="flex items-center gap-6">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
         <Logo />
 
-        <div className="hidden flex-1 justify-center lg:flex">
+        <div className="hidden lg:block">
           <NotchNav items={items} />
         </div>
 
-        <div className="hidden shrink-0 items-center gap-5 lg:flex">
-          <a href="#login" className="text-[15px] font-medium text-on-ink underline-offset-4 hover:underline">
-            Log in
-          </a>
-          <CrisisButton />
+        <div className="hidden items-center justify-end gap-3 lg:flex min-[1150px]:gap-4">
+          <span className="min-[1150px]:hidden">
+            <CrisisButton compact />
+          </span>
+          <span className="hidden min-[1150px]:inline">
+            <CrisisButton />
+          </span>
         </div>
 
-        <div className="ml-auto flex items-center gap-2 lg:hidden">
+        <div className="flex items-center justify-end gap-2 lg:hidden">
           <CrisisButton compact />
           <button
             type="button"

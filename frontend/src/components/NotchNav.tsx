@@ -4,7 +4,7 @@ export type NavItem = { label: string; href: string }
 
 /*
  * Named effect: Notch slide.
- * The bar is one SVG path. The active item rises out of the bar inside a sky pill,
+ * The bar is one SVG path. The active item rises out of the bar inside a blue pill (white text, 7.29:1),
  * and the bar opens a rounded notch around it. On click the notch and pill slide
  * to the new item (380ms, ease-out). Instant under prefers-reduced-motion.
  */
@@ -14,7 +14,7 @@ const PILL_H = 38
 const GAP = 3 // space between pill and notch edge
 const FILLET = 7 // rounding where the notch meets the bar top
 const RAISE = 10 // active label moves up by this much
-const PILL_EXTRA = 14 // the active pill is this much wider than its label's link
+const PILL_EXTRA = 8 // the active pill is this much wider than its label's link
 const LIFT = RAISE + PILL_H / 2 - BAR_H / 2 // how far the pill pokes above the bar (4px)
 
 type Notch = { cx: number; w: number }
@@ -23,21 +23,32 @@ function barPath(width: number, n: Notch | null) {
   const top = LIFT
   const bottom = LIFT + BAR_H
   const r = BAR_H / 2
-  let d = `M ${r} ${top} `
-  if (n) {
-    const R = PILL_H / 2 + GAP
-    const nb = PILL_H + GAP // notch floor
-    const x0 = n.cx - n.w / 2 - GAP
-    const x1 = n.cx + n.w / 2 + GAP
-    d +=
-      `L ${x0 - FILLET} ${top} Q ${x0} ${top} ${x0} ${top + FILLET} ` +
-      `L ${x0} ${nb - R} A ${R} ${R} 0 0 0 ${x0 + R} ${nb} ` +
-      `L ${x1 - R} ${nb} A ${R} ${R} 0 0 0 ${x1} ${nb - R} ` +
-      `L ${x1} ${top + FILLET} Q ${x1} ${top} ${x1 + FILLET} ${top} `
+  if (!n) {
+    return (
+      `M ${r} ${top} L ${width - r} ${top} A ${r} ${r} 0 0 1 ${width - r} ${bottom} ` +
+      `L ${r} ${bottom} A ${r} ${r} 0 0 1 ${r} ${top} Z`
+    )
   }
+  const R = PILL_H / 2 + GAP
+  const nb = PILL_H + GAP // notch floor
+  const x0 = n.cx - n.w / 2 - GAP
+  const x1 = n.cx + n.w / 2 + GAP
+  // Where a notch wall meets a rounded end of the bar (dx = distance from the end's centre).
+  const capY = (dx: number) => top + r - Math.sqrt(Math.max(0, r * r - dx * dx))
+  // Near an end, the notch cuts into the rounded end, as in the owner's reference.
+  const leftCut = x0 - FILLET < r
+  const rightCut = x1 + FILLET > width - r
+  let d = leftCut
+    ? `M ${x0} ${capY(r - x0)} `
+    : `M ${r} ${top} L ${x0 - FILLET} ${top} Q ${x0} ${top} ${x0} ${top + FILLET} `
   d +=
-    `L ${width - r} ${top} A ${r} ${r} 0 0 1 ${width - r} ${bottom} ` +
-    `L ${r} ${bottom} A ${r} ${r} 0 0 1 ${r} ${top} Z`
+    `L ${x0} ${nb - R} A ${R} ${R} 0 0 0 ${x0 + R} ${nb} ` +
+    `L ${x1 - R} ${nb} A ${R} ${R} 0 0 0 ${x1} ${nb - R} `
+  d += rightCut
+    ? `L ${x1} ${capY(x1 - (width - r))} `
+    : `L ${x1} ${top + FILLET} Q ${x1} ${top} ${x1 + FILLET} ${top} L ${width - r} ${top} `
+  d += `A ${r} ${r} 0 0 1 ${width - r} ${bottom} L ${r} ${bottom} `
+  d += leftCut ? `A ${r} ${r} 0 0 1 ${x0} ${capY(r - x0)} Z` : `A ${r} ${r} 0 0 1 ${r} ${top} Z`
   return d
 }
 
@@ -130,10 +141,10 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
         <span
           ref={pillRef}
           aria-hidden="true"
-          className="absolute left-0 top-0 rounded-full bg-sky"
+          className="absolute left-0 top-0 rounded-full bg-brand"
           style={{ height: PILL_H }}
         />
-        <ul className="relative flex h-full items-end gap-2 px-11" style={{ paddingTop: LIFT }}>
+        <ul className="relative flex h-full items-end gap-2 px-5" style={{ paddingTop: LIFT }}>
           {items.map((item, i) => (
             <li key={item.href} className="flex" style={{ height: BAR_H }}>
               <a
@@ -147,9 +158,9 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
                   select(i)
                 }}
                 className={[
-                  'flex items-center self-center whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium text-ink',
+                  'flex items-center self-center whitespace-nowrap rounded-full px-3 text-[15px] font-medium min-[1150px]:px-4',
                   'transition-[transform,color] duration-[380ms] ease-out',
-                  i === active ? '' : 'hover:text-brand',
+                  i === active ? 'text-brand-foreground' : 'text-ink hover:text-brand',
                 ].join(' ')}
                 style={{
                   height: PILL_H,

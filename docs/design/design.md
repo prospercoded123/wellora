@@ -157,7 +157,7 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Arrow slide | Continue, Back, Join icons on hover | 180ms ease-out, transform only |
 | Plane lift | Send icon on hover | 180ms ease-out |
 | Step rise | Each new question in one-at-a-time flows fades in and rises 8px | 220ms ease-out |
-| Notch slide | Header pill nav: active item rises into a sky pill and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
+| Notch slide | Header pill nav: active item rises into a blue (--brand) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
 | Pill fill | Hero topic tiles on hover and focus: a sky circle rises from the bottom, the label rolls up | 420ms cubic-bezier(0.22, 1, 0.36, 1) |
 | Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
 | Tick draw | Verified tick draws its stroke once, the first time a record scrolls into view | 400ms ease-out, once per page |

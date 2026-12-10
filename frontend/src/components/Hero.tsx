@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon, SignInIcon } from '@phosphor-icons/react'
 import Header from './Header'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
@@ -32,9 +32,9 @@ export default function Hero() {
   const small = useIsSmall()
 
   return (
-    <section id="top" className="relative overflow-hidden rounded-[24px] bg-ink md:rounded-block px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
+    <section id="top" className="relative overflow-hidden bg-ink px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
       {/* Named effect: Sliced waves. Two ribbons of light run above and below the heading. */}
-      <div className="pointer-events-none absolute inset-x-0 top-[80px] h-[560px] md:top-[112px] md:h-[520px]" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-x-0 top-[80px] h-[560px] md:top-[102px] md:h-[600px]" aria-hidden="true">
         {colours && (
           <SlicedWaves
             color1={colours[0]}
@@ -43,9 +43,9 @@ export default function Hero() {
             ribbons={2}
             spacing={small ? 18 : 26}
             barWidth={0.5}
-            ribbonHeight={small ? 0.16 : 0.24}
-            spread={small ? 0.82 : 0.7}
-            amplitude={small ? 0.035 : 0.06}
+            ribbonHeight={small ? 0.16 : 0.2}
+            spread={small ? 0.82 : 0.74}
+            amplitude={small ? 0.035 : 0.045}
             frequency={0.9}
             speed={0.6}
             perspective={0.45}
@@ -66,7 +66,7 @@ export default function Hero() {
         <Header />
 
         {/* Heading sits in the gap between the two ribbons */}
-        <div className="flex min-h-[560px] flex-col items-center justify-center pt-6 text-center md:min-h-[540px]">
+        <div className="flex min-h-[560px] flex-col items-center justify-center pt-6 text-center md:min-h-[600px]">
           <h1 className="text-[36px] leading-[1.1] font-normal tracking-tight text-on-ink md:text-display">
             Talk to someone qualified.
             <br className="hidden md:block" /> Privately.
@@ -74,6 +74,14 @@ export default function Hero() {
           <p className="mt-4 max-w-[30ch] text-[18px] leading-relaxed text-on-ink-muted md:max-w-[44ch]">
             Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.
           </p>
+          {/* Secondary button: returning clients and practitioners */}
+          <a
+            href="#login"
+            className="mt-7 inline-flex h-11 items-center gap-2 rounded-btn border border-on-ink/60 px-5 text-[15px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
+          >
+            <SignInIcon size={16} aria-hidden="true" />
+            Log in
+          </a>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
