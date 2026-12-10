@@ -36,6 +36,13 @@
       "when": 1796914218453,
       "tag": "0004_wet_firelord",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796944401632,
+      "tag": "0005_add_profession_to_practitioner_invitation",
+      "breakpoints": true
     }
   ]
 }

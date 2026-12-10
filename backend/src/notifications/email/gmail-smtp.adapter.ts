@@ -22,6 +22,14 @@ const EMAIL_TEMPLATES: Partial<Record<
     subject: 'An update to your payment',
     text: 'There is an update to your payment. Sign in to review it.',
   },
+  invitation_sent: {
+    subject: 'Invitation to join Wellora',
+    text: 'You have been invited to join Wellora. Accept the invitation to get started.',
+  },
+  verification_update: {
+    subject: 'Verification update',
+    text: 'Your verification status has been updated. Sign in to review it.',
+  },
 };
 
 interface SmtpSettings {

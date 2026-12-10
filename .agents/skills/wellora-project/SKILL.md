@@ -1,17 +1,16 @@
 ---
 name: wellora-project
-description: Wellora project architecture, patterns, conventions, and guidelines. Use when working on any Wellora codebase task — backend, frontend, database, design, or copy.
+description: Wellora backend architecture, database schema patterns, workflows, and conventions. Use when working on backend, database, or shared project conventions.
 ---
 
-# Wellora Project Skill
+# Wellora Project Skill (Backend)
 
 ## Project Overview
 
 Wellora connects adults in Nigeria with verified psychologists and occupational therapists. Clients book and pay per session (or monthly for recurring care), meet on video inside Wellora, chat privately, and can take approved online tests that a psychologist scores. Practitioners and admins also use the platform.
 
-**Stack:**
-- Backend: NestJS + TypeScript + Drizzle ORM (PostgreSQL)
-- Frontend: Vite + React + TypeScript + Tailwind v4
+**Backend Stack:**
+- NestJS + TypeScript + Drizzle ORM (PostgreSQL)
 - Database: PostgreSQL with comprehensive schema (12 domain areas)
 - Auth: Firebase UID integration + session tokens
 - Payments: Paystack with idempotency, webhooks, reconciliation
@@ -68,87 +67,6 @@ npm run db:migrate    # Apply migrations (only when explicitly asked)
 ```
 
 Never edit migration files in `backend/drizzle/` by hand.
-
----
-
-## Frontend Architecture
-
-### Structure
-
-```
-frontend/
-├── src/
-│   ├── components/
-│   │   ├── glass/          # Glass.tsx (wraps React Bits GlassSurface)
-│   │   ├── Hero.tsx        # Main hero component
-│   │   ├── Header.tsx      # Site header with notched pill nav
-│   │   ├── MobileMenu.tsx  # Sheet drop mobile menu
-│   │   └── ...
-│   ├── App.tsx             # Root component
-│   ├── main.tsx            # Entry point
-│   └── index.css           # Design tokens + Tailwind v4 imports
-├── assets/
-│   ├── logo/               # Wellora logos (wordmark-white.png, etc.)
-│   └── illustrations/      # Generated illustrations
-└── public/
-    └── favicon.png
-```
-
-### Component Patterns
-
-- **Single responsibility**: Each component does one thing well
-- **Glass component**: Only way to add glass backgrounds (`tone`: `clear`|`frost`, `radius`: `card`|`tile`|`block`|`pill`, `refract` opt-in)
-- **Phosphor Icons**: Regular weight (1.5px stroke), `@phosphor-icons/react`
-- **Nunito font**: `@fontsource/nunito`, weights 400/500
-- **Fully rounded buttons**: `--radius-btn: 9999px` (pill), inputs `--radius-input: 12px`
-- **No shadows at rest**: Only dialogs and mobile bottom sheet have shadow
-
-### Design Tokens (in `frontend/src/index.css`)
-
-All colours, spacing, radii, type scales defined as CSS custom properties. See `docs/design/design.md` for full specification.
-
-Key tokens:
-- `--brand: #0055AA` (primary actions, links, focus)
-- `--accent: #00742A` (verified tick, success states ONLY)
-- `--block-sky/aqua/mint/lime` (hero/explaining/verification/privacy backgrounds)
-- `--block-ink: #14202E` (hero block, ink text only)
-- `--foreground: #14202E`, `--muted-foreground: #4A5A6A`
-
----
-
-## Voice & Language (Use `wellora-language` skill)
-
-**Core voice**: Steady Guide with light Everyday Naija touch on marketing pages.
-
-| Surface | Register |
-|---------|----------|
-| Home, landing, marketing headings | Steady Guide + light Naija (max 1 Pidgin line/page) |
-| Labels, buttons, product UI, emails | Steady Guide (plain, no Pidgin) |
-| Consent, payments, refunds, safety, crisis | Steady Guide at calmest (exact, no flourishes) |
-| Privacy, terms, data policy, practitioner agreement | Formal, precise, plain-language summary at top |
-
-**Vocabulary rules:**
-- `practitioner` (not provider/clinician)
-- `session` (not appointment/consultation)
-- `verified` (means checked with regulator)
-- `you/your` (not the user/patient)
-- `test` (not assessment/screening)
-- `private chat` (not secure messaging)
-- `talk to someone` (not seek help/get treatment)
-- Currency: `₦8,000`, times: `4:00 pm WAT`, dates: `12 December 2026`
-- British spelling: `organisation`, `programme`, `colour`
-
-**Consent rules:**
-1. Say what we collect, who sees it, why — 1-2 sentences, policy behind link
-2. Each consent is its own choice, never bundled
-3. No pre-ticked boxes, decline as visible as accept
-4. Say how to withdraw, where, what changes
-5. Name people: "you, your practitioner and our admin team (who open it only to resolve a report, refund or safety concern, and we log it)"
-6. Before payment: timezone, total price, refund policy, consent — show price in ₦
-7. Say what Wellora doesn't do: no recordings, no diagnosis, no emergency response
-8. Crisis info + "not an emergency service" one tap away everywhere
-9. Verification claims must be true: "We check every licence with the regulator"
-10. This guide is not legal approval — consent wording needs legal review
 
 ---
 
@@ -223,12 +141,7 @@ Key tokens:
 - Schema utilities: `backend/src/database/schema-utils.ts`
 - Migrations: `backend/drizzle/`
 
-### Frontend
-- Components: `frontend/src/components/`
-- Design tokens: `frontend/src/index.css`
-- Assets: `frontend/src/assets/`
-
-### Design
+### Design (for reference)
 - System: `docs/design/design.md`
 - Status: `docs/design/design-status.md`
 - Copy: `docs/design/copy/` (public, client, practitioner, admin, emails, legal)

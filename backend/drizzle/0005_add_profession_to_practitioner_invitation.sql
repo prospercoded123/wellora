@@ -1,0 +1,5 @@
+ALTER TABLE "notification" DROP CONSTRAINT "notification_type_check";--> statement-breakpoint
+ALTER TABLE "notification_preference" DROP CONSTRAINT "notification_preference_type_check";--> statement-breakpoint
+ALTER TABLE "practitioner_invitation" ADD COLUMN "profession" text NOT NULL;--> statement-breakpoint
+ALTER TABLE "notification" ADD CONSTRAINT "notification_type_check" CHECK ("notification"."type" IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt'));--> statement-breakpoint
+ALTER TABLE "notification_preference" ADD CONSTRAINT "notification_preference_type_check" CHECK ("notification_preference"."notification_type" IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt'));
