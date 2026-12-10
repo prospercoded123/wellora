@@ -33,9 +33,26 @@ Stats and prices below are what each site showed; they are not verified by us an
 - Language of the session is a filter at best. Only Wellora lists session languages (English, Pidgin, Yoruba, Igbo, Hausa) as a first-class choice.
 - Most are long and busy. A short, calm page is open ground.
 
-## What to borrow (layout only)
+## What to borrow (behaviour only)
 
-1. **Mood chips under the hero** (Mytherapist, Headspace tiles): lets a first-timer start from a feeling. Use in the hero and in preferences.
-2. **Step-by-step verification** (TherapyOngo's verified tick): turn it into our Verification section, with a sample profile card showing real fields.
-3. **A plain pricing block with refund rules next to the price** (Mytherapist, TherapyOngo): our pricing section.
-4. **Therapist cards early on the page** (all but Blueroomcare): only if verified practitioners exist at launch. Until then use a sample card, clearly labelled as an example.
+Decided 2026-12-09: no visual inspiration from any of these sites. The screenshots stay as evidence of the category, not as layout, colour, type or component references. We borrow only behaviours, and each one is tied to a Wellora priority.
+
+| Behaviour | Seen in | Our priority | How ours differs |
+|---|---|---|---|
+| Price and refund rule shown before commitment | TherapyOngo, Mytherapist | Honest money (goal 4, FR-13) | Total in naira, cancellation outcome and consent on the pay step |
+| Start from a feeling, not a specialty | Mytherapist, Headspace | First-timers, low stigma | Skippable, plain words from our research (FR-8), never required |
+| Verification explained as a process | TherapyOngo | Verified practitioners (goal 3) | Each profile shows what was checked on NAMMS and when, so a client can verify it themselves |
+| Refund or free rebook if the practitioner doesn't show | TherapyOngo | Trust, FR-27 | State it plainly on pricing and in the booking summary |
+| Crisis line | TherapyOngo footer | Safety (FR-7, FR-31) | One tap from the header on every page, permanent notice in chat |
+
+## Dropped on purpose
+
+Stats strips, testimonial carousels, logo walls, pastel card grids, app-store buttons, a chat-bot persona, hero and card styling, colour moods. We have no real numbers or testimonials, and the AI chat persona is out of scope.
+
+## Design decisions that come from our own priorities
+
+- **Consent as its own moment.** Each consent is a separate, calm step with a "what happens if you say no" line.
+- **The profile is a verification record.** What was checked, on NAMMS, when, until when.
+- **Know before you go.** Every step that costs money, shares data or starts a session carries the same small block: what happens next, who sees this, what it costs.
+- **Pace.** One question per screen in onboarding and booking. No timers or urgency, except the 10-minute slot hold, stated plainly.
+- **Language is a first-class choice**, shown on cards and filters.
