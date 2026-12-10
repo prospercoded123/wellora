@@ -1,0 +1,58 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { ForbiddenException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import type { DecodedIdToken } from 'firebase-admin/auth';
+import { DRIZZLE_DATABASE } from '../database/database.constants';
+import { FirebaseAdminService } from './firebase-admin.service';
+import { AuthService } from './auth.service';
+
+describe('AuthService', () => {
+  let service: AuthService;
+  let db: { select: ReturnType<typeof jest.fn> };
+  let firebaseAdmin: {
+    verifyIdToken: ReturnType<typeof jest.fn>;
+  };
+
+  beforeEach(async () => {
+    db = { select: jest.fn() };
+    firebaseAdmin = {
+      verifyIdToken: jest.fn().mockResolvedValue({
+        uid: 'firebase-user-1',
+        email: 'ada@example.com',
+        email_verified: false,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      } as DecodedIdToken),
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        AuthService,
+        { provide: DRIZZLE_DATABASE, useValue: db },
+        { provide: FirebaseAdminService, useValue: firebaseAdmin },
+      ],
+    }).compile();
+
+    service = module.get(AuthService);
+  });
+
+  it('does not provision a Neon profile before Firebase email verification', async () => {
+    await expect(
+      service.createProfile('Bearer firebase-id-token', {
+        name: 'Ada Lovelace',
+        ageConfirmed: true,
+        termsAcceptedAt: new Date().toISOString(),
+        termsVersion: '2026-12-09',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+
+    expect(db.select).not.toHaveBeenCalled();
+  });
+
+  it('does not create a session for an unverified Firebase email', async () => {
+    await expect(
+      service.getSession('Bearer firebase-id-token'),
+    ).resolves.toBeNull();
+
+    expect(db.select).not.toHaveBeenCalled();
+  });
+});
