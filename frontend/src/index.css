@@ -211,6 +211,44 @@
   animation: caret-blink 1s steps(1) infinite;
 }
 
+/*
+ * Named effect: Tile drift. On phones the topic tiles sit on one line that drifts left forever,
+ * slowly. Pauses while a finger or pointer is on it or a tile has focus. Ends fade out.
+ * Under reduced motion it stops and becomes a normal swipeable row.
+ */
+@keyframes tile-drift {
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 639px) {
+  .tile-drift {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .tile-drift-track {
+    animation: tile-drift 40s linear infinite;
+  }
+  .tile-drift:hover .tile-drift-track,
+  .tile-drift:active .tile-drift-track,
+  .tile-drift:focus-within .tile-drift-track {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .tile-drift {
+    overflow-x: auto;
+    padding-inline: 20px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tile-drift-track {
+    animation: none;
+  }
+  .tile-drift-copy {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
