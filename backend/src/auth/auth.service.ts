@@ -9,8 +9,10 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
-import { authSchema, user } from './auth.schema';
+import type { databaseSchema } from '../database/database.schema';
+import { user } from './auth.schema';
 import { FirebaseAdminService } from './firebase-admin.service';
+import { RateLimitService } from './rate-limit.service';
 
 export type AuthRole = 'client' | 'practitioner' | 'admin';
 
@@ -41,8 +43,9 @@ export interface CreateProfileInput {
 export class AuthService {
   constructor(
     @Inject(DRIZZLE_DATABASE)
-    private readonly db: NodePgDatabase<typeof authSchema>,
+    private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly firebaseAdmin: FirebaseAdminService,
+    private readonly rateLimitService: RateLimitService,
   ) {}
 
   async createProfile(
@@ -50,6 +53,7 @@ export class AuthService {
     input: CreateProfileInput,
   ): Promise<AuthSession> {
     const identity = await this.verifyAuthorizationHeader(authorizationHeader);
+    await this.rateLimitService.checkUser(identity.uid);
     const email = normalizeEmail(identity.email);
     if (!email) {
       throw new UnauthorizedException({
@@ -95,12 +99,26 @@ export class AuthService {
         'This email is already linked to another Firebase account',
       );
     }
+    if (existing?.status === 'deletion_pending') {
+      throw new ConflictException(
+        'This account deletion is still being processed',
+      );
+    }
+    if (existing && existing.status !== 'active') {
+      throw new ForbiddenException({
+        error: {
+          code: 'ACCOUNT_UNAVAILABLE',
+          message: 'This account cannot be used',
+        },
+      });
+    }
 
     const profileValues = {
       firebaseUid: identity.uid,
       name: input.name.trim(),
       email,
       emailVerified: true,
+      status: 'active' as const,
       preferredLanguage:
         input.preferredLanguage ?? existing?.preferredLanguage ?? 'English',
       ageConfirmed: true,
@@ -123,7 +141,6 @@ export class AuthService {
         .values({
           id: randomUUID(),
           ...profileValues,
-          passwordHash: null,
         })
         .returning();
       profile = created;
@@ -139,6 +156,7 @@ export class AuthService {
     }
 
     const identity = await this.firebaseAdmin.verifyIdToken(idToken);
+    await this.rateLimitService.checkUser(identity.uid);
     const email = normalizeEmail(identity.email);
     if (!email || identity.email_verified !== true) {
       return null;
@@ -150,6 +168,10 @@ export class AuthService {
       .where(eq(user.firebaseUid, identity.uid))
       .limit(1);
 
+    if (profileByUid && profileByUid.status !== 'active') {
+      return null;
+    }
+
     let profile = profileByUid;
     if (!profile) {
       const [profileByEmail] = await this.db
@@ -158,6 +180,9 @@ export class AuthService {
         .where(eq(user.email, email))
         .limit(1);
       if (!profileByEmail) {
+        return null;
+      }
+      if (profileByEmail.status !== 'active') {
         return null;
       }
       if (profileByEmail.firebaseUid) {

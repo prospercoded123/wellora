@@ -8,7 +8,7 @@ if (!migrationUrl) {
 
 export default defineConfig({
   dialect: 'postgresql',
-  schema: './src/auth/auth.schema.ts',
+  schema: './src/**/*.schema.ts',
   out: './drizzle',
   dbCredentials: {
     url: migrationUrl,

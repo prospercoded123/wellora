@@ -27,15 +27,15 @@ Team: 2–4 developers. Target: pilot-ready in about 10–12 weeks. Sizes: **S**
 
 **Goal:** a deployable, secure skeleton every other milestone builds on.
 **Definition of done:** staging and production run on Railway; users can sign up, verify, sign in and delete their account; roles and ownership checks are enforced and tested; emails send; errors reach Sentry.
-**Depends on:** Railway, Resend, Sentry accounts.
+**Depends on:** Railway, Gmail account with App Password, Sentry account.
 **Covers:** [FR-1](03-requirements.md#fr-1)–[FR-6](03-requirements.md#fr-6), [FR-51](03-requirements.md#fr-51), [FR-52](03-requirements.md#fr-52) (service), [NFR-1](03-requirements.md#nfr-1), [NFR-5](03-requirements.md#nfr-5)–[NFR-8](03-requirements.md#nfr-8), [NFR-12](03-requirements.md#nfr-12)–[NFR-15](03-requirements.md#nfr-15), [UP-20](04-architecture.md#up-20)–[UP-23](04-architecture.md#up-23), [UP-27](04-architecture.md#up-27), [UP-29](04-architecture.md#up-29), [UP-30](04-architecture.md#up-30), [UP-36](04-architecture.md#up-36)
 
 <a id="m1-t1"></a>
-### M1-T1 Monorepo and tooling (S)
-- [ ] M1-T1.1 pnpm workspaces + Turborepo: `apps/web`, `apps/api` (API and worker entry points), `packages/shared`
+### M1-T1 Repository and tooling (S)
+- [x] M1-T1.1 Keep the current npm-managed project and `backend/` API/worker location; pnpm and Turborepo are not required.
 - [ ] M1-T1.2 Strict TypeScript, ESLint, Prettier, commit hooks
 - [ ] M1-T1.3 Shared Zod schemas and types for API requests and responses
-Acceptance: `pnpm build`, `pnpm lint`, `pnpm typecheck` pass from the root.
+Acceptance: backend build and tests pass from `backend/`; frontend-owned tooling is tracked with the web application.
 
 <a id="m1-t2"></a>
 ### M1-T2 Continuous integration (S)
@@ -64,11 +64,14 @@ Acceptance: migrations run in CI and on deploy; seed produces a usable dev envir
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
-- [ ] M1-T5.1 Firebase Authentication email + password, email verification and password reset; Firebase ID-token verification through Firebase Admin; preferred language and "18 or older" confirmation during profile creation ([FR-1](03-requirements.md#fr-1))
-- [ ] M1-T5.2 Configure Firebase sign-in abuse protections and rate-limit API/profile-sync routes by IP and user ([NFR-6](03-requirements.md#nfr-6))
-- [ ] M1-T5.3 Roles (client, practitioner, admin) in PostgreSQL; confirm and configure Firebase-supported MFA for admins before launch
-- [ ] M1-T5.4 Resend verification and change-email flow using Firebase Authentication ([UP-22](04-architecture.md#up-22))
-- [ ] M1-T5.5 Tests for each flow
+- [x] M1-T5.1 Backend: Firebase ID-token verification through Firebase Admin, verified-email gate, preferred language and "18 or older" confirmation during profile creation ([FR-1](03-requirements.md#fr-1))
+- [ ] M1-T5.1 Frontend/Firebase project: email + password sign-up/sign-in, email verification and password reset.
+- [x] M1-T5.2 Rate-limit API/profile-sync routes by IP and Firebase UID with Redis ([NFR-6](03-requirements.md#nfr-6)).
+- [ ] M1-T5.2 Configure and verify Firebase sign-in abuse protections in the Firebase project.
+- [x] M1-T5.3 Roles (client, practitioner, admin) in PostgreSQL.
+- [ ] M1-T5.3 Confirm and configure Firebase-supported MFA for admins before launch.
+- [ ] M1-T5.4 Frontend/Firebase: resend verification and change-email flow ([UP-22](04-architecture.md#up-22))
+- [x] M1-T5.5 Backend tests cover profile verification gates and authenticated session handling; end-to-end coverage for frontend/Firebase flows remains with the web owner.
 Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-4](03-requirements.md#fr-4) and [NFR-6](03-requirements.md#nfr-6) criteria pass in integration tests.
 
 <a id="m1-t6"></a>
@@ -80,40 +83,46 @@ Acceptance: each feature that adds user-owned resources must extend the harness 
 
 <a id="m1-t7"></a>
 ### M1-T7 Audit log (S)
-- [ ] M1-T7.1 Append-only audit table and helper
-- [ ] M1-T7.2 Log admin actions and sensitive reads
-- [ ] M1-T7.3 Admin search screen
+- [x] M1-T7.1 Append-only audit table and helper; database trigger blocks row updates and deletes.
+- [x] M1-T7.2 Audit helpers and sensitive-read logging.
+- [ ] M1-T7.2 Feature-specific admin actions must call the helper as those admin features are added.
+- [ ] M1-T7.3 Admin search screen (frontend-owned)
 Acceptance: audit rows can't be updated or deleted through the app.
 
 <a id="m1-t8"></a>
 ### M1-T8 Notification service (S)
-- [ ] M1-T8.1 `EmailProvider` interface + Resend adapter; templates
-- [ ] M1-T8.2 In-app notifications table and bell UI
-- [ ] M1-T8.3 Send through a BullMQ queue with retries; daily-cap counter with alert at 80% ([UP-29](04-architecture.md#up-29))
-- [ ] M1-T8.4 Content rules: no health or message content in any notification ([FR-52](03-requirements.md#fr-52))
+- [x] M1-T8.1 `EmailProvider` interface, Gmail SMTP adapter and fixed-content transactional templates.
+- [ ] M1-T8.1 Approve transactional templates.
+- [x] M1-T8.2 In-app notifications table and API.
+- [ ] M1-T8.2 Notification bell UI (frontend-owned)
+- [x] M1-T8.3 BullMQ on Redis, retries, configurable daily attempt cap and 80% warning ([UP-29](04-architecture.md#up-29))
+- [x] M1-T8.4 Fixed notification templates prevent health or message content from being passed into email notifications ([FR-52](03-requirements.md#fr-52))
 Acceptance: a failed send retries and is visible in job metrics.
 
 <a id="m1-t9"></a>
 ### M1-T9 Observability (S)
-- [ ] M1-T9.1 Sentry in web, API, worker with data scrubbing
-- [ ] M1-T9.2 pino structured logs with redaction list ([NFR-8](03-requirements.md#nfr-8))
-- [ ] M1-T9.3 Uptime checks; job-delay alert ([UP-36](04-architecture.md#up-36))
-- [ ] M1-T9.4 Redis memory alert at 70% and queue-depth metrics ([UP-49](04-architecture.md#up-49))
+- [x] M1-T9.1 Sentry with data scrubbing for API and worker.
+- [ ] M1-T9.1 Web Sentry integration (frontend-owned); verify Sentry delivery after environment configuration.
+- [x] M1-T9.2 Pino structured logs with redaction list and a passing redaction test ([NFR-8](03-requirements.md#nfr-8))
+- [x] M1-T9.3 Database-backed health endpoint and 10-minute worker job-delay warning ([UP-36](04-architecture.md#up-36))
+- [ ] M1-T9.3 External uptime monitoring and alert routing require deployment configuration.
+- [x] M1-T9.4 Redis memory warning at 70% and queue-depth metrics ([UP-49](04-architecture.md#up-49))
 Acceptance: a test error appears in Sentry without personal data; a redaction test passes.
 
 <a id="m1-t10"></a>
 ### M1-T10 Web shell and design system (M)
-- [ ] M1-T10.1 Load the `design-system` skill before starting UI work; define tokens, typography, colour, components
-- [ ] M1-T10.2 Next.js layouts for public, client, practitioner and admin areas
-- [ ] M1-T10.3 Mobile-first, 320 px minimum, accessible components ([NFR-12](03-requirements.md#nfr-12))
-- [ ] M1-T10.4 Persistent crisis link in the header of every page
+- [ ] M1-T10.1 Frontend-owned: load the `design-system` skill; define tokens, typography, colour, components
+- [ ] M1-T10.2 Frontend-owned: Next.js layouts for public, client, practitioner and admin areas
+- [ ] M1-T10.3 Frontend-owned: mobile-first, 320 px minimum, accessible components ([NFR-12](03-requirements.md#nfr-12))
+- [ ] M1-T10.4 Frontend-owned: persistent crisis link in the header of every page
 Acceptance: axe shows no serious violations; initial JS within budget.
 
 <a id="m1-t11"></a>
 ### M1-T11 Account settings and deletion (M)
 - [ ] M1-T11.1 Contact details and notification preferences ([FR-5](03-requirements.md#fr-5))
-- [ ] M1-T11.2 Deletion flow: explain what's deleted, block while bookings or schedules are active ([UP-23](04-architecture.md#up-23))
-- [ ] M1-T11.3 Deletion job: remove personal data, anonymise financial rows; later milestones register their own deletion steps
+- [x] M1-T11.2 Authenticated deletion-scope endpoint and confirmed deletion request; block while registered bookings or schedules are active ([UP-23](04-architecture.md#up-23))
+- [ ] M1-T11.2 Connect blocker registration/clearing to booking and schedule workflows when those features are added.
+- [x] M1-T11.3 Durable deletion job removes current profile/auth/notification data and Firebase identity with retries; later milestones must register their own deletion/anonymisation steps.
 Acceptance: after deletion, no personal data for that user remains (checked by a test query across tables).
 
 ---

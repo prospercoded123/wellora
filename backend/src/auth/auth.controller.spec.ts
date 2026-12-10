@@ -5,6 +5,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import type { Request } from 'express';
 import { AuthController } from './auth.controller';
 import { AuthService, type AuthSession } from './auth.service';
+import { AccountDeletionService } from './account-deletion.service';
 
 describe('AuthController', () => {
   let controller: AuthController;
@@ -18,6 +19,9 @@ describe('AuthController', () => {
     getSession: Mock<
       (authorizationHeader?: string) => Promise<AuthSession | null>
     >;
+  };
+  let accountDeletionService: {
+    requestDeletion: ReturnType<typeof jest.fn>;
   };
 
   beforeEach(async () => {
@@ -34,10 +38,22 @@ describe('AuthController', () => {
           (authorizationHeader?: string) => Promise<AuthSession | null>
         >(),
     };
+    accountDeletionService = {
+      requestDeletion: jest.fn().mockResolvedValue({
+        requestId: 'deletion-request-1',
+        status: 'pending',
+      }),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [{ provide: AuthService, useValue: authService }],
+      providers: [
+        { provide: AuthService, useValue: authService },
+        {
+          provide: AccountDeletionService,
+          useValue: accountDeletionService,
+        },
+      ],
     }).compile();
 
     controller = module.get(AuthController);
@@ -101,5 +117,41 @@ describe('AuthController', () => {
         headers: { authorization: 'Bearer firebase-id-token' },
       } as Request),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('requires explicit confirmation before requesting account deletion', async () => {
+    await expect(
+      controller.deleteAccount(
+        {
+          id: 'profile-1',
+          name: 'Ada Lovelace',
+          email: 'ada@example.com',
+          emailVerified: true,
+          role: 'client',
+          preferredLanguage: 'English',
+        },
+        { confirm: false },
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(accountDeletionService.requestDeletion).not.toHaveBeenCalled();
+  });
+
+  it('creates a deletion request after explicit confirmation', async () => {
+    const user = {
+      id: 'profile-1',
+      name: 'Ada Lovelace',
+      email: 'ada@example.com',
+      emailVerified: true,
+      role: 'client' as const,
+      preferredLanguage: 'English',
+    };
+
+    await expect(
+      controller.deleteAccount(user, { confirm: true }),
+    ).resolves.toEqual({
+      requestId: 'deletion-request-1',
+      status: 'pending',
+    });
+    expect(accountDeletionService.requestDeletion).toHaveBeenCalledWith(user);
   });
 });

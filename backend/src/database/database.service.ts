@@ -13,10 +13,7 @@ export class DatabaseService implements OnModuleDestroy {
       await this.pool.query('SELECT 1');
       this.logger.log('PostgreSQL connection successful');
     } catch (error) {
-      this.logger.error(
-        'PostgreSQL connection failed',
-        error instanceof Error ? error.stack : undefined,
-      );
+      this.logger.error('PostgreSQL connection failed');
       throw error;
     }
   }

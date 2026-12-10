@@ -32,10 +32,46 @@ Configure `FIREBASE_PROJECT_ID` and either:
 - `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY`, or
 - `GOOGLE_APPLICATION_CREDENTIALS` for Application Default Credentials.
 
+## Rate limiting
+
+Every `/v1` request is limited by client IP using Redis. Authenticated requests and profile synchronization are also limited by Firebase UID. Defaults are 120 requests per IP and 60 per Firebase UID per 60 seconds; configure `RATE_LIMIT_WINDOW_MS`, `RATE_LIMIT_IP_MAX`, and `RATE_LIMIT_USER_MAX` to change them. Requests fail with `503` if Redis is unavailable, rather than silently bypassing the limits.
+
+Set `TRUST_PROXY_HOPS` to the number of trusted reverse proxies in front of the API. The default assumes one trusted proxy; do not expose the API directly with forwarded-header trust enabled.
+
+## Account deletion
+
+`GET /v1/auth/account/deletion-info` returns the deletion scope for the client to review. `DELETE /v1/auth/account` requires an authenticated client and `{ "confirm": true }`; it returns `202` with a request ID. The worker processes the durable PostgreSQL request, deletes the Firebase identity, and removes the current profile, sessions, auth tokens, and in-app notifications. Failures are retried.
+
+Upcoming bookings and active schedules must register blockers with `AccountDeletionService` and clear them when they end or are cancelled. Those feature tables and financial/chat/test data do not exist yet; their future milestones must register deletion/anonymisation steps before those data types are introduced. Audit log entries remain for the configured retention period.
+
+## Gmail SMTP and Redis
+
+Email jobs use BullMQ with Redis and are sent by the separate worker process. Set `REDIS_URL`, `GMAIL_SMTP_USER`, `GMAIL_SMTP_APP_PASSWORD`, and `SMTP_DAILY_ATTEMPT_LIMIT` in `.env`. Use a Google App Password, not the account password; the daily attempt limit should be set below the quota for the selected Google account.
+
+Build the backend, then run the worker in a separate terminal:
+
+```bash
+npm run build
+npm run worker
+```
+
+The worker also needs `DATABASE_URL` and Firebase Admin credentials to process account-deletion requests.
+
+## Observability
+
+Set `SENTRY_DSN` to enable scrubbed error reporting for the API and worker. If it is unset, both services log a warning and continue without Sentry. Events omit request data, headers, breadcrumbs, extras, and error messages; only an authenticated user ID may be attached.
+
+The API and worker write structured Pino logs. Sensitive request fields are redacted; set `LOG_LEVEL` to adjust verbosity. `GET /health` checks the API's database connection and can be used by an external uptime monitor.
+
+The worker logs email queue depth every minute, warns when a job has waited for 10 minutes, and alerts when Redis memory reaches 70% of its configured limit. If Redis does not report a memory limit, set `REDIS_MEMORY_LIMIT_BYTES`. Route the worker's structured warning logs to the deployment platform's alerting system.
+
 The API exposes:
 
 - `POST /v1/auth/profile` - creates or updates the user's Neon profile.
 - `GET /v1/auth/session` - returns the authenticated profile and role.
+- `GET /v1/auth/account/deletion-info` - describes the current account-deletion scope.
+- `DELETE /v1/auth/account` - queues account deletion after explicit confirmation.
+- `GET /health` - reports healthy only when PostgreSQL is reachable.
 
 ## Database commands
 
@@ -48,6 +84,7 @@ npm run db:studio
 ## Tests
 
 See [TESTING.md](./TESTING.md) for focused, unit, end-to-end, watch-mode, and coverage commands.
+See [M1-PROGRESS.md](./M1-PROGRESS.md) for observability, web shell, and account-settings progress.
 
 ```bash
 npm test

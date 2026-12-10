@@ -1,6 +1,6 @@
 # Proposed NestJS project tree
 
-This is a target structure for the proposed Wellora feature set, adapted to NestJS and Firebase Authentication. It is an architecture proposal, not a list of directories to scaffold all at once. The existing application remains in `backend/`; any move to a monorepo layout should be handled separately.
+This is a target structure for the proposed Wellora feature set, adapted to NestJS and Firebase Authentication. It is an architecture proposal, not a list of directories to scaffold all at once. The API remains in its current `backend/` location.
 
 ```text
 wellora/
@@ -19,7 +19,7 @@ wellora/
 │   │   │   ├── firebase.config.ts
 │   │   │   ├── paystack.config.ts
 │   │   │   ├── daily.config.ts
-│   │   │   ├── resend.config.ts
+│   │   │   ├── gmail-smtp.config.ts
 │   │   │   ├── storage.config.ts
 │   │   │   ├── openrouter.config.ts
 │   │   │   └── gemini.config.ts
@@ -280,7 +280,7 @@ wellora/
 │   │   │   │   ├── notifications.service.ts
 │   │   │   │   ├── email/
 │   │   │   │   │   ├── email-provider.interface.ts
-│   │   │   │   │   └── resend.adapter.ts
+│   │   │   │   │   └── gmail-smtp.adapter.ts
 │   │   │   │   ├── templates/
 │   │   │   │   │   ├── verification.ts
 │   │   │   │   │   ├── booking-confirmation.ts

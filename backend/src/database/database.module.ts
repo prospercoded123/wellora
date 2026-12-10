@@ -2,8 +2,8 @@ import 'dotenv/config';
 import { Global, Module } from '@nestjs/common';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-import { authSchema } from '../auth/auth.schema';
 import { DATABASE_POOL, DRIZZLE_DATABASE } from './database.constants';
+import { databaseSchema } from './database.schema';
 import { DatabaseService } from './database.service';
 
 @Global()
@@ -30,7 +30,7 @@ import { DatabaseService } from './database.service';
     {
       provide: DRIZZLE_DATABASE,
       inject: [DATABASE_POOL],
-      useFactory: (pool: Pool) => drizzle(pool, { schema: authSchema }),
+      useFactory: (pool: Pool) => drizzle(pool, { schema: databaseSchema }),
     },
   ],
   exports: [DATABASE_POOL, DRIZZLE_DATABASE, DatabaseService],

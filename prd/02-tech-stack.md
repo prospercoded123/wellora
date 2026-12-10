@@ -8,7 +8,7 @@ Approved by user: **core stack, Paystack, Daily and phased scope on 8 December 2
 
 | Layer | Recommendation | Why | Alternatives considered |
 | :---- | :---- | :---- | :---- |
-| Monorepo | Proposed target: pnpm workspaces + Turborepo with `apps/web`, `apps/api` (NestJS), and `packages/shared`; current API remains in `backend/` until a migration is planned | Shared types between web and API stop schema drift | Single Next.js app (rejected: WebSockets and background jobs fit badly in a serverless Next.js app) |
+| Repository tooling | Keep the existing npm-managed project and the NestJS API/worker in `backend/`; do not require pnpm or Turborepo | Avoids changing the working backend location and package manager; frontend ownership can be handled independently | pnpm workspaces + Turborepo |
 | Web app | Next.js (App Router), React, Tailwind CSS, shadcn/ui | Fast to build responsive UI; server rendering keeps public pages fast on weak connections | Remix, Vite + React SPA |
 | API | Node.js with NestJS (Express adapter), Zod validation, REST + Socket.IO for chat | Structured modules and dependency injection; fits the existing API and supports long-lived WebSocket connections | Fastify; plain Express |
 | Real-time chat | Socket.IO on the API server, Postgres as the message store | No per-message vendor fees, data stays in our database, simple to scale to the pilot | Ably (free 6M messages/month, but chat content passes through a third party), Supabase Realtime |
@@ -16,6 +16,7 @@ Approved by user: **core stack, Paystack, Daily and phased scope on 8 December 2
 | Background jobs | BullMQ on Redis, run by a separate worker service | Reminders, monthly charges, retries, outcome checks and expiry jobs, with delays, retries and a ready-made dashboard; the same Redis also serves as cache ([DR-9](#dr-9-redis-for-jobs-and-cache)) | pg-boss (jobs in Postgres; no extra service, but no shared cache) |
 | Cache and shared state | Redis on Railway (one instance, persistent volume) | Caches directory and slot lists, stores rate-limit counters, and later lets Socket.IO run on more than one API instance | None (everything from Postgres) |
 | Auth | Firebase Authentication client SDK, verified by Firebase Admin in the NestJS API; app profiles and roles stay in PostgreSQL | Reuses the existing Firebase integration; Firebase manages credentials and ID tokens while the API owns Wellora roles and authorization | Better Auth; Clerk |
+| Transactional email | Gmail SMTP through an `EmailProvider` adapter; credentials supplied with a Google App Password | Temporary low-setup provider while the pilot is small; email sends go through the Redis-backed queue | Resend; Postmark |
 | File storage | Railway Storage Buckets (S3-compatible), private, presigned URLs for upload and download. **Beta only:** move to Google Cloud Storage with encryption at rest before public launch ([DR-8](#dr-8-file-storage)) | Same platform and bill as everything else; free egress; holds practitioner documents and certificates | Cloudflare R2, AWS S3 |
 | PDF certificates | `@react-pdf/renderer` in the API | Generates certificate PDFs in code, no service | A PDF API service |
 | Hosting | Railway Pro, EU West (Amsterdam) region: web, API and Postgres | One platform for all services, team seats included, closest region to Nigeria | Vercel Pro for web + Railway for API (two platforms); Fly.io; Render |
@@ -64,7 +65,7 @@ Sessions run **inside Wellora** using the provider's SDK. Phase 1 embeds the pro
 
 | Service | Purpose | Pricing (checked 8 Dec 2026) | Limits | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| Resend | Transactional email (verification, receipts, reminders) | Free 3,000/month, max 100/day; $20/month for 50,000 | 100/day cap on free | Upgrade when daily reminders approach 100 ([A-14](06-assumptions-risks-questions.md#a-14)); alternative Postmark $15/month for 10,000 | [comparison](https://dev.to/devtoolpicks/resend-vs-postmark-vs-mailgun-for-solo-developers-in-2026-5gfl) |
+| Gmail SMTP | Transactional email through the selected Google account | Depends on account type | Daily quota and SMTP access vary by account; verify before launch | Use a configured daily attempt limit below the account quota; switch to a transactional provider if volume or deliverability requires it | [Gmail SMTP setup](https://support.google.com/a/answer/176600) |
 | Railway Storage Buckets | Practitioner documents, certificates | $0.015 per GB-month; bucket egress and S3 API operations free; uploads from our services count as service egress ($0.05/GB) | Region chosen per bucket | — | Server-side encryption, versioning, object lock and lifecycle rules not yet supported | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) |
 | Railway | Hosting web, API, Postgres | Pro $20/month per workspace incl. $20 usage credit; RAM about $10/GB-month, CPU about $20/vCPU-month | Regions: US West, US East, EU West (Amsterdam), Singapore | No African region ([A-15](06-assumptions-risks-questions.md#a-15)) | [plans](https://docs.railway.com/pricing/plans), [regions](https://docs.railway.com/deployments/regions) |
 | Sentry | Error tracking | Free developer tier | Event quota on free tier | Free tier limits not re-verified ([A-16](06-assumptions-risks-questions.md#a-16)) | sentry.io/pricing |
@@ -79,7 +80,7 @@ Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; 
 ### DR-1: NestJS API with a separate web app
 - **Context:** chat needs long-lived WebSocket connections and monthly billing needs scheduled jobs. Both fit poorly in serverless functions.
 - **Options:** single Next.js app; Next.js web + Fastify API; Next.js web + NestJS API.
-- **Decision (updated 10 December 2026):** Keep the NestJS API and use Next.js for the web app, with shared types where useful. The API currently lives in `backend/`; any monorepo move is a separate task.
+- **Decision (updated 10 December 2026):** Keep the NestJS API in its current `backend/` location and use Next.js for the web app, with shared types where useful. Workspace tooling must preserve the API path.
 - **Consequences:** the web app calls the API; it never touches the database directly. Nest modules, controllers and providers organize API features.
 
 ### DR-2: Self-hosted chat on Socket.IO
@@ -105,6 +106,12 @@ Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; 
 - **Options:** Firebase Authentication; Better Auth; Clerk.
 - **Decision (updated 10 December 2026):** Keep Firebase Authentication for sign-up, sign-in, email verification and password reset. The client sends Firebase ID tokens; the API verifies them with Firebase Admin. PostgreSQL stores Wellora profiles and roles, not Firebase credentials.
 - **Consequences:** authentication credentials and token lifecycle are managed by Firebase; API authorization remains Wellora's responsibility. Confirm Firebase project configuration, data-processing terms and admin multi-factor authentication support before launch.
+
+### DR-11: Temporary transactional email provider
+- **Context:** transactional email is needed before a dedicated provider has been selected.
+- **Options:** Gmail SMTP; Resend; Postmark.
+- **Decision (updated 10 December 2026):** Use Gmail SMTP temporarily, with credentials supplied by environment variables and a Google App Password.
+- **Consequences:** Gmail sending quotas and deliverability depend on the account; configure a conservative daily attempt limit and move to a transactional provider if the pilot outgrows it.
 
 ### DR-6: One hosting platform in the EU
 - **Context:** no mainstream PaaS has an African region; NDPA cross-border transfer rules apply.
@@ -157,7 +164,7 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | :---- | :---- | :---- | :---- |
 | Railway Pro (web, API, Postgres) | $20–35 | $60–100 | $20 plan fee includes $20 usage |
 | Daily video | $0–20 | ~$560 | 15,000 vs 150,000 participant-minutes; 10k free |
-| Resend | $0 | $20 | Free until >100 emails/day |
+| Gmail SMTP | Depends on Google account | Depends on Google account | Quotas vary; set and monitor a conservative per-day attempt limit |
 | Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
 | Railway Redis (jobs, cache) | ~$3–10 | ~$10–20 | Small instance plus a persistent volume; usage-priced |
 | Practitioner payout transfers | ~₦60–100 per payout | same | ₦10–50 Paystack fee + ₦50 stamp duty on ₦10,000 or more; paid by Wellora |

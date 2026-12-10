@@ -33,6 +33,17 @@ export class FirebaseAdminService {
     }
   }
 
+  async deleteUser(uid: string): Promise<void> {
+    try {
+      await getAuth(this.getFirebaseApp()).deleteUser(uid);
+    } catch (error) {
+      if (isFirebaseAuthError(error) && error.code === 'auth/user-not-found') {
+        return;
+      }
+      throw error;
+    }
+  }
+
   private getFirebaseApp() {
     const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
     if (!projectId) {

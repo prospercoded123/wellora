@@ -5,6 +5,7 @@ import type { DecodedIdToken } from 'firebase-admin/auth';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import { FirebaseAdminService } from './firebase-admin.service';
 import { AuthService } from './auth.service';
+import { RateLimitService } from './rate-limit.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -12,6 +13,7 @@ describe('AuthService', () => {
   let firebaseAdmin: {
     verifyIdToken: ReturnType<typeof jest.fn>;
   };
+  let rateLimitService: { checkUser: ReturnType<typeof jest.fn> };
 
   beforeEach(async () => {
     db = { select: jest.fn() };
@@ -23,12 +25,14 @@ describe('AuthService', () => {
         exp: Math.floor(Date.now() / 1000) + 3600,
       } as DecodedIdToken),
     };
+    rateLimitService = { checkUser: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: DRIZZLE_DATABASE, useValue: db },
         { provide: FirebaseAdminService, useValue: firebaseAdmin },
+        { provide: RateLimitService, useValue: rateLimitService },
       ],
     }).compile();
 
@@ -53,6 +57,35 @@ describe('AuthService', () => {
       service.getSession('Bearer firebase-id-token'),
     ).resolves.toBeNull();
 
+    expect(rateLimitService.checkUser).toHaveBeenCalledWith('firebase-user-1');
     expect(db.select).not.toHaveBeenCalled();
+  });
+
+  it('refuses sessions after account deletion has been requested', async () => {
+    firebaseAdmin.verifyIdToken.mockResolvedValue({
+      uid: 'firebase-user-1',
+      email: 'ada@example.com',
+      email_verified: true,
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    } as DecodedIdToken);
+    const limit = jest.fn().mockResolvedValue([
+      {
+        id: 'profile-1',
+        firebaseUid: 'firebase-user-1',
+        email: 'ada@example.com',
+        emailVerified: true,
+        status: 'deletion_pending',
+      },
+    ]);
+    db.select.mockReturnValue({
+      from: jest.fn().mockReturnValue({
+        where: jest.fn().mockReturnValue({ limit }),
+      }),
+    });
+
+    await expect(
+      service.getSession('Bearer firebase-id-token'),
+    ).resolves.toBeNull();
+    expect(db.select).toHaveBeenCalledTimes(1);
   });
 });
