@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ListIcon, PhoneIcon, XIcon } from '@phosphor-icons/react'
 import NotchNav, { type NavItem } from './NotchNav'
+import wordmark from '@/assets/logo/wordmark-white.png'
 
 // Labels from docs/design/copy/public/01-header.md
 const items: NavItem[] = [
@@ -15,8 +16,7 @@ const items: NavItem[] = [
 function Logo() {
   return (
     <a href="#top" className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
-      {/* Placeholder wordmark until the logo is ready */}
-      <span className="text-[19px] font-medium tracking-tight">wellora</span>
+      <img src={wordmark} alt="" className="h-[26px] w-auto" width={326} height={72} />
     </a>
   )
 }

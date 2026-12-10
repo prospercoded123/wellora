@@ -59,3 +59,4 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-10: Phone redrawn in a dark app theme (ink screen, titanium frame, side buttons, status icons, photo avatar with online dot, read ticks); words unchanged. Laptop enlarged again (~90% of the card).
 - 2026-12-10: Dark-theme illustrations generated for the dark hero (hero-dark, video-session-dark): luminous sky/aqua characters, mid-teal furniture, nothing white. Light versions kept for light surfaces. Open question: is the whole site going dark? design.md still describes a white page with colour blocks.
 - 2026-12-10: Dark versions made for all illustrations (verification, privacy, closing-welcome, how-it-works-video, talking-armchairs, empty-sessions, empty-messages), originals in source/. Light set kept.
+- 2026-12-10: Owner logos added. Header shows the white W + "ellora" wordmark (26px tall); favicon is the blue W.

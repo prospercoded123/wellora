@@ -204,7 +204,7 @@ Dark set (2026-12-10): every illustration has a `-dark` version for dark surface
 | hero-dark.png, video-session-dark.png (dark-theme versions: sky and aqua characters, teal #2B8CAB / #4FB3CF furniture, nothing white) | assets/illustrations/, for dark surfaces (hero) | As above |
 | Phosphor Icons | phosphoricons.com | MIT |
 | SRHIN logo | srhin.org | Not cleared: needs SRHIN approval before use |
-| Wellora wordmark | To be designed (set in Nunito for now) | Owned |
+| Wellora logo | Owner, 2026-12-10: frontend/src/assets/logo/ (blue W, white W, white W + "ellora"). Header uses wordmark-white.png (cleaned, 72px tall, shown at 26px) on the dark hero; favicon is the blue W (public/favicon.png) | Owned |
 
 ## Overrides
 
