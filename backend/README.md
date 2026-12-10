@@ -47,6 +47,8 @@ npm run db:studio
 
 ## Tests
 
+See [TESTING.md](./TESTING.md) for focused, unit, end-to-end, watch-mode, and coverage commands.
+
 ```bash
 npm test
 npm run test:e2e

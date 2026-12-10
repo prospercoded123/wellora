@@ -64,19 +64,19 @@ Acceptance: migrations run in CI and on deploy; seed produces a usable dev envir
 
 <a id="m1-t5"></a>
 ### M1-T5 Authentication (M)
-- [ ] M1-T5.1 Better Auth email + password, email verification, password reset, session cookies; preferred language and "18 or older" confirmation at sign-up ([FR-1](03-requirements.md#fr-1))
-- [ ] M1-T5.2 Rate limiting (counters in Redis) and lockout ([NFR-6](03-requirements.md#nfr-6)); breached-password check
-- [ ] M1-T5.3 Roles (client, practitioner, admin); 2FA required for admins
-- [ ] M1-T5.4 Resend verification; change email before verifying ([UP-22](04-architecture.md#up-22))
+- [ ] M1-T5.1 Firebase Authentication email + password, email verification and password reset; Firebase ID-token verification through Firebase Admin; preferred language and "18 or older" confirmation during profile creation ([FR-1](03-requirements.md#fr-1))
+- [ ] M1-T5.2 Configure Firebase sign-in abuse protections and rate-limit API/profile-sync routes by IP and user ([NFR-6](03-requirements.md#nfr-6))
+- [ ] M1-T5.3 Roles (client, practitioner, admin) in PostgreSQL; confirm and configure Firebase-supported MFA for admins before launch
+- [ ] M1-T5.4 Resend verification and change-email flow using Firebase Authentication ([UP-22](04-architecture.md#up-22))
 - [ ] M1-T5.5 Tests for each flow
 Acceptance: [FR-1](03-requirements.md#fr-1), [FR-2](03-requirements.md#fr-2), [FR-4](03-requirements.md#fr-4) and [NFR-6](03-requirements.md#nfr-6) criteria pass in integration tests.
 
 <a id="m1-t6"></a>
 ### M1-T6 Authorization layer (M)
-- [ ] M1-T6.1 Route guards by role
-- [ ] M1-T6.2 Resource ownership helpers (client owns booking, participant owns conversation, etc.)
-- [ ] M1-T6.3 Cross-account access test harness that every later milestone extends ([UP-20](04-architecture.md#up-20))
-Acceptance: harness proves user A gets 404/403 on user B's resources for every resource type added.
+- [x] M1-T6.1 Global role/auth guard with `@Roles` and `@Authenticated`; `@CurrentUser` exposes the verified Firebase profile.
+- [x] M1-T6.2 Shared ownership and participant checks; privileged staff access must be handled separately and audited.
+- [x] M1-T6.3 Shared cross-account test helper for resource tests ([UP-20](04-architecture.md#up-20)).
+Acceptance: each feature that adds user-owned resources must extend the harness and prove user A gets 404/403 on user B's resources.
 
 <a id="m1-t7"></a>
 ### M1-T7 Audit log (S)
@@ -378,7 +378,7 @@ Acceptance: [FR-29](03-requirements.md#fr-29) criteria pass.
 
 <a id="m6-t2"></a>
 ### M6-T2 Socket.IO server (M)
-- [ ] M6-T2.1 Socket auth from session cookie; join only own conversation rooms
+- [ ] M6-T2.1 Verify Firebase ID token during Socket.IO handshake; join only own conversation rooms
 - [ ] M6-T2.2 `message:send` → persist → `message:ack` + `message:new`; dedupe by client message ID ([UP-15](04-architecture.md#up-15))
 - [ ] M6-T2.3 History endpoint with pagination
 Acceptance: 200-socket load test meets [NFR-3](03-requirements.md#nfr-3).

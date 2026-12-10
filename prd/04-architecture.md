@@ -16,13 +16,14 @@ flowchart LR
 
   subgraph Railway["Railway (EU West, Amsterdam)"]
     WEB["Web app (Next.js)"]
-    API["API (Fastify + Socket.IO)"]
+    API["API (NestJS + Socket.IO)"]
     WRK["Worker (BullMQ jobs)"]
     RD[("Redis: jobs and cache")]
     DB[("PostgreSQL")]
   end
 
   subgraph External["External services"]
+    FB["Firebase Authentication"]
     PS["Paystack"]
     DY["Daily"]
     RS["Resend"]
@@ -35,7 +36,11 @@ flowchart LR
   C --> WEB
   P --> WEB
   A --> WEB
-  WEB -->|"REST (HTTPS)"| API
+  C -->|"sign-in and ID token"| FB
+  P -->|"sign-in and ID token"| FB
+  A -->|"sign-in and ID token"| FB
+  WEB -->|"REST (HTTPS), Bearer ID token"| API
+  API -->|"verify ID tokens (Firebase Admin)"| FB
   C -.->|"WebSocket chat"| API
   P -.->|"WebSocket chat"| API
   API --> DB
@@ -63,7 +68,8 @@ flowchart LR
 | Component | Responsibility | Boundary rules |
 | :---- | :---- | :---- |
 | Web (Next.js) | All screens for clients, practitioners and admins; public pages rendered on the server | Talks only to the API; holds no secrets except public keys |
-| API (Fastify) | Business rules, auth (Better Auth), REST endpoints, Socket.IO chat, webhook receivers | The only service that writes to the database on user request |
+| API (NestJS) | Business rules, Firebase ID-token verification, REST endpoints, Socket.IO chat, webhook receivers | The only service that writes to the database on user request; roles and profile data are owned by Wellora |
+| Firebase Authentication | Email/password identity, email verification, password reset, Firebase ID tokens | Client uses the Firebase SDK; API verifies tokens with Firebase Admin; no Firebase credentials are stored in PostgreSQL |
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
 | PostgreSQL | System of record, including the job outbox table | Accessed only by API and worker; always wins over the cache |
 | Redis | BullMQ job queue, short-lived cache (directory, slot lists), rate-limit counters; later the Socket.IO adapter | `noeviction` with persistence; every cache key has an expiry time; memory alert at 70% |
@@ -724,7 +730,7 @@ erDiagram
 
 ## API and integration contracts
 
-**Conventions:** JSON over HTTPS under `/v1`. Auth via Better Auth session cookie (HttpOnly, Secure, SameSite=Lax). Errors use `{ "error": { "code": "SLOT_TAKEN", "message": "..." } }` with stable codes. All money as integer kobo. All times ISO 8601 UTC. Mutating endpoints that touch money accept an `Idempotency-Key` header; a repeated key returns the first response.
+**Conventions:** JSON over HTTPS under `/v1`. Authenticated HTTP requests use `Authorization: Bearer <Firebase ID token>`; the API verifies tokens with Firebase Admin. Errors use `{ "error": { "code": "SLOT_TAKEN", "message": "..." } }` with stable codes. All money as integer kobo. All times ISO 8601 UTC. Mutating endpoints that touch money accept an `Idempotency-Key` header; a repeated key returns the first response.
 
 | Area | Main endpoints / events |
 | :---- | :---- |
@@ -733,7 +739,7 @@ erDiagram
 | Recurring | `POST /v1/schedules` · `PATCH /v1/schedules/:id` (pause, resume, change) · `DELETE /v1/schedules/:id` |
 | Refunds | `POST /v1/refund-requests` · `GET /v1/refund-requests` · admin `POST /v1/admin/refund-requests/:id/decision` |
 | Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` |
-| Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses the session cookie; each socket joins only rooms for its own conversations |
+| Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses a Firebase ID token in the connection auth payload; each socket joins only rooms for its own conversations |
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
 | Payouts | `GET /v1/practitioner/earnings` · `POST /v1/practitioner/payouts` (Idempotency-Key) · `PUT /v1/practitioner/payout-preferences` (weekly auto-payout) · admin `PUT /v1/admin/payout-settings` · `POST /webhooks/paystack/transfer-approval` (approve only ledger-matched transfers) · transfer success, failure and reversal webhooks |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
@@ -821,7 +827,7 @@ erDiagram
 
 | Attacker | Target | How | Controls |
 | :---- | :---- | :---- | :---- |
-| Outsider | Client accounts | Credential stuffing, phishing | Rate limits, lockout, breached-password check (Better Auth plugin), email notice on password change |
+| Outsider | Client accounts | Credential stuffing, phishing, stolen ID token | Firebase Authentication abuse protections; verify ID tokens with Firebase Admin; API rate limits; email notice on password change |
 | Signed-in client | Other clients' data | Changing IDs in requests (broken access control) | Ownership checks, UUIDs, cross-account tests ([NFR-7](03-requirements.md#nfr-7)) |
 | Malicious practitioner | Payouts | Withdrawing more than earned, or changing bank details to someone else's account | Ledger-based balance; one payout at a time; bank detail changes need re-verification and email confirmation, with a 24-hour hold on payouts after a change |
 | Anyone with a stolen Paystack secret key | Wellora's balance | Sending transfers to their own account | Transfer approval URL checks every transfer against the ledger; daily payout limit and alerts; key only in API and worker; rotation ([NFR-19](03-requirements.md#nfr-19)) |

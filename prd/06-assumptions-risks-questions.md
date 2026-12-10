@@ -1,6 +1,6 @@
 # Assumptions, Risks, Open Questions
 
-Last updated: 8 December 2026. This file is updated in every phase.
+Last updated: 10 December 2026. This file is updated in every phase.
 
 ## Assumption ledger
 
@@ -22,7 +22,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="a-14"></a>A-14 | Resend free tier 3,000 emails/month, 100/day | Verified (secondary sources) | [DEV comparison](https://dev.to/devtoolpicks/resend-vs-postmark-vs-mailgun-for-solo-developers-in-2026-5gfl) | 2026-12-08 |
 | <a id="a-15"></a>A-15 | Railway Pro $20/workspace incl. $20 usage; regions US West, US East, EU West (Amsterdam), Singapore; none in Africa | Verified | [plans](https://docs.railway.com/pricing/plans), [regions](https://docs.railway.com/deployments/regions) | 2026-12-08 |
 | <a id="a-16"></a>A-16 | Sentry and PostHog free tiers cover pilot volume | Unverified | Check vendor pricing pages before launch | — |
-| <a id="a-17"></a>A-17 | Better Auth is free (MIT) with roles and 2FA via plugins; Clerk free tier is 50,000 retained users | Verified (secondary sources) | [Clerk pricing](https://clerk.com/articles/clerk-pricing-explained), [comparison](https://dev.to/thiago_alvarez_a7561753aa/clerk-vs-better-auth-2026-we-verified-every-price-so-you-dont-have-to-13pk) | 2026-12-08 |
+| <a id="a-17"></a>A-17 | Firebase Authentication pricing, sign-in protections, data-processing terms and admin MFA support meet pilot requirements | Unverified; confirm against the project's plan and configuration before launch | Review Firebase pricing, Authentication limits and Identity Platform/MFA requirements | — |
 | <a id="a-18"></a>A-18 | Vercel Hobby is non-commercial only; commercial use needs Pro ($20/month) | Verified | [Vercel fair use](https://vercel.com/docs/limits/fair-use-guidelines) | 2026-12-08 |
 | <a id="a-19"></a>A-19 | Daily webhooks (participant joined/left, meeting ended) are available only on paid (pay-as-you-go) plans | Verified | [Daily webhooks](https://docs.daily.co/reference/rest-api/webhooks/events) | 2026-12-08 |
 | <a id="a-20"></a>A-20 | Daily can create private rooms with recording off and per-person meeting tokens that expire and eject | Verified | [meeting tokens](https://docs.daily.co/reference/rest-api/meeting-tokens) | 2026-12-08 |
@@ -63,7 +63,7 @@ Last updated: 8 December 2026. This file is updated in every phase.
 | <a id="r-6"></a>R-6 | A refund is allowed after the practitioner has been paid out, leaving Wellora out of pocket | Low | Medium | Refunds only within the refund window; admin exceptions after payout become an owed amount deducted from the next payout ([FR-84](03-requirements.md#fr-84)) | Engineering + finance |
 | <a id="r-7"></a>R-7 | Missing or delayed attendance webhooks produce wrong session outcomes and wrong refunds | Medium | Medium | Fallback participant query and "needs review" state ([UP-35](04-architecture.md#up-35)) | Engineering |
 | <a id="r-8"></a>R-8 | A client discloses suicidal thoughts in chat or a test and nobody acts in time | Low | Very high | Permanent crisis notice in chat; psychologist reviews all test answers when interpreting results; no automatic test alerts in this release; written escalation protocol with staffed hours ([GW-4](01-overview.md#groundwork)) | Clinical governance lead |
-| <a id="r-9"></a>R-9 | Running our own auth (Better Auth) introduces a security flaw | Low | High | Use library defaults, keep it updated, security review in M9 | Engineering |
+| <a id="r-9"></a>R-9 | Misconfigured Firebase Authentication or token verification could allow account takeover or unauthorized API access | Low | High | Restrict Firebase project access; verify ID tokens with Firebase Admin; test email verification, revoked/expired tokens, roles and ownership; review configuration in M9 | Engineering |
 | <a id="r-10"></a>R-10 | Resend free tier's 100 emails/day cap is hit as reminders grow | Medium | Low | Cap alert at 80%; move to the $20 plan before launch if pilot volume needs it | Engineering |
 | <a id="r-12"></a>R-12 | Video quality from Nigeria is poor because Daily has no African server and mobile networks are congested | Medium | High | Measure real calls from Lagos in week one of M5 ([M5-T0](05-delivery-plan.md#m5-t0)); pin the room region that tests best; low-bandwidth settings and camera-off option; switch provider via the interface if needed | Engineering |
 | <a id="r-13"></a>R-13 | Sending health descriptions to US AI services breaches NDPA cross-border or consent rules | Medium | High | Explicit consent; paid tiers and zero-retention routing; legal sign-off before launch ([Q-16](#q-16)); kill switch | Product lead + legal |

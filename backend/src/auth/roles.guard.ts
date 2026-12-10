@@ -6,8 +6,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Request } from 'express';
 import { AuthService, type AuthRole } from './auth.service';
+import { AUTHENTICATED_KEY } from './decorators/authenticated.decorator';
+import type { AuthenticatedRequest } from './authenticated-request';
 import { ROLES_KEY } from './roles.decorator';
 
 @Injectable()
@@ -22,12 +23,17 @@ export class RolesGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
+    const requiresAuthentication =
+      this.reflector.getAllAndOverride<boolean>(AUTHENTICATED_KEY, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? false;
 
-    if (!roles || roles.length === 0) {
+    if ((!roles || roles.length === 0) && !requiresAuthentication) {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<Request>();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const session = await this.authService.getSession(
       request.headers.authorization,
     );
@@ -40,7 +46,9 @@ export class RolesGuard implements CanActivate {
       });
     }
 
-    if (!roles.includes(session.user.role)) {
+    request.welloraUser = session.user;
+
+    if (roles?.length && !roles.includes(session.user.role)) {
       throw new ForbiddenException({
         error: {
           code: 'FORBIDDEN',

@@ -93,13 +93,14 @@ wellora/
 │   │   │   ├── auth.controller.ts
 │   │   │   ├── auth.service.ts
 │   │   │   ├── firebase-admin.service.ts
+│   │   │   ├── authenticated-request.ts
 │   │   │   ├── decorators/
+│   │   │   │   ├── authenticated.decorator.ts
 │   │   │   │   ├── current-user.decorator.ts
 │   │   │   │   └── roles.decorator.ts
 │   │   │   ├── guards/
-│   │   │   │   ├── firebase-auth.guard.ts
-│   │   │   │   ├── roles.guard.ts
-│   │   │   │   └── ownership.guard.ts
+│   │   │   │   └── roles.guard.ts
+│   │   │   ├── ownership.service.ts
 │   │   │   ├── dto/
 │   │   │   │   └── sync-profile.dto.ts
 │   │   │   └── interfaces/

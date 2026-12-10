@@ -1,6 +1,6 @@
 # Tech Stack and Tools
 
-Approved by user: **yes, 8 December 2026** (core stack, Paystack, Daily, phased scope) | Prices checked: 8 December 2026
+Approved by user: **core stack, Paystack, Daily and phased scope on 8 December 2026; NestJS and Firebase Authentication on 10 December 2026** | Prices checked: 8 December 2026
 
 **Constraints that shape every choice:** a small team (2–4 developers), TypeScript end to end, a pilot-ready MVP in about 2–3 months, and under $100/month for infrastructure at pilot scale. So the stack favours managed services, one language, one hosting platform and free tiers, without locking sensitive data into vendors we can't leave.
 
@@ -8,14 +8,14 @@ Approved by user: **yes, 8 December 2026** (core stack, Paystack, Daily, phased 
 
 | Layer | Recommendation | Why | Alternatives considered |
 | :---- | :---- | :---- | :---- |
-| Monorepo | pnpm workspaces + Turborepo: `apps/web`, `apps/api`, `packages/shared` (types, validation schemas) | Shared types between web and API stop schema drift | Single Next.js app (rejected: WebSockets and background jobs fit badly in a serverless Next.js app) |
+| Monorepo | Proposed target: pnpm workspaces + Turborepo with `apps/web`, `apps/api` (NestJS), and `packages/shared`; current API remains in `backend/` until a migration is planned | Shared types between web and API stop schema drift | Single Next.js app (rejected: WebSockets and background jobs fit badly in a serverless Next.js app) |
 | Web app | Next.js (App Router), React, Tailwind CSS, shadcn/ui | Fast to build responsive UI; server rendering keeps public pages fast on weak connections | Remix, Vite + React SPA |
-| API | Node.js with Fastify, Zod validation, REST + Socket.IO for chat | Lightweight, fast, first-class TypeScript; one long-running process can hold WebSockets | NestJS (more structure, slower to start); Express (older, slower) |
+| API | Node.js with NestJS (Express adapter), Zod validation, REST + Socket.IO for chat | Structured modules and dependency injection; fits the existing API and supports long-lived WebSocket connections | Fastify; plain Express |
 | Real-time chat | Socket.IO on the API server, Postgres as the message store | No per-message vendor fees, data stays in our database, simple to scale to the pilot | Ably (free 6M messages/month, but chat content passes through a third party), Supabase Realtime |
 | Database | PostgreSQL on Railway using an image with the pgvector extension (e.g. `pgvector/pgvector`), Drizzle ORM | Relational data (bookings, payments, ledger) needs transactions; pgvector adds vector search for AI recommendations in the same database | Neon (good free tier, separate vendor), Supabase |
 | Background jobs | BullMQ on Redis, run by a separate worker service | Reminders, monthly charges, retries, outcome checks and expiry jobs, with delays, retries and a ready-made dashboard; the same Redis also serves as cache ([DR-9](#dr-9-redis-for-jobs-and-cache)) | pg-boss (jobs in Postgres; no extra service, but no shared cache) |
 | Cache and shared state | Redis on Railway (one instance, persistent volume) | Caches directory and slot lists, stores rate-limit counters, and later lets Socket.IO run on more than one API instance | None (everything from Postgres) |
-| Auth | Better Auth (open source, runs in our API, stores users in our Postgres) | No per-user fees; roles (client, practitioner, admin); 2FA for admins; user data stays in our database | Clerk (free to 50k users, but identity data held by a US vendor; MFA needs the $25 Pro plan) |
+| Auth | Firebase Authentication client SDK, verified by Firebase Admin in the NestJS API; app profiles and roles stay in PostgreSQL | Reuses the existing Firebase integration; Firebase manages credentials and ID tokens while the API owns Wellora roles and authorization | Better Auth; Clerk |
 | File storage | Railway Storage Buckets (S3-compatible), private, presigned URLs for upload and download. **Beta only:** move to Google Cloud Storage with encryption at rest before public launch ([DR-8](#dr-8-file-storage)) | Same platform and bill as everything else; free egress; holds practitioner documents and certificates | Cloudflare R2, AWS S3 |
 | PDF certificates | `@react-pdf/renderer` in the API | Generates certificate PDFs in code, no service | A PDF API service |
 | Hosting | Railway Pro, EU West (Amsterdam) region: web, API and Postgres | One platform for all services, team seats included, closest region to Nigeria | Vercel Pro for web + Railway for API (two platforms); Fly.io; Render |
@@ -74,13 +74,13 @@ Sessions run **inside Wellora** using the provider's SDK. Phase 1 embeds the pro
 
 ## Decision records
 
-Status: all records **approved** by the user on 8 December 2026.
+Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; the remaining records were approved on 8 December 2026.
 
-### DR-1: TypeScript monorepo with a separate API service
+### DR-1: NestJS API with a separate web app
 - **Context:** chat needs long-lived WebSocket connections and monthly billing needs scheduled jobs. Both fit poorly in serverless functions.
-- **Options:** single Next.js app; Next.js web + Fastify API; NestJS API.
-- **Decision (approved):** Next.js web + Fastify API + shared package, in one repo.
-- **Consequences:** two deployable services instead of one, but each is simple. The web app calls the API; it never touches the database directly.
+- **Options:** single Next.js app; Next.js web + Fastify API; Next.js web + NestJS API.
+- **Decision (updated 10 December 2026):** Keep the NestJS API and use Next.js for the web app, with shared types where useful. The API currently lives in `backend/`; any monorepo move is a separate task.
+- **Consequences:** the web app calls the API; it never touches the database directly. Nest modules, controllers and providers organize API features.
 
 ### DR-2: Self-hosted chat on Socket.IO
 - **Context:** text-only chat between a client and their booked practitioner; history kept until the client deletes their account.
@@ -100,11 +100,11 @@ Status: all records **approved** by the user on 8 December 2026.
 - **Decision (approved):** Paystack. All payments land in Wellora's Paystack balance; monthly charges use the saved card (charge authorization) on our own schedule; practitioners are paid from the balance by Paystack Transfers ([DR-10](#dr-10-practitioner-payouts)). No subaccounts or split payments.
 - **Consequences:** practitioner payouts are held and released by Wellora's rules (see [DR-10](#dr-10-practitioner-payouts)). We store only Paystack authorization codes, never card data. A `PaymentProvider` interface keeps Flutterwave possible later.
 
-### DR-5: Auth inside our own system
-- **Context:** identity and health-adjacent data should stay in our database; budget is tight.
-- **Options:** Better Auth; Clerk; Supabase Auth.
-- **Decision (approved):** Better Auth with email + password and email verification; 2FA mandatory for admins.
-- **Consequences:** we run auth ourselves (security patches, rate limiting). No per-user cost.
+### DR-5: Firebase Authentication
+- **Context:** the existing NestJS API already verifies Firebase ID tokens; user profiles, roles and consent records belong in Wellora's PostgreSQL database.
+- **Options:** Firebase Authentication; Better Auth; Clerk.
+- **Decision (updated 10 December 2026):** Keep Firebase Authentication for sign-up, sign-in, email verification and password reset. The client sends Firebase ID tokens; the API verifies them with Firebase Admin. PostgreSQL stores Wellora profiles and roles, not Firebase credentials.
+- **Consequences:** authentication credentials and token lifecycle are managed by Firebase; API authorization remains Wellora's responsibility. Confirm Firebase project configuration, data-processing terms and admin multi-factor authentication support before launch.
 
 ### DR-6: One hosting platform in the EU
 - **Context:** no mainstream PaaS has an African region; NDPA cross-border transfer rules apply.
