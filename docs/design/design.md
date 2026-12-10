@@ -47,6 +47,7 @@ From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast.
   --block-ink: #14202E;
   --on-ink: #FFFFFF;
   --on-ink-muted: #C9D3DE;
+  --brand-highlight: #2A7AD0; /* top of the raised button gradient only */
 }
 ```
 
@@ -141,6 +142,7 @@ Derived from the copy files. One Button component takes the type; screens never 
 | Withdraw money | Practitioner payout | Filled brand | bank | None | Withdraw ₦48,000 |
 | Approve | Admin decision | Filled accent (green) | check | None | Approve |
 | Crisis | One tap to crisis help, header and chat | Outline ink, never red | phone | None | Need help now? |
+| Raised | Action on the ink hero only (a flat blue fill is 2.26 to 1 on ink, so the light rim carries the edge) | Quiet skeuomorphic blue pill: faint 1px light rim, soft top-lit `--brand` gradient, thin top-edge highlight, small drop shadow (exception to no-shadow, owner 2026-12-10); `RaisedButton` / `.raised-btn` | By intent | Brightens slightly on hover | Log in |
 | Inline link | Moves within text | Brand text, underline grows | None | Underline grows | Full refund policy |
 | External link | Leaves Wellora (Paystack, crisis lines) | Brand text | arrow-up-right | Nudges up-right 2px | Call {crisis_contact} |
 

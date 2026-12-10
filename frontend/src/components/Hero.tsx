@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRightIcon, SignInIcon } from '@phosphor-icons/react'
 import Glass from './glass/Glass'
+import RaisedButton from './RaisedButton'
 import Header from './Header'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
@@ -76,13 +77,9 @@ export default function Hero() {
             Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.
           </p>
           {/* Secondary button: returning clients and practitioners */}
-          <a
-            href="#login"
-            className="mt-7 inline-flex h-11 items-center gap-2 rounded-btn border border-on-ink/60 px-5 text-[15px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
-          >
-            <SignInIcon size={16} aria-hidden="true" />
+          <RaisedButton href="#login" className="mt-7" icon={<SignInIcon size={16} aria-hidden="true" />}>
             Log in
-          </a>
+          </RaisedButton>
         </div>
 
         <div className="relative">
