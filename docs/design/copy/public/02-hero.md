@@ -12,21 +12,23 @@ Every Wellora practitioner is verified. Book, pay and meet on video, all in one 
 
 ### Body
 
-A line under the buttons:
+What would you like to talk about?
 
-No need to carry it alone.
+Tiles: Stress, Low mood, Worry or anxiety, Relationships, Work or study, Not sure yet
+
+Link under the tiles: Or browse every practitioner
 
 ### Buttons
 
-- Primary: Find a practitioner
-- Secondary: How we verify
+- Primary: None (each tile opens the guided questions with that answer picked)
+- Secondary: None
 
 ## Notes (not shown)
 
-- Job: Say what Wellora is and get a first-time visitor to the directory.
-- Line budget: heading 2 lines, subtitle 3, body 1
+- Job: Say what Wellora is and get a first-time visitor moving with one question.
+- Line budget: heading 2 lines, subtitle 3, question 1, each tile 1
 - Shows when: always, home page
-- Visual: none decided yet, decide at the direction stop. No stock photos of people in distress.
+- Visual: illustration assets/illustrations/hero.png on the sky block. Changed 2026-12-10 (owner accepted inspiration guide 2): tiles replace the buttons, question and tiles from client/02-preferences, "No need to carry it alone" moved to the closing block.
 - Proof: "verified" is true only once practitioner verification runs (PRD GW-3). "No need to carry it alone" is a light Naija touch, provisional until a Pidgin or Nigerian English speaker reads it.
 
 ## Checks

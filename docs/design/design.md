@@ -52,7 +52,7 @@ Jobs:
 - `--brand` (blue) is for primary actions, links and focus rings. `--brand-tint` backs the closing call to action and the Know Before You Go block.
 - `--accent` (green) means "checked": the verified tick, the verification record, and success states (Confirmed, Paid, Refunded). The tick shape is reserved for verification; success states use a dot and a word.
 - Status warning and danger appear only where a state is shown (Awaiting payment, Payment failed, Cancelled).
-- Block colours are backgrounds only. Text on them is always `--foreground`; buttons on them are `--brand`. White text never sits on a block colour (white on sky is 2.41:1). `--brand` is never text on `--block-sky`.
+- Block colours are backgrounds only. Text on them is always `--foreground`; buttons on them are `--brand`. White text never sits on a block colour (white on sky is 2.41:1). `--brand` is never text on `--block-sky`. Links on the sky block are ink, medium weight, underlined.
 - SRHIN's logo green `#009900` is 3.78:1 on white. It is not a token; it appears only inside the SRHIN logo if SRHIN approves its use.
 
 ## Contrast pairs
@@ -160,9 +160,10 @@ Everything stops under `prefers-reduced-motion`.
 ## Layout
 
 - Header style: white, 72px, wordmark left; links centre-left (Find a practitioner, How it works, Pricing, For practitioners, Help); right side: "Need help now?" crisis button, Log in, Find a practitioner. On mobile: wordmark, crisis phone icon button, menu.
-- Hero: one sky block. Left: Display heading on two lines, subtitle, then one question, "What would you like to talk about?", with six white self-selection tiles (from the preferences copy). Each tile opens the guided flow with that answer filled in. "Find a practitioner" is a text link under the tiles. Right: generated illustration. No photos, no stock, no realistic people.
-- Section order: header, hero, how it works, verification, services, pricing, privacy promise, FAQ, closing call to action, footer. Crisis help and How we rank are their own pages.
-- Signature section: Verification. The record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`, with the four checks listed beside it.
+- Hero: one sky block. Left: Display heading on two lines, subtitle, then one question, "What would you like to talk about?", with six white self-selection tiles (from the preferences copy). Each tile opens the guided flow with that answer filled in. "Or browse every practitioner" is a text link under the tiles. Right: generated illustration. No photos, no stock, no realistic people.
+- Section order (owner accepted inspiration guide 2, 2026-12-10): header; 1 hero (sky); 2 verification (mint); 3 meet some practitioners (white, only once real verified practitioners exist; decision on planning it now is open); 4 how it works (aqua); 5 who you can see (white); 6 privacy promise (lime); 7 pricing and refunds (aqua); 8 FAQ (white); 9 for practitioners (one white row); 10 closing (sky); footer. Crisis help, How we verify, How we rank, Pricing, For practitioners, Help and the policy pages are their own pages.
+- Section layouts: the drawings in [references/user/inspiration-guide-2.md](references/user/inspiration-guide-2.md) are the starting point. The owner will supply layout references per section during the build; those win over the drawings. Illustrations alternate sides block by block so the page zig-zags.
+- Signature section: Verification, the mint block straight after the hero: illustration left, heading, two short paragraphs, the three things shown on every profile with green ticks, and "See how we verify". On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.
 - Dashboard shell: client app uses a top bar on desktop and a bottom tab bar on mobile (Find, Sessions, Messages, Settings). Practitioner portal uses a left sidebar (Sessions, Availability, Profile, Earnings, Tests). Admin uses a dense left sidebar with tables.
 - One-at-a-time flows (preferences, booking, tests): single column, 560px wide, progress dots at the top, Back on the left and Continue on the right; on mobile the Continue button is full width at the bottom.
 

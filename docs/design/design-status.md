@@ -1,8 +1,8 @@
 # Design status
 
-Current stage: 4c Direction (revising from owner inspiration: Headspace + One Thing at a Time)
-Next action: update the design-system page to the new style (Nunito, block palette, tiles, illustrations), then ask for approval
-Waiting on you: any illustration to redo
+Current stage: 6 Build (home page, starting with header and hero)
+Next action: confirm hero questions from the owner sketch (dark or sky, Try Now copy, phone mockup content), then scaffold the Next.js app and build header + hero
+Waiting on you: hero sketch questions; "Meet some practitioners" now or after pilot
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
@@ -15,7 +15,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 | 4a | Competitor references | done | docs/design/references/teardown.md (behaviours only, by owner's choice) | 2026-12-09 |
 | 4b | Your inspiration (stop) | done | docs/design/references/user/ | |
 | 4c | Direction (stop) | waiting (revising) | combined system recorded in docs/design/design.md | 2026-12-10 |
-| 5 | Design system (stop) | waiting | docs/design/design.md, design-system page | |
+| 5 | Design system (stop) | done | docs/design/design.md, design-system page | 2026-12-10 |
 | 6 | Build | todo | see below | |
 | 7 | Mobile | todo | see below | |
 | 8 | Check | todo | findings left | |
@@ -43,3 +43,5 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-10: Heading and body font: Nunito (owner). Colour jobs accepted: sky = hero and closing block, aqua = explaining blocks, mint = verification only, lime = privacy and safety, #0055AA = buttons and links, ink = text, white = app surfaces.
 - 2026-12-10: Copy change: hero main action becomes the self-selection question "What would you like to talk about?" with six tiles (from client/02-preferences); "Find a practitioner" becomes a text link under them. Update copy/public/02-hero.md when the hero is built. design.md revised for Nunito, block palette, radii and hero.
 - 2026-12-10: Illustration style A chosen. Seven illustrations generated and made transparent (hero, how it works, verification, privacy, closing, two empty states); preview in previews/illustrations.html. Privacy regenerated once to remove off-palette beige.
+- 2026-12-10: Owner accepted inspiration guide 2 as the home page structure (guide 1 kept); section layouts to come from the owner during the build. Copy updated: public/02-hero (question and tiles), 05-services (Who you can see), 10-final-cta (Naija line moved here), new 13-for-practitioners. design-system.html moved to Nunito, block colours, tiles and illustrations; illustrations trimmed of empty margins. Checked at 1440px and 375px, no sideways scroll.
+- 2026-12-10: Design-system page approved by the owner. Owner supplied hero layout sketch and SlicedWaves (React Bits) background reference; saved in references/user/ with notes. Pill nav effect wanted for the header.

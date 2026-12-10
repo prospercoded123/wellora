@@ -8,7 +8,7 @@ Ready when you are
 
 ### Subtitle
 
-Find a verified practitioner and book your first session.
+No need to carry it alone.
 
 ### Body
 
@@ -24,7 +24,7 @@ None
 - Job: Give the visitor one clear next step after the questions are answered.
 - Line budget: heading 1 line, subtitle 1
 - Shows when: always, bottom of home page
-- Visual: none
+- Visual: illustration assets/illustrations/closing-welcome.png on the sky block. Subtitle changed 2026-12-10: the light Naija line moved here from the hero; provisional until a Pidgin or Nigerian English speaker reads it.
 - Proof: none needed
 
 ## Checks

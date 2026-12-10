@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who you can see: preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  :root { --foreground: #14202E; --muted-foreground: #4A5A6A; --border: #DDE3E9; --brand: #0055AA;
+    --block-sky: #30AFFF; --block-aqua: #92EEFF; --block-mint: #C4F7CA; --block-lime: #D8FFC5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 17px/1.6 "Nunito", sans-serif; color: var(--foreground); background: #fff; }
+  .note { max-width: 1120px; margin: 24px auto 0; padding: 0 24px; color: var(--muted-foreground); font-size: 15px; }
+  .ctx { margin: 16px 24px; border-radius: 32px; height: 90px; display: grid; place-items: center; color: var(--foreground); font-size: 14px; opacity: .8; }
+  section { max-width: 1120px; margin: 0 auto; padding: 80px 24px; }
+  h2 { font-weight: 400; font-size: 40px; line-height: 1.15; margin: 0 0 8px; }
+  .sub { color: var(--muted-foreground); margin: 0 0 40px; max-width: 560px; }
+  .pro { display: grid; grid-template-columns: 72px 1fr auto; gap: 24px; align-items: center; padding: 32px 0; border-top: 1px solid var(--border); }
+  .pro:last-of-type { border-bottom: 1px solid var(--border); }
+  .badge { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-size: 32px; color: var(--brand); }
+  .pro h3 { font-weight: 400; font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+  .pro p { margin: 0; color: var(--muted-foreground); max-width: 560px; }
+  .pro a { color: var(--brand); text-decoration: none; font-weight: 500; white-space: nowrap; display: inline-flex; gap: 8px; align-items: center; }
+  .pro a i { transition: transform .18s ease-out; } .pro a:hover i { transform: translateX(4px); }
+  .extras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
+  .extra i { font-size: 24px; color: var(--brand); }
+  .extra h4 { font-weight: 500; font-size: 18px; margin: 8px 0 4px; }
+  .extra p { margin: 0; color: var(--muted-foreground); font-size: 16px; }
+  @media (max-width: 760px) {
+    section { padding: 56px 16px; }
+    h2 { font-size: 30px; }
+    .pro { grid-template-columns: 56px 1fr; gap: 16px; align-items: start; }
+    .badge { width: 56px; height: 56px; font-size: 26px; border-radius: 16px; }
+    .pro h3 { font-size: 22px; }
+    .pro a { grid-column: 2; }
+    .extras { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .ctx { margin: 12px; border-radius: 24px; }
+  }
+</style>
+</head>
+<body>
+  <p class="note">Preview of "Who you can see". The faded blocks above and below show where it sits on the page: between How it works (aqua) and Privacy (lime). This section has no block colour on purpose, so the page breathes.</p>
+  <div class="ctx" style="background:var(--block-aqua)">How it works (aqua block above)</div>
+
+  <section aria-labelledby="who">
+    <h2 id="who">Who you can see</h2>
+    <p class="sub">Every practitioner on Wellora is verified.</p>
+
+    <div class="pro">
+      <div class="badge" style="background:var(--block-aqua)"><i class="ph ph-chats-circle"></i></div>
+      <div><h3>Psychologist</h3><p>Work through stress, low mood, worry or something you can't quite name.</p></div>
+      <a href="#">Find a psychologist <i class="ph ph-arrow-right"></i></a>
+    </div>
+    <div class="pro">
+      <div class="badge" style="background:var(--block-lime)"><i class="ph ph-plant"></i></div>
+      <div><h3>Occupational therapist</h3><p>Build the daily routines and skills that help you cope and get things done.</p></div>
+      <a href="#">Find an occupational therapist <i class="ph ph-arrow-right"></i></a>
+    </div>
+
+    <div class="extras">
+      <div class="extra"><i class="ph ph-clipboard-text"></i><h4>Online tests</h4><p>A psychologist scores it, explains the results to you, and you get a certificate that you completed it.</p></div>
+      <div class="extra"><i class="ph ph-calendar-check"></i><h4>Regular sessions</h4><p>See the same practitioner each week without rebooking. Pay monthly.</p></div>
+      <div class="extra"><i class="ph ph-chat-circle-text"></i><h4>Private chat</h4><p>Message your practitioner between sessions.</p></div>
+    </div>
+  </section>
+
+  <div class="ctx" style="background:var(--block-lime)">Privacy (lime block below)</div>
+</body>
+</html>
