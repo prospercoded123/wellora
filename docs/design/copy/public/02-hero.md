@@ -23,9 +23,16 @@ Link under the tiles: Or browse every practitioner
 - Primary: Find a practitioner (in the illustration card, 2026-12-10, replaces the sketch's "Try Now"). Tiles still open the guided questions with that answer picked
 - Secondary: None
 
+### Video card (new, 2026-12-10, needs approval)
+
+- Heading: Meet your practitioner on video
+- Line: Join from your laptop or phone at the time you booked. Wellora doesn't record sessions.
+- Laptop labels: Live, Dr Bello (verified tick), You
+- Screen reader label: Example of a live video session on Wellora: a verified psychologist talking with a client on a laptop.
+
 ### Example chat in the phone (new, 2026-12-10, needs approval)
 
-- Header: Dr Bello, Verified psychologist
+- Header: Dr Bello, Verified
 - Card: Video session, Confirmed, Thursday, 4:00 pm WAT
 - Dr Bello: Hi Tolu, I'm Dr Bello. I've seen your booking for Thursday.
 - Dr Bello: Is there anything you'd like me to know before we meet?

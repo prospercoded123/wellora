@@ -15,7 +15,7 @@ export default function LaptopCall({ photo }: { photo: string }) {
     >
       <div aria-hidden="true">
         {/* Lid */}
-        <div className="relative mx-auto w-[88%] rounded-t-[18px] rounded-b-[6px] bg-ink p-[2.2%] ring-1 ring-on-ink/25 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
+        <div className="relative mx-auto w-[90%] rounded-t-[18px] rounded-b-[6px] bg-ink p-[2.2%] ring-1 ring-on-ink/25 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
           <span className="absolute left-1/2 top-[0.9%] size-[5px] -translate-x-1/2 rounded-full bg-on-ink-line" />
           {/* Screen */}
           <div className="relative aspect-[16/10] overflow-hidden rounded-[6px] bg-muted">
@@ -28,7 +28,7 @@ export default function LaptopCall({ photo }: { photo: string }) {
             </span>
 
             {/* Name */}
-            <span className="absolute bottom-[4%] left-[3%] hidden items-center gap-1.5 sm:flex rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-on-ink backdrop-blur-sm">
+            <span className="absolute left-[3%] top-[14%] hidden items-center gap-1.5 sm:flex rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-medium text-on-ink backdrop-blur-sm">
               Dr Bello
               <span className="grid size-3 place-items-center rounded-full bg-accent text-white">
                 <CheckIcon size={8} weight="bold" />

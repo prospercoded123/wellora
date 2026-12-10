@@ -101,17 +101,23 @@ export default function Hero() {
           <div className="relative grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {/* Illustration card */}
             <Glass tone="clear">
-              <div className="flex h-full w-full flex-col items-center justify-between gap-8 px-5 pb-8 pt-10 sm:px-8">
+              <div className="flex h-full w-full flex-col items-center gap-6 px-5 pb-8 pt-9 sm:px-4">
+                <div className="text-center">
+                  <h2 className="text-[22px] font-normal leading-tight text-on-ink md:text-[26px]">Meet your practitioner on video</h2>
+                  <p className="mx-auto mt-2 max-w-[42ch] text-[15px] leading-relaxed text-on-ink-muted md:text-[16px]">
+                    Join from your laptop or phone at the time you booked. Wellora doesn't record sessions.
+                  </p>
+                </div>
                 <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
                   Find a practitioner
                 </RaisedButton>
                 {/* A live session on a laptop, with a small illustration on each side */}
-                <div className="my-auto grid w-full grid-cols-2 items-end gap-x-4 gap-y-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,4.2fr)_minmax(0,1fr)] sm:gap-x-0">
-                  <div className="col-span-2 sm:order-2 sm:col-span-1">
+                <div className="mt-auto grid w-full grid-cols-1 items-end sm:grid-cols-[minmax(0,0.3fr)_minmax(0,5fr)_minmax(0,0.3fr)]">
+                  <div className="sm:order-2">
                     <LaptopCall photo={practitionerPhoto} />
                   </div>
-                  <img src={heroIllustration} alt="" className="relative z-[1] w-full sm:order-1 sm:mr-[-30%] sm:w-[130%] sm:max-w-none" width={700} height={412} />
-                  <img src={videoIllustration} alt="" className="relative z-[1] w-full sm:order-3 sm:ml-[-30%] sm:w-[130%] sm:max-w-none" width={700} height={443} />
+                  <img src={heroIllustration} alt="" className="relative z-[1] hidden sm:order-1 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[10%]" width={700} height={412} />
+                  <img src={videoIllustration} alt="" className="relative z-[1] hidden sm:order-3 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[61%]" width={700} height={443} />
                 </div>
               </div>
             </Glass>
@@ -119,7 +125,7 @@ export default function Hero() {
             {/* Phone card */}
             <Glass tone="clear">
               <div className="flex h-full w-full items-center justify-center px-6 py-8">
-                <PhoneChat />
+                <PhoneChat avatar={practitionerPhoto} />
               </div>
             </Glass>
           </div>
