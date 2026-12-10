@@ -49,6 +49,7 @@ Last updated: 10 December 2026. This file is updated in every phase.
 | <a id="a-42"></a>A-42 | Paystack transfers cost ₦10–50 each, plus ₦50 stamp duty on ₦10,000 or more (from 18 Feb 2026) | Verified | [Transfers pricing](https://support.paystack.com/en/articles/2130370), [stamp duty](https://support.paystack.com/en/articles/7573314) | 2026-12-08 |
 | <a id="a-43"></a>A-43 | Holding customer funds ourselves (our own wallet) likely needs a Central Bank of Nigeria licence | Verified (secondary sources) | [PwC on CBN circular](https://www.pwc.com/ng/en/assets/pdf/cbn-circular-payment-service-providers.pdf), [Nairametrics](https://nairametrics.com/2020/12/11/cbn-approves-new-license-categorizations-for-payment-systems/) | 2026-12-08 |
 | <a id="a-44"></a>A-44 | Paystack Transfers are only for registered businesses; automated and bulk transfers need transfer OTP disabled (a two-step change confirmed by the owner); a transfer approval URL can check each transfer | Verified | [Transfers](https://support.paystack.com/en/articles/2132866), [transfer approval](https://paystack.com/docs/v2/disbursements/transfers/transfer-approval) | 2026-12-08 |
+| <a id="a-45"></a>A-45 | Termii SMS to Nigeria costs about $0.011 per message, more on the DND route | Unverified (third-party figure; official rate not published) | [sent.dm](https://www.sent.dm/en/resources/sms-pricing/nigeria-sms-pricing) | 2026-12-10 |
 | <a id="a-24"></a>A-24 | Railway provides daily Postgres backups suitable for a 14-day retention | Unverified | Check Railway backup docs during M1 | — |
 
 ## Risk register
@@ -100,6 +101,7 @@ Last updated: 10 December 2026. This file is updated in every phase.
 | <a id="q-17"></a>Q-17 | How does Paystack report decline reasons and pending states for charge-authorization calls, and does it send a dispute webhook? | Retry table and dispute handling ([FR-73](03-requirements.md#fr-73), [FR-76](03-requirements.md#fr-76)) | Engineering: Paystack docs and test mode | Before M7-T3 |
 | <a id="q-18"></a>Q-18 | Does Paystack's 60-day transfer rule for manual-payout balances apply in Nigeria, and is there a limit on how long a payment can stay in the balance? | Our longest hold is ~40 days ([DR-10](02-tech-stack.md#dr-10-practitioner-payouts)) | Product lead: Paystack support | Before [M13-T0](05-delivery-plan.md#m13-t0) |
 | <a id="q-19"></a>Q-19 | Are a 3-day refund window and a ₦5,000 minimum payout the right defaults? | Practitioner cash flow vs refund protection | Business owner + pilot practitioners | Before M13-T6 |
+| <a id="q-20"></a>Q-20 | Should closing a chat also stop the client from booking that practitioner again, and should the client be told why? | [FR-87](03-requirements.md#fr-87) | Clinical governance lead | Before M6-T8 |
 
 ## Sources
 

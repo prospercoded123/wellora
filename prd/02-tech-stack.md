@@ -2,6 +2,8 @@
 
 Approved by user: **core stack, Paystack, Daily and phased scope on 8 December 2026; NestJS and Firebase Authentication on 10 December 2026** | Prices checked: 8 December 2026
 
+Added 10 December 2026, **awaiting approval:** Flutterwave as a planned payment fallback ([DR-4](#dr-4-payment-provider)), SMS through Termii with a planned fallback ([DR-11](#dr-11-sms-provider)), voice notes in chat ([DR-2](#dr-2-self-hosted-chat-on-socketio)).
+
 **Constraints that shape every choice:** a small team (2–4 developers), TypeScript end to end, a pilot-ready MVP in about 2–3 months, and under $100/month for infrastructure at pilot scale. So the stack favours managed services, one language, one hosting platform and free tiers, without locking sensitive data into vendors we can't leave.
 
 ## Core stack
@@ -59,14 +61,17 @@ Sessions run **inside Wellora** using the provider's SDK. Phase 1 embeds the pro
 | Option | Pricing (checked 8 Dec 2026) | Fit | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- |
 | **Paystack (recommended)** | Local cards 1.5% + ₦100, capped at ₦2,000 (₦100 waived under ₦2,500); international 3.9% + ₦100; no monthly fee; transfers ₦10–50 each plus ₦50 stamp duty on ₦10,000 or more | Card checkout; reusable card authorization for monthly charges; refunds API; manual payouts keep collections in Wellora's balance; Transfers API pays practitioners | Transfers need a registered business, manual payouts switched on and transfer OTP disabled ([DR-10](#dr-10-practitioner-payouts)); card is the only reusable method (bank direct debit is a separate mandate flow) | [pricing](https://support.paystack.com/hc/en-us/articles/360009881920), [transfers](https://support.paystack.com/en/articles/2132866), [recurring](https://paystack.com/docs/payments/recurring-charges) |
-| Flutterwave | Reported 2% local (1.4% + 0.6% platform fee); sources disagree on a ₦2,000 cap | Recurring charges and transfers exist | Pricing conflicting across sources ([A-13](06-assumptions-risks-questions.md#a-13)); generally higher than Paystack locally | [comparison](https://kolonell.com/en/blog/paystack-vs-flutterwave-pricing-nigeria-2026) |
+| Flutterwave (planned fallback, not built for the MVP) | Reported 2% local (1.4% + 0.6% platform fee); sources disagree on a ₦2,000 cap | Recurring charges and transfers exist | Pricing conflicting across sources ([A-13](06-assumptions-risks-questions.md#a-13)); generally higher than Paystack locally | [comparison](https://kolonell.com/en/blog/paystack-vs-flutterwave-pricing-nigeria-2026) |
 
 ### Other services
 
 | Service | Purpose | Pricing (checked 8 Dec 2026) | Limits | Caveats | Source |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | Gmail SMTP | Transactional email through the selected Google account | Depends on account type | Daily quota and SMTP access vary by account; verify before launch | Use a configured daily attempt limit below the account quota; switch to a transactional provider if volume or deliverability requires it | [Gmail SMTP setup](https://support.google.com/a/answer/176600) |
-| Railway Storage Buckets | Practitioner documents, certificates | $0.015 per GB-month; bucket egress and S3 API operations free; uploads from our services count as service egress ($0.05/GB) | Region chosen per bucket | — | Server-side encryption, versioning, object lock and lifecycle rules not yet supported | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) |
+| Resend (proposed alternative; awaiting approval) | Transactional email (verification, receipts, reminders) | Free 3,000/month, max 100/day; $20/month for 50,000 | 100/day cap on free | Gmail SMTP remains the current provider; confirm pricing and deliverability before switching ([A-14](06-assumptions-risks-questions.md#a-14)) | [comparison](https://dev.to/devtoolpicks/resend-vs-postmark-vs-mailgun-for-solo-developers-in-2026-5gfl) |
+| Termii (proposed; awaiting approval) | Transactional SMS: booking confirmations, reminders, cancellations, failed charges, phone verification codes | About $0.011 per SMS in Nigeria (third-party figure; DND route costs more) | Sender ID must be registered; DND numbers need the transactional route | Official rate not published; confirm in the dashboard ([A-45](06-assumptions-risks-questions.md#a-45)) | [sent.dm](https://www.sent.dm/en/resources/sms-pricing/nigeria-sms-pricing) |
+| Africa's Talking (planned SMS fallback) | Same as Termii | Not published for Nigeria; check the dashboard | Free sender ID in Nigeria, about one working day to set up | Not built for the MVP | [sender ID](https://help.africastalking.com/en/articles/2257657-how-do-i-get-a-sender-id-in-nigeria) |
+| Railway Storage Buckets | Practitioner documents and certificates; chat voice notes proposed pending approval | $0.015 per GB-month; bucket egress and S3 API operations free; uploads from our services count as service egress ($0.05/GB) | Region chosen per bucket | — | Server-side encryption, versioning, object lock and lifecycle rules not yet supported | [docs](https://docs.railway.com/storage-buckets), [billing](https://docs.railway.com/storage-buckets/billing) |
 | Railway | Hosting web, API, Postgres | Pro $20/month per workspace incl. $20 usage credit; RAM about $10/GB-month, CPU about $20/vCPU-month | Regions: US West, US East, EU West (Amsterdam), Singapore | No African region ([A-15](06-assumptions-risks-questions.md#a-15)) | [plans](https://docs.railway.com/pricing/plans), [regions](https://docs.railway.com/deployments/regions) |
 | Sentry | Error tracking | Free developer tier | Event quota on free tier | Free tier limits not re-verified ([A-16](06-assumptions-risks-questions.md#a-16)) | sentry.io/pricing |
 | PostHog | Product analytics | Free tier, EU cloud | Monthly event quota | Must exclude sensitive fields; free-tier limits not re-verified ([A-16](06-assumptions-risks-questions.md#a-16)) | posthog.com/pricing |
@@ -87,6 +92,7 @@ Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; 
 - **Context:** text-only chat between a client and their booked practitioner; history kept until the client deletes their account.
 - **Options:** Socket.IO on our API; Ably; Pusher (free tier: 100 concurrent connections).
 - **Decision (approved):** Socket.IO, messages stored in Postgres.
+- **Voice notes (added 10 December 2026, awaiting approval):** recorded in the browser (MediaRecorder, Opus), uploaded to the private storage bucket by presigned URL, and sent as a message that points to the file. Played back through short-lived presigned URLs. Never transcribed.
 - **Consequences:** no vendor sees chat content and no per-message cost. We own reconnection and delivery logic (Socket.IO handles most of it). Running more than one API instance later needs the Socket.IO Redis adapter, using the Redis we already run.
 
 ### DR-3: Video provider
@@ -100,6 +106,7 @@ Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; 
 - **Options:** Paystack, Flutterwave.
 - **Decision (approved):** Paystack. All payments land in Wellora's Paystack balance; monthly charges use the saved card (charge authorization) on our own schedule; practitioners are paid from the balance by Paystack Transfers ([DR-10](#dr-10-practitioner-payouts)). No subaccounts or split payments.
 - **Consequences:** practitioner payouts are held and released by Wellora's rules (see [DR-10](#dr-10-practitioner-payouts)). We store only Paystack authorization codes, never card data. A `PaymentProvider` interface keeps Flutterwave possible later.
+- **Fallback (planned, not in the MVP):** Flutterwave is the second payment provider. The MVP builds only the Paystack adapter, but nothing outside the adapter may depend on Paystack-specific fields: booking, refund and ledger code use our own payment IDs and statuses. Switching means a Flutterwave adapter, its webhook receiver and reconciliation. Payouts stay on Paystack ([DR-10](#dr-10-practitioner-payouts)), since they are paid from the Paystack balance; a Flutterwave payout path would need its own balance and is out of scope.
 
 ### DR-5: Firebase Authentication
 - **Context:** the existing NestJS API already verifies Firebase ID tokens; user profiles, roles and consent records belong in Wellora's PostgreSQL database.
@@ -156,6 +163,13 @@ Status: DR-1 and DR-5 were updated to the user's decisions on 10 December 2026; 
   - **Accounting:** Wellora receives the full session price, not just its commission; check VAT and reporting with an accountant.
   - A transfer can't be pulled back; a refund after payout becomes an amount the practitioner owes, deducted from their next payout.
 
+### DR-11: SMS provider
+- **Context:** email alone misses clients who don't check it; session reminders and failed-charge notices need to reach a phone. Nigerian numbers on Do Not Disturb only get SMS through a transactional route.
+- **Options:** Termii, Africa's Talking, Twilio, local bulk SMS resellers.
+- **Decision (proposed, awaiting approval):** Termii for the MVP, behind an `SmsProvider` interface. Africa's Talking is the planned fallback; it isn't built for the MVP.
+- **Rules:** SMS is opt-in and needs a verified phone number. No SMS names the practitioner, the service or anything about health; each one says only what happened and asks the person to open Wellora. Email and in-app notifications still go out, so a failed SMS never loses a notice.
+- **Consequences:** a new sender ID and a phone number per user. A second adapter can be added without touching notification logic.
+
 ## Estimated running cost
 
 Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x = 1,500 sessions/month.
@@ -165,6 +179,8 @@ Monthly, in USD. Assumptions: pilot = 15 practitioners, 150 sessions/month; 10x 
 | Railway Pro (web, API, Postgres) | $20–35 | $60–100 | $20 plan fee includes $20 usage |
 | Daily video | $0–20 | ~$560 | 15,000 vs 150,000 participant-minutes; 10k free |
 | Gmail SMTP | Depends on Google account | Depends on Google account | Quotas vary; set and monitor a conservative per-day attempt limit |
+| Resend (proposed alternative) | $0 | $20 | Free until >100 emails/day; awaiting approval |
+| Termii SMS | ~$5–10 | ~$50–80 | About 3 SMS per session at ~$0.011 each, plus verification codes ([A-45](06-assumptions-risks-questions.md#a-45)) |
 | Railway Storage Buckets | ~$0 | $0–1 | A few GB at most |
 | Railway Redis (jobs, cache) | ~$3–10 | ~$10–20 | Small instance plus a persistent volume; usage-priced |
 | Practitioner payout transfers | ~₦60–100 per payout | same | ₦10–50 Paystack fee + ₦50 stamp duty on ₦10,000 or more; paid by Wellora |

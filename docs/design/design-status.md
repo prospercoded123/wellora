@@ -1,22 +1,23 @@
 # Design status
 
-Current stage: 4c Direction (revising from owner inspiration: Headspace + One Thing at a Time)
-Next action: update the design-system page to the new style (Nunito, block palette, tiles, illustrations), then ask for approval
-Waiting on you: any illustration to redo
+Current stage: 6 Build (home page)
+Next action: owner reviews the header and hero in frontend/ (npm run dev), then the verification section
+Waiting on you: review of header and hero, the new hero copy (button, example chat); "Meet some practitioners" now or after pilot
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
 
 | # | Stage | Status | Output | Approved on |
 |---|---|---|---|---|
+| Header and hero | needs review (new lines) | waiting | rough pass only |
 | 1 | Idea | done | Scope: all surfaces (public site, client app, practitioner portal, admin). Tone: warm and calm, clear consent | 2026-12-09 |
 | 2 | Brief or PRD | done (PRD exists) | prd/ | |
 | 3 | Copy (stop) | done | docs/design/copy/ (public 12, client 11, practitioner 4, admin 1, emails 1, legal 1) | 2026-12-09 |
 | 4a | Competitor references | done | docs/design/references/teardown.md (behaviours only, by owner's choice) | 2026-12-09 |
 | 4b | Your inspiration (stop) | done | docs/design/references/user/ | |
 | 4c | Direction (stop) | waiting (revising) | combined system recorded in docs/design/design.md | 2026-12-10 |
-| 5 | Design system (stop) | waiting | docs/design/design.md, design-system page | |
-| 6 | Build | todo | see below | |
+| 5 | Design system (stop) | done | docs/design/design.md, design-system page | 2026-12-10 |
+| 6 | Build | doing | see below | |
 | 7 | Mobile | todo | see below | |
 | 8 | Check | todo | findings left | |
 
@@ -26,7 +27,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 
 ## Decisions and changes
 - 2026-12-09: Mode = full workflow. `frontend/` is empty, no design.md or tokens. Stack per PRD: Next.js App Router, Tailwind, shadcn/ui.
-- 2026-12-09: Brand is Wellora. PRD renamed from Eunoia. Docs architecture diagrams still say Eunoia.
+- 2026-12-09: Brand is Wellora. PRD renamed from Eunoia. Architecture diagrams renamed to Wellora on 2026-12-10.
 - 2026-12-09: Scope is all surfaces, built one section or screen at a time, public site first. Tone: warm and calm with clear, plain-language consent (health data, video, chat, payments).
 - 2026-12-09: Voice = mix of Steady Guide and Everyday Naija. Home and marketing get a light Naija touch, labels and emails stay plain (Steady Guide), policy pages are formal. Skill at .agents/skills/wellora-language, linked in .claude/skills. Pidgin lines provisional.
 - 2026-12-09: Public copy treated as approved when the user said to move on; all other copy drafted. Placeholders in {braces} and several claims are flagged in each file's notes for legal, clinical and product checks.
@@ -43,3 +44,19 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-10: Heading and body font: Nunito (owner). Colour jobs accepted: sky = hero and closing block, aqua = explaining blocks, mint = verification only, lime = privacy and safety, #0055AA = buttons and links, ink = text, white = app surfaces.
 - 2026-12-10: Copy change: hero main action becomes the self-selection question "What would you like to talk about?" with six tiles (from client/02-preferences); "Find a practitioner" becomes a text link under them. Update copy/public/02-hero.md when the hero is built. design.md revised for Nunito, block palette, radii and hero.
 - 2026-12-10: Illustration style A chosen. Seven illustrations generated and made transparent (hero, how it works, verification, privacy, closing, two empty states); preview in previews/illustrations.html. Privacy regenerated once to remove off-palette beige.
+- 2026-12-10: Owner accepted inspiration guide 2 as the home page structure (guide 1 kept); section layouts to come from the owner during the build. Copy updated: public/02-hero (question and tiles), 05-services (Who you can see), 10-final-cta (Naija line moved here), new 13-for-practitioners. design-system.html moved to Nunito, block colours, tiles and illustrations; illustrations trimmed of empty margins. Checked at 1440px and 375px, no sideways scroll.
+- 2026-12-10: Design-system page approved by the owner. Owner supplied hero layout sketch and SlicedWaves (React Bits) background reference; saved in references/user/ with notes. Pill nav effect wanted for the header.
+- 2026-12-10: Frontend set up in frontend/ as Vite + React + TypeScript + Tailwind v4 (owner: React, not Next.js; repo uses frontend/ and backend/ with npm, not the PRD's pnpm apps/web). Tokens in frontend/src/index.css. Phosphor icons, Nunito via @fontsource.
+- 2026-12-10: Hero built from the owner's sketch. Hero is an ink block (new token --block-ink) so the SlicedWaves glow reads; waves recoloured sky, aqua, lime. Header uses a notched pill nav from the owner's reference. Illustration card gets "Find a practitioner" in place of the sketch's "Try Now" (approved label). Phone shows an example chat drawn in code. Checked at 1440px and 375px, no sideways scroll.
+- 2026-12-10: Owner revisions to header and hero: hero is full-bleed (no radius, no inset; overrides the inset-block rule for the hero only). Header smaller (wordmark 19px, Log in and crisis button 14px). Nav bar hugs its links and sits centred; the notch cuts into the bar end for the first and last items. Active pill is --brand with white text (owner wanted white; white on sky is 2.41:1, on brand 7.29:1). Full nav from 1024px (crisis button is icon-only below 1150px); menu button below 1024px.
+- 2026-12-10: Log in moved from the header to a secondary outline button (sign-in icon) under the hero subtitle (owner). Still in the mobile menu. Wave area made taller (600px) so heading, subtitle and button sit between the ribbons.
+- 2026-12-10: Buttons fully rounded (pill) via --radius-btn 9999px (owner); inputs stay 12px. Crisis button narrowed (13.5px text, tighter padding).
+- 2026-12-10: Hero cards moved from sky and aqua blocks to glass (owner). Reusable Glass component wraps React Bits GlassSurface (from frontend/temp/glass-surface.txt); soft sky, aqua and lime glows behind the cards give the glass something to bend (gradient exception, hero only). Phone frame got a faint rim so it reads on glass. Open: illustration white fringe shows on dark; re-cut hero.png or make a dark-ready version.
+- 2026-12-10: Performance fix: glass refraction plus the animated waves dropped the hero to ~11 fps (measured). Glass is now frosted by default (60 fps); refraction is opt-in via `refract` and documented as unsafe near animation.
+- 2026-12-10: Owner wants one realistic human in the hero (like Headspace's man in a phone): exception to "no realistic people" for the hero laptop only. Generated a fictional Nigerian woman psychologist (photos/practitioner-call.png); laptop and call controls drawn in code (LaptopCall). The armchairs illustration sits beside the laptop. Illustration video-session-therapist.png generated and kept spare. hero.png re-cleaned (white fringe removed). Images served as WebP (805 KB down to 55 KB and 60 KB).
+- 2026-12-10: Hero card layout: laptop in the centre, armchairs illustration small on the left, practitioner-on-a-call illustration small on the right, both tucked against the laptop base. On phones the laptop sits above the two illustrations side by side.
+- 2026-12-10: Video card gets a heading and line (copy/public/02-hero.md, needs approval). Laptop larger; illustrations overlap its sides; illustrations hidden on phones.
+- 2026-12-10: Phone redrawn in a dark app theme (ink screen, titanium frame, side buttons, status icons, photo avatar with online dot, read ticks); words unchanged. Laptop enlarged again (~90% of the card).
+- 2026-12-10: Dark-theme illustrations generated for the dark hero (hero-dark, video-session-dark): luminous sky/aqua characters, mid-teal furniture, nothing white. Light versions kept for light surfaces. Open question: is the whole site going dark? design.md still describes a white page with colour blocks.
+- 2026-12-10: Dark versions made for all illustrations (verification, privacy, closing-welcome, how-it-works-video, talking-armchairs, empty-sessions, empty-messages), originals in source/. Light set kept.
+- 2026-12-10: Owner logos added. Header shows the white W + "ellora" wordmark (26px tall); favicon is the blue W.

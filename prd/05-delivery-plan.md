@@ -97,6 +97,7 @@ Acceptance: audit rows can't be updated or deleted through the app.
 - [ ] M1-T8.2 Notification bell UI (frontend-owned)
 - [x] M1-T8.3 BullMQ on Redis, retries, configurable daily attempt cap and 80% warning ([UP-29](04-architecture.md#up-29))
 - [x] M1-T8.4 Fixed notification templates prevent health or message content from being passed into email notifications ([FR-52](03-requirements.md#fr-52))
+- [ ] M1-T8.5 Proposed `SmsProvider` interface + Termii adapter; phone verification by one-time code and SMS opt-in; email and in-app still send when SMS fails ([FR-89](03-requirements.md#fr-89), [UP-64](04-architecture.md#up-64)). Awaiting approval.
 Acceptance: a failed send retries and is visible in job metrics.
 
 <a id="m1-t9"></a>
@@ -375,13 +376,13 @@ Acceptance: same join, token and attendance behaviour as M5-T2; no regressions i
 ## Milestone M6: Chat
 
 **Goal:** clients and their practitioners can message each other safely.
-**Definition of done:** real-time text chat with offline delivery, safety notice, reporting, and deletion cascade.
+**Definition of done:** real-time text chat and voice notes with offline delivery, safety notice, reporting, practitioner close and reopen, and deletion cascade.
 **Depends on:** M1, M4 (bookings define who can chat).
-**Covers:** [FR-29](03-requirements.md#fr-29)–[FR-33](03-requirements.md#fr-33), [NFR-3](03-requirements.md#nfr-3), [UP-15](04-architecture.md#up-15), [UP-16](04-architecture.md#up-16), [UP-23](04-architecture.md#up-23)
+**Covers:** [FR-29](03-requirements.md#fr-29)–[FR-33](03-requirements.md#fr-33), [FR-87](03-requirements.md#fr-87), [FR-88](03-requirements.md#fr-88), [UP-65](04-architecture.md#up-65), [UP-66](04-architecture.md#up-66), [NFR-3](03-requirements.md#nfr-3), [UP-15](04-architecture.md#up-15), [UP-16](04-architecture.md#up-16), [UP-23](04-architecture.md#up-23)
 
 <a id="m6-t1"></a>
 ### M6-T1 Chat data model (S)
-- [ ] M6-T1.1 Conversation per client–practitioner pair, created on first booking
+- [ ] M6-T1.1 Conversation per client–practitioner pair, created when the first booking is paid; open or closed status
 - [ ] M6-T1.2 Messages with unique client message ID; read receipts
 Acceptance: [FR-29](03-requirements.md#fr-29) criteria pass.
 
@@ -414,7 +415,21 @@ Acceptance: [FR-32](03-requirements.md#fr-32) criteria pass; admins can't open u
 <a id="m6-t6"></a>
 ### M6-T6 Chat deletion cascade (S)
 - [ ] M6-T6.1 Register chat deletion in the account deletion job ([M1-T11](#m1-t11))
-Acceptance: after client deletion, their messages are gone for both sides.
+Acceptance: after client deletion, their messages and voice note files are gone for both sides.
+
+<a id="m6-t7"></a>
+### M6-T7 Voice notes (M)
+- [ ] M6-T7.1 Record in the browser (MediaRecorder, Opus), 2-minute limit, preview before sending
+- [ ] M6-T7.2 Presigned upload to the private bucket; send only after the file is confirmed ([UP-65](04-architecture.md#up-65))
+- [ ] M6-T7.3 Playback through short-lived links; include voice files in reporting and the deletion cascade
+Acceptance: [FR-88](03-requirements.md#fr-88) criteria pass; a voice note sent on a throttled connection arrives once.
+
+<a id="m6-t8"></a>
+### M6-T8 Practitioner close and reopen (S)
+- [ ] M6-T8.1 Close and reopen endpoints for the practitioner only; audited; `conversation:updated` to both sides
+- [ ] M6-T8.2 API rejects sends to a closed conversation in the same transaction as the insert ([UP-66](04-architecture.md#up-66))
+- [ ] M6-T8.3 Closed state in the chat UI for both sides; history stays readable
+Acceptance: [FR-87](03-requirements.md#fr-87) criteria pass; a client can't send to a closed chat by calling the API directly (test).
 
 ---
 

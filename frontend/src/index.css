@@ -1,0 +1,259 @@
+@import "tailwindcss";
+
+/* Tokens from docs/design/design.md. Change them there first. */
+:root {
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+  --muted: #F6F8FA;
+  --border: #DDE3E9;
+  --foreground: #14202E;
+  --muted-foreground: #4A5A6A;
+  --subtle: #5F6B78;
+  --brand: #0055AA;
+  --brand-hover: #00468C;
+  --brand-foreground: #FFFFFF;
+  --brand-tint: #EAF1FA;
+  --accent: #00742A;
+  --accent-hover: #005E22;
+  --accent-tint: #EAF6EC;
+  --status-success: #00742A;
+  --status-warning: #8A5300;
+  --status-danger: #B3261E;
+  --status-danger-tint: #FCEEEC;
+  --block-sky: #30AFFF;
+  --block-aqua: #92EEFF;
+  --block-mint: #C4F7CA;
+  --block-lime: #D8FFC5;
+  /* Hero only (2026-12-10): ink block so the SlicedWaves light reads. White text allowed on it. */
+  --block-ink: #14202E;
+  --on-ink: #FFFFFF;
+  --on-ink-muted: #C9D3DE;
+  --on-ink-line: #3A4A5C;
+  /* Raised button (2026-12-10): lighter blue for the top of the bevel gradient. */
+  --brand-highlight: #2A7AD0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-sky: var(--block-sky);
+  --color-aqua: var(--block-aqua);
+  --color-mint: var(--block-mint);
+  --color-lime: var(--block-lime);
+  --color-ink: var(--block-ink);
+  --color-on-ink: var(--on-ink);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-on-ink-line: var(--on-ink-line);
+
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+
+  --radius-btn: 9999px; /* fully rounded buttons (owner, 2026-12-10) */
+  --radius-input: 12px;
+  --radius-tile: 20px;
+  --radius-card: 20px;
+  --radius-block: 32px;
+
+  --text-display: 52px;
+  --text-display--line-height: 1.1;
+  --text-h2: 30px;
+  --text-h3: 20px;
+  --text-body: 17px;
+  --text-body--line-height: 1.6;
+  --text-small: 14px;
+  --text-caption: 12px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--block-sky);
+    outline-offset: 3px;
+  }
+}
+
+/* Mobile sizes (design.md): set per element with md: variants, since @theme values are inlined. */
+
+/*
+ * Raised: the one surface treatment for buttons, tiles and the header nav (owner, 2026-12-10).
+ * A quiet skeuomorphic look: soft top-lit gradient, thin highlight on the top edge, small shadow.
+ * `.raised` is blue (actions, the active nav pill); `.raised-light` is white (tiles at rest).
+ */
+:root {
+  --raised-fill: linear-gradient(180deg, var(--brand-highlight) -40%, var(--brand) 60%);
+  --raised-fill-light: linear-gradient(180deg, var(--on-ink) 0%, var(--muted) 100%);
+  --raised-highlight: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  --raised-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.raised {
+  background: var(--raised-fill);
+  box-shadow: var(--raised-highlight), var(--raised-shadow);
+}
+.raised-light {
+  background: var(--raised-fill-light);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--raised-shadow);
+}
+
+/* Raised button: blue pill for actions. */
+.raised-btn {
+  border-radius: var(--radius-btn);
+  transition: filter 180ms ease-out;
+}
+.raised-btn:hover {
+  filter: brightness(1.06);
+}
+.raised-btn:active {
+  filter: brightness(0.96);
+}
+
+/*
+ * Named effect: Pill fill (after React Bits PillNav, hoverEffect "fill").
+ * On a white raised tile, a blue raised circle grows from the bottom centre while the label
+ * rolls up and a white copy rolls in from below. Grows in 550ms, shrinks back in 360ms.
+ * Markup: <a class="raised-light pill-fill"><span class="pill-label" data-label="Stress">Stress</span></a>
+ */
+.pill-fill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.pill-fill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--raised-fill);
+  box-shadow: var(--raised-highlight);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: -1;
+}
+/* Both labels fill the tile, so a 100% roll clears it fully. */
+.pill-fill .pill-label,
+.pill-fill::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: inherit;
+}
+.pill-fill .pill-label {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-fill::after {
+  content: attr(data-label);
+  content: attr(data-label) / ""; /* decorative copy: screen readers skip it */
+  color: var(--brand-foreground);
+  transform: translateY(100%);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.pill-fill:hover::before,
+.pill-fill:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
+  transition-duration: 550ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-fill:hover .pill-label,
+.pill-fill:focus-visible .pill-label {
+  transform: translateY(-100%);
+  transition-duration: 500ms;
+}
+.pill-fill:hover::after,
+.pill-fill:focus-visible::after {
+  transform: translateY(0);
+  transition-duration: 500ms;
+}
+
+/* Named effect: Chat replay (PhoneChat). Bubbles pop in from their tail corner, dots bounce, caret blinks. */
+@keyframes chat-bubble-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.chat-bubble-in {
+  animation: chat-bubble-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes typing-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.typing-dot {
+  animation: typing-dot 1s ease-in-out infinite;
+}
+@keyframes caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+.caret-blink {
+  animation: caret-blink 1s steps(1) infinite;
+}
+
+/*
+ * Named effect: Tile drift. On phones the topic tiles sit on one line that drifts left forever,
+ * slowly. Pauses while a finger or pointer is on it or a tile has focus. Ends fade out.
+ * Under reduced motion it stops and becomes a normal swipeable row.
+ */
+@keyframes tile-drift {
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 639px) {
+  .tile-drift {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .tile-drift-track {
+    animation: tile-drift 40s linear infinite;
+  }
+  .tile-drift:hover .tile-drift-track,
+  .tile-drift:active .tile-drift-track,
+  .tile-drift:focus-within .tile-drift-track {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .tile-drift {
+    overflow-x: auto;
+    padding-inline: 20px;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .tile-drift-track {
+    animation: none;
+  }
+  .tile-drift-copy {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

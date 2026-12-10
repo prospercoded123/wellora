@@ -26,7 +26,9 @@ flowchart LR
     FB["Firebase Authentication"]
     PS["Paystack"]
     DY["Daily"]
-    RS["Gmail SMTP"]
+    GS["Gmail SMTP (current)"]
+    RS["Resend (proposed alternative; awaiting approval)"]
+    TM["Termii SMS (proposed; awaiting approval)"]
     R2["Railway Storage Bucket"]
     SE["Sentry / PostHog"]
     AI["OpenRouter (LLM)"]
@@ -54,7 +56,9 @@ flowchart LR
   C -->|"video call (Daily SDK in web app)"| DY
   P -->|"video call (Daily SDK in web app)"| DY
   WRK -->|"monthly charges"| PS
-  WRK -->|"emails"| RS
+  WRK -->|"queued email"| GS
+  WRK -.->|"proposed alternative"| RS
+  WRK -.->|"proposed SMS"| TM
   API -->|"presigned URLs"| R2
   C -->|"upload/download via presigned URL"| R2
   P -->|"upload/download via presigned URL"| R2
@@ -73,10 +77,12 @@ flowchart LR
 | Worker | Scheduled and retried jobs: reminders, monthly charges, payment reconciliation, licence expiry, attendance fallback, deletion | Same codebase as the API, separate process; every job is idempotent |
 | PostgreSQL | System of record, including the job outbox table | Accessed only by API and worker; always wins over the cache |
 | Redis | BullMQ job queue, short-lived cache (directory, slot lists), rate-limit counters; later the Socket.IO adapter | `noeviction` with persistence; every cache key has an expiry time; memory alert at 70% |
-| Paystack | Card payments into Wellora's balance, saved-card charges, refunds, transfers to practitioners, transfer approval callbacks | Behind `PaymentProvider` and `PayoutProvider` interfaces |
+| Paystack | Card payments into Wellora's balance, saved-card charges, refunds, transfers to practitioners, transfer approval callbacks | Behind `PaymentProvider` and `PayoutProvider` interfaces; Flutterwave is the planned `PaymentProvider` fallback, not built for the MVP |
 | Daily | Video rooms, join tokens, attendance webhooks; call screen via Daily SDK inside the web app | Behind `VideoProvider` interface (server) and a `VideoCall` component (web) |
-| Gmail SMTP | Transactional email (temporary provider) | Behind `EmailProvider`; credentials are environment-only; send through Redis-backed queue with a configured daily attempt cap |
-| Storage bucket | Practitioner evidence documents and certificates (Railway Storage Bucket in beta; Google Cloud Storage from launch) | Private bucket behind a `FileStorage` interface; access only through short-lived presigned URLs |
+| Gmail SMTP | Current transactional email provider | Behind `EmailProvider`; credentials are environment-only; send through Redis-backed queue with a configured daily attempt cap |
+| Resend | Proposed email-provider alternative; awaiting approval | Behind `EmailProvider`; not the current provider |
+| Termii | Proposed transactional SMS and phone verification; awaiting approval | Behind `SmsProvider`; Africa's Talking is the planned fallback; no health or practitioner details in SMS |
+| Storage bucket | Practitioner evidence documents and certificates; chat voice notes proposed pending approval (Railway Storage Bucket in beta; Google Cloud Storage from launch) | Private bucket behind a `FileStorage` interface; access only through short-lived presigned URLs |
 | OpenRouter / Gemini | Language model for needs extraction and crisis check; embeddings for descriptions and practitioner profiles | Behind `LlmProvider` and `EmbeddingProvider`; called only after consent; zero-retention settings enforced in the adapter |
 
 ## Critical path views
@@ -88,7 +94,7 @@ The diagram above is the full map. The views below split it into the nine critic
 | [CP-1 Practitioner onboarding](#cp-1-practitioner-onboarding-and-verification) | FR-43, FR-45–FR-48 | Web, API, Postgres, Storage bucket, Paystack, Worker, Gmail SMTP |
 | [CP-2 Discover, book and pay](#cp-2-discover-book-and-pay) | FR-9–FR-15 | Web, API, Postgres, Paystack, Worker, Gmail SMTP |
 | [CP-3 Video session and attendance](#cp-3-video-session-and-attendance) | FR-24–FR-28 | Web (Daily SDK), API, Daily, Postgres, Worker |
-| [CP-4 Chat](#cp-4-chat) | FR-29–FR-33 | Web, API (Socket.IO), Postgres, Worker, Gmail SMTP |
+| [CP-4 Chat](#cp-4-chat) | FR-29–FR-33, FR-87, FR-88 (voice notes proposed pending approval) | Web, API (Socket.IO), Postgres, Worker, Gmail SMTP; Storage bucket for proposed voice notes |
 | [CP-5 Cancel and refund](#cp-5-cancel-and-refund) | FR-16, FR-17 | Web, API, Postgres, Paystack, Worker |
 | [CP-6 Monthly recurring charge](#cp-6-monthly-recurring-charge) | FR-19–FR-21 | Worker, Postgres, Paystack, Gmail SMTP |
 | [CP-7 Online test to certificate](#cp-7-online-test-to-certificate) | FR-35–FR-39 | Web, API, Postgres, Worker, Storage bucket |
@@ -220,7 +226,7 @@ sequenceDiagram
 
   Client->>Web: Type and send message
   Web->>API: message send with clientMessageId
-  API->>DB: Check they share a booking, save message, dedupe
+  API->>DB: Check they share a paid booking and the chat is open, save message, dedupe
   API-->>Web: message ack
   alt Practitioner online
     API-->>PW: message new
@@ -231,6 +237,10 @@ sequenceDiagram
   end
   Note over Web,API: If the connection drops, the web outbox retries until it gets an ack
 ```
+
+Voice notes: the web app asks the API for a presigned upload URL, uploads the recording to the storage bucket, then sends `message:send` with the file key and duration. The API checks the file exists and is within the size and length limit before saving.
+
+Closing a chat: the practitioner calls `POST /v1/conversations/:id/close`. The API marks it closed, audits it and emits `conversation:updated` to both sides. Later sends are rejected with `CONVERSATION_CLOSED`. Reopening works the same way.
 
 ### CP-5 Cancel and refund
 
@@ -579,13 +589,18 @@ erDiagram
     uuid id PK
     uuid client_id FK "unique together with practitioner"
     uuid practitioner_id FK
+    string status "open or closed"
+    timestamptz closed_at
   }
   MESSAGE {
     uuid id PK
     uuid conversation_id FK
     uuid sender_id FK
     uuid client_message_id UK "dedupes retries"
-    text body
+    string kind "text or voice"
+    text body "null for voice"
+    string audio_key "bucket key, voice only"
+    int audio_seconds "voice only"
     timestamptz read_at
   }
 ```
@@ -849,7 +864,7 @@ Backend implementation note: the logical `app_user` entity maps to the existing 
 | PaymentMethod | Owner and payment worker | Delete with account or when revoked/expired; retain no PAN/CVV |
 | EarningLedger, Payout, PayoutAllocation, PayoutPolicy | Practitioner (own balances/history); authorised admins | 6 years, anonymised as legally required; policy changes remain audited |
 | VideoRoom, AttendanceEvent, SessionOutcome | System; authorised admins | 1 year unless a dispute/legal hold requires preservation |
-| Conversation, Message, MessageReport | The two participants; admins only for reported messages | Delete chat content and reports with the client account, within 7 days |
+| Conversation, Message (including proposed voice note files), MessageReport | The two participants; admins only for reported messages | Delete chat content and reports with the client account, within 7 days |
 | TestAttempt, TestAnswer, TestConsent, Certificate | Client (answers/certificate); assigned psychologist (answers/score); admins via audited access | Delete with client account, within 7 days |
 | Review, ReviewReport, ReviewModerationEvent | Public as "Verified client"; admins moderate | Delete review text on account deletion; keep anonymised rating and moderation evidence only as required |
 | AI consent, usage, recommendation runs/reports | Client (own consent/results); authorised admins | Delete with client account; no raw description is stored |
@@ -869,8 +884,8 @@ Backend implementation note: the logical `app_user` entity maps to the existing 
 | Booking | `POST /v1/bookings` (hold slot, returns Paystack checkout URL) · `GET /v1/bookings` · `POST /v1/bookings/:id/cancel` · `POST /v1/bookings/:id/reschedule` · `GET /v1/bookings/:id/join` (returns room URL and personal token inside the window) |
 | Recurring | `POST /v1/schedules` · `PATCH /v1/schedules/:id` (pause, resume, change) · `DELETE /v1/schedules/:id` |
 | Refunds | `POST /v1/refund-requests` · `GET /v1/refund-requests` · admin `POST /v1/admin/refund-requests/:id/decision` |
-| Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` |
-| Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }`, `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses a Firebase ID token in the connection auth payload; each socket joins only rooms for its own conversations |
+| Chat (REST) | `GET /v1/conversations` · `GET /v1/conversations/:id/messages?before=` · proposed voice-note flow: `POST /v1/conversations/:id/voice-uploads` (presigned upload URL) · `GET /v1/messages/:id/audio` (short-lived playback URL) · practitioner `POST /v1/conversations/:id/close` and `/reopen` |
+| Chat (Socket.IO) | Client → server: `message:send { conversationId, clientMessageId, body }` or, if voice notes are approved, `{ conversationId, clientMessageId, audioKey, audioSeconds }`; `message:read`. Server → client: `message:new`, `message:ack { clientMessageId, id }`, `conversation:updated`. Socket auth uses a Firebase ID token in the connection auth payload; each socket joins only rooms for its own conversations |
 | Testing | `GET /v1/test-attempts/:id` · `PUT /v1/test-attempts/:id/answers/:questionId` · `POST /v1/test-attempts/:id/submit` · psychologist `GET /v1/practitioner/test-attempts/:id` (with score) · `POST /v1/practitioner/test-attempts/:id/complete` · `GET /v1/certificates/:id` |
 | Payouts | `GET /v1/practitioner/earnings` · `POST /v1/practitioner/payouts` (Idempotency-Key) · `PUT /v1/practitioner/payout-preferences` (weekly auto-payout) · admin `PUT /v1/admin/payout-settings` · `POST /webhooks/paystack/transfer-approval` (approve only ledger-matched transfers) · transfer success, failure and reversal webhooks |
 | Practitioner | `PATCH /v1/practitioner/profile` · `PUT /v1/practitioner/availability` · `POST /v1/practitioner/blocks` · `PUT /v1/practitioner/payout-account` · `GET /v1/practitioner/earnings` |
@@ -878,7 +893,7 @@ Backend implementation note: the logical `app_user` entity maps to the existing 
 | AI recommendations | `POST /v1/ai-consent` · `POST /v1/match` (description in, editable needs and results out; raw text discarded after the request) · `POST /v1/recommendations/:id/report` · admin `PUT /v1/admin/ai-settings` (kill switch) |
 | Admin | `POST /v1/admin/invitations` · `GET /v1/admin/practitioners/:id/verification` · `POST /v1/admin/practitioners/:id/decision` · `GET /v1/admin/reconciliation?date=` · `GET /v1/admin/audit-log` |
 | Webhooks in | `POST /webhooks/paystack`: verify `x-paystack-signature` (HMAC-SHA512 of raw body with secret key), then re-verify the transaction via Paystack's verify endpoint before acting · `POST /webhooks/daily`: verify Daily's webhook signature; dedupe on event type + session ID |
-| Outbound | Paystack: initialize transaction, charge authorization, refund, resolve account number, create transfer recipient, create transfer · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Gmail SMTP: send queued transactional email |
+| Outbound | Paystack: initialize transaction, charge authorization, refund, resolve account number, create transfer recipient, create transfer · Daily: create room (private, recording off, expiry), create meeting token (`exp`, `eject_at_token_exp`), get meeting participants (fallback) · Gmail SMTP: send queued transactional email · Proposed pending approval: Resend email and Termii SMS/one-time codes |
 
 **Job outbox rule:** any job that must not be lost (room creation, outcome check, reminders, monthly charge, refund) is written to an outbox table in the same Postgres transaction as the change that needs it. A relay moves outbox rows into BullMQ and marks them sent; BullMQ job IDs come from the outbox row, so a job pushed twice runs once.
 
@@ -950,6 +965,9 @@ Backend implementation note: the logical `app_user` entity maps to the existing 
 | <a id="up-60"></a>UP-60 | Payout webhook is lost | Payout stuck in processing | Worker re-checks processing payouts with Paystack after 1 hour; reconciliation flags mismatches | [M13-T5](05-delivery-plan.md#m13-t5) |
 | <a id="up-61"></a>UP-61 | Funds would be held longer than Paystack allows (bookings far ahead, monthly recurring) | Paystack may release or refuse holds | Keep at least one transfer every 60 days (weekly payouts do this) so the balance isn't auto-settled; confirm the Nigeria rule with Paystack ([Q-18](06-assumptions-risks-questions.md#q-18)); if a per-payment limit exists, charge recurring schedules every 2 weeks | [M13-T0](05-delivery-plan.md#m13-t0) |
 | <a id="up-62"></a>UP-62 | Admin changes the refund window or minimum while shares are in progress | Unfair or confusing changes | New settings apply only to sessions completed after the change; audited | [M13-T6](05-delivery-plan.md#m13-t6) |
+| <a id="up-64"></a>UP-64 | SMS provider is down or a number is on DND | Client misses a reminder | Transactional route for DND; email and in-app always sent too; failed SMS retried once, then logged | [M1-T8](05-delivery-plan.md#m1-t8) |
+| <a id="up-65"></a>UP-65 | Voice note upload fails or is cut off on a weak connection | Lost or broken message | Recording kept locally until the upload finishes; message sent only after the file is confirmed; retry from the outbox | [M6-T7](05-delivery-plan.md#m6-t7) |
+| <a id="up-66"></a>UP-66 | Client sends while the practitioner is closing the chat | Message slips through after close | The open check and the insert run in one transaction; a rejected message stays in the outbox marked "not sent" | [M6-T8](05-delivery-plan.md#m6-t8) |
 | <a id="up-63"></a>UP-63 | Release job runs twice or late | Share released twice or early | Release is idempotent per earning; job re-checks for open refund requests and reviews | [M13-T2](05-delivery-plan.md#m13-t2) |
 
 ## Security, privacy, and compliance
@@ -974,16 +992,16 @@ Backend implementation note: the logical `app_user` entity maps to the existing 
 
 | Data | Sensitivity | Where | Who can see |
 | :---- | :---- | :---- | :---- |
-| Chat messages | High (health) | Postgres | The two participants; admins only for reported messages |
+| Chat messages and voice notes | High (health) | Postgres; voice notes in the storage bucket | The two participants; admins only for reported messages |
 | Test answers and scores | High (health) | Postgres | Client (answers), psychologist (answers + score) |
 | Preferences (needs) | High (health) | Postgres | Client; used for ranking only |
 | Booking history | Medium (reveals care) | Postgres | Client, practitioner, admins |
 | Practitioner identity documents | High (identity) | Storage bucket (beta: Railway; launch: Google Cloud Storage, encrypted) | Practitioner, admins |
 | Client description for AI matching | High (health) | In memory during the request; sent to OpenRouter and Gemini | Client only; never stored unless the client saves it |
 | Payment references | Medium | Postgres | Admins; client sees own receipts. No card data ever stored |
-| Contact details | Medium | Postgres | Self, admins, practitioner sees client's name only |
+| Contact details (email, phone) | Medium | Postgres; phone also sent to Termii for SMS | Self, admins, practitioner sees client's name only |
 
-Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy notice, consent records, data protection impact assessment, cross-border transfer basis for Railway (EU), Daily, Resend, Sentry and PostHog, and NDPC registration if required.
+Pre-launch compliance items (from [GW-1](01-overview.md#groundwork)): privacy notice, consent records, data protection impact assessment, cross-border transfer basis for Railway (EU), Daily, Resend, Termii, Sentry and PostHog, and NDPC registration if required.
 
 ## Observability and operations
 

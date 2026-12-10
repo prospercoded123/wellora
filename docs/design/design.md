@@ -43,6 +43,11 @@ From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast.
   --block-aqua: #92EEFF; /* explaining blocks: how it works, pricing */
   --block-mint: #C4F7CA; /* verification only */
   --block-lime: #D8FFC5; /* privacy and safety */
+  /* Hero only (2026-12-10): ink block behind SlicedWaves. White text allowed on it (16:1). */
+  --block-ink: #14202E;
+  --on-ink: #FFFFFF;
+  --on-ink-muted: #C9D3DE;
+  --brand-highlight: #2A7AD0; /* top of the raised button gradient only */
 }
 ```
 
@@ -52,7 +57,7 @@ Jobs:
 - `--brand` (blue) is for primary actions, links and focus rings. `--brand-tint` backs the closing call to action and the Know Before You Go block.
 - `--accent` (green) means "checked": the verified tick, the verification record, and success states (Confirmed, Paid, Refunded). The tick shape is reserved for verification; success states use a dot and a word.
 - Status warning and danger appear only where a state is shown (Awaiting payment, Payment failed, Cancelled).
-- Block colours are backgrounds only. Text on them is always `--foreground`; buttons on them are `--brand`. White text never sits on a block colour (white on sky is 2.41:1). `--brand` is never text on `--block-sky`.
+- Block colours are backgrounds only. Text on them is always `--foreground`; buttons on them are `--brand`. White text never sits on a block colour (white on sky is 2.41:1). `--brand` is never text on `--block-sky`. Links on the sky block are ink, medium weight, underlined.
 - SRHIN's logo green `#009900` is 3.78:1 on white. It is not a token; it appears only inside the SRHIN logo if SRHIN approves its use.
 
 ## Contrast pairs
@@ -105,8 +110,8 @@ Content width 1120px. Reading width 640px. Section padding 96 desktop, 64 mobile
 
 ## Shape
 
-- Corner style: fully rounded (soft corners, not pills)
-- Radius tokens: `--radius` 12px (buttons, inputs), `--radius-tile` 20px (self-selection tiles, chips), `--radius-card` 20px (cards, dialogs, records), `--radius-block` 32px desktop / 24px mobile (home page colour blocks)
+- Corner style: fully rounded. Buttons are pills (owner, 2026-12-10); inputs keep soft 12px corners
+- Radius tokens: `--radius-btn` 9999px (buttons), `--radius-input` 12px (inputs), `--radius-tile` 20px (self-selection tiles, chips), `--radius-card` 20px (cards, dialogs, records), `--radius-block` 32px desktop / 24px mobile (home page colour blocks)
 - Shadows: none at rest. One shadow only on dialogs and the mobile bottom sheet (`0 8px 32px rgba(20,32,46,.12)`). Never on hover.
 
 ## Icons
@@ -137,6 +142,7 @@ Derived from the copy files. One Button component takes the type; screens never 
 | Withdraw money | Practitioner payout | Filled brand | bank | None | Withdraw ₦48,000 |
 | Approve | Admin decision | Filled accent (green) | check | None | Approve |
 | Crisis | One tap to crisis help, header and chat | Outline ink, never red | phone | None | Need help now? |
+| Raised | The standard surface for actions, topic tiles and the header nav (owner, 2026-12-10). Replaces flat fills | Quiet skeuomorphic: soft top-lit gradient, thin top-edge highlight, small drop shadow (exception to no-shadow). Blue `.raised` for actions and the active nav pill, white `.raised-light` for tiles and the nav bar; `RaisedButton` | Blue: by intent (Sign up gets arrow-right). Light: none | Brightens slightly on hover | Sign up (blue), Log in (light), Find a practitioner |
 | Inline link | Moves within text | Brand text, underline grows | None | Underline grows | Full refund policy |
 | External link | Leaves Wellora (Paystack, crisis lines) | Brand text | arrow-up-right | Nudges up-right 2px | Call {crisis_contact} |
 
@@ -146,6 +152,10 @@ States for every type: loading (spinner replaces the icon, width fixed, disabled
 
 Flat. No gradients. Public pages: white page with big rounded colour blocks, 16px apart, inset from the page edge (24px desktop, 12px mobile). Sky opens (hero) and closes (Ready when you are) the page; aqua for how it works and pricing; mint for verification; lime for privacy. Services and FAQ sit on white between blocks so the page breathes. App screens: white, `--muted` bands, `--accent-tint` behind the verification record, `--brand-tint` for the Know Before You Go block.
 
+## Glass
+
+`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content (wraps React Bits GlassSurface). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Frosted (CSS blur) by default. `refract` adds bent edges (SVG displacement); it re-runs every frame while anything on the page animates (hero with waves: 57 to 11 fps), so never use it over or near animation. Even when set, it is off on phones and under reduced motion. Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
+
 ## Motion
 
 | Effect (named) | Where | Duration and easing |
@@ -153,6 +163,11 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Arrow slide | Continue, Back, Join icons on hover | 180ms ease-out, transform only |
 | Plane lift | Send icon on hover | 180ms ease-out |
 | Step rise | Each new question in one-at-a-time flows fades in and rises 8px | 220ms ease-out |
+| Notch slide | Header pill nav: active item rises into a blue raised (`.raised`) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
+| Pill fill | Hero topic tiles on hover and focus: a blue raised circle grows from the bottom centre of the white tile, the label rolls up and a white copy rolls in (after React Bits PillNav fill, owner 2026-12-10) | Grow 550ms cubic-bezier(0.22, 1, 0.36, 1), shrink 360ms cubic-bezier(0.4, 0, 0.2, 1) |
+| Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
+| Tile drift | Hero topic tiles on phones (under 640px): one line drifting left forever, list drawn twice for a seamless loop, ends fade. Pauses on touch, hover and focus. A plain swipeable row under reduced motion | 40s per loop, linear |
+| Chat replay | Hero phone, once, the first time it is 40% in view: typing dots, bubbles pop in from their tail corner, the reply is typed key by key, send press, receipts go sent, delivered, read. Finished chat shows at once under reduced motion | Bubbles 260ms cubic-bezier(0.22, 1, 0.36, 1); whole replay about 14s |
 | Tick draw | Verified tick draws its stroke once, the first time a record scrolls into view | 400ms ease-out, once per page |
 
 Everything stops under `prefers-reduced-motion`.
@@ -160,9 +175,10 @@ Everything stops under `prefers-reduced-motion`.
 ## Layout
 
 - Header style: white, 72px, wordmark left; links centre-left (Find a practitioner, How it works, Pricing, For practitioners, Help); right side: "Need help now?" crisis button, Log in, Find a practitioner. On mobile: wordmark, crisis phone icon button, menu.
-- Hero: one sky block. Left: Display heading on two lines, subtitle, then one question, "What would you like to talk about?", with six white self-selection tiles (from the preferences copy). Each tile opens the guided flow with that answer filled in. "Find a practitioner" is a text link under the tiles. Right: generated illustration. No photos, no stock, no realistic people.
-- Section order: header, hero, how it works, verification, services, pricing, privacy promise, FAQ, closing call to action, footer. Crisis help and How we rank are their own pages.
-- Signature section: Verification. The record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`, with the four checks listed beside it.
+- Hero (revised 2026-12-10 from the owner's sketch): one ink block (`--block-ink`) holding the header. Header: logo mark and wordmark, the notched pill nav, Log in, and "Need help now?". Under it, the Display heading and subtitle sit centred in the gap between two SlicedWaves ribbons coloured sky, aqua and lime. Below that, two cards: a wide sky card with "Find a practitioner" (Continue button) over the hero illustration, and a narrow aqua card with a phone showing an example private chat (drawn in code). Last, "What would you like to talk about?" with six white tiles and the "Or browse every practitioner" link. Built in `frontend/src/components/Hero.tsx`.
+- Section order (owner accepted inspiration guide 2, 2026-12-10): header; 1 hero (sky); 2 verification (mint); 3 meet some practitioners (white, only once real verified practitioners exist; decision on planning it now is open); 4 how it works (aqua); 5 who you can see (white); 6 privacy promise (lime); 7 pricing and refunds (aqua); 8 FAQ (white); 9 for practitioners (one white row); 10 closing (sky); footer. Crisis help, How we verify, How we rank, Pricing, For practitioners, Help and the policy pages are their own pages.
+- Section layouts: the drawings in [references/user/inspiration-guide-2.md](references/user/inspiration-guide-2.md) are the starting point. The owner will supply layout references per section during the build; those win over the drawings. Illustrations alternate sides block by block so the page zig-zags.
+- Signature section: Verification, the mint block straight after the hero: illustration left, heading, two short paragraphs, the three things shown on every profile with green ticks, and "See how we verify". On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.
 - Dashboard shell: client app uses a top bar on desktop and a bottom tab bar on mobile (Find, Sessions, Messages, Settings). Practitioner portal uses a left sidebar (Sessions, Availability, Profile, Earnings, Tests). Admin uses a dense left sidebar with tables.
 - One-at-a-time flows (preferences, booking, tests): single column, 560px wide, progress dots at the top, Back on the left and Continue on the right; on mobile the Continue button is full width at the bottom.
 
@@ -181,9 +197,15 @@ Everything stops under `prefers-reduced-motion`.
 | talking-armchairs.png (spare: two characters talking, the first style test) | assets/illustrations/, on white or --block-lime; not on sky (a character is #30AFFF) | As above |
 
 Illustration style (owner chose style A, 2026-12-10): flat vector, soft rounded blob characters with tiny calm faces in ink strokes, no outlines, no gradients, no texture, no realistic people. Characters never use the colour of the block they sit on. Generated on white, then made transparent; originals in assets/illustrations/source/.
+
+Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks.
+| photos/practitioner-call.png (realistic practitioner on a video call, generated) | Codex image generation, 2026-12-10. Shown inside the code-drawn laptop (LaptopCall) in the hero | Owned; fictional person, not a real Wellora practitioner. Check the engine's terms before launch |
+| video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, spare for How it works | As above |
+| verification-dark, privacy-dark, closing-welcome-dark, how-it-works-video-dark, talking-armchairs-dark, empty-sessions-dark, empty-messages-dark (.png) | assets/illustrations/, dark-theme set; same scenes as the light set, same palette as hero-dark | As above |
+| hero-dark.png, video-session-dark.png (dark-theme versions: sky and aqua characters, teal #2B8CAB / #4FB3CF furniture, nothing white) | assets/illustrations/, for dark surfaces (hero) | As above |
 | Phosphor Icons | phosphoricons.com | MIT |
 | SRHIN logo | srhin.org | Not cleared: needs SRHIN approval before use |
-| Wellora wordmark | To be designed (set in Nunito for now) | Owned |
+| Wellora logo | Owner, 2026-12-10: frontend/src/assets/logo/ (blue W, white W, white W + "ellora"). Header uses wordmark-white.png (cleaned, 72px tall, shown at 26px) on the dark hero; favicon is the blue W (public/favicon.png) | Owned |
 
 ## Overrides
 

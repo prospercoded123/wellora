@@ -88,7 +88,9 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-29"></a>FR-29 | A client and a practitioner they have booked can exchange text messages | M | No conversation exists without a booking (past or upcoming) between them |
+| <a id="fr-29"></a>FR-29 | A client and a practitioner they have booked can exchange text messages. Chat opens once the first booking is paid and stays open after sessions end | M | No conversation exists without a paid booking (past or upcoming) between them |
+| <a id="fr-87"></a>FR-87 | The practitioner can close a conversation at any time and reopen it later. While closed, neither person can send messages; both can still read the history. A new booking doesn't reopen it | M | Sends to a closed conversation are rejected by the API; the client sees that the chat is closed; each close and reopen is audited |
+| <a id="fr-88"></a>FR-88 | Either person can record and send a voice note of up to 2 minutes (proposed) in an open conversation | M | Voice notes are stored in the private bucket, played only through short-lived links, never transcribed, and follow the same report and deletion rules as text |
 | <a id="fr-30"></a>FR-30 | Messages appear for the other person within 2 seconds when both are online, and are delivered when an offline person returns | M | No message is lost or duplicated across reconnects |
 | <a id="fr-31"></a>FR-31 | Chat permanently shows a "not for emergencies" notice with crisis contacts | M | Visible on every conversation screen |
 | <a id="fr-32"></a>FR-32 | Either person can report a message or conversation to admins | S | Report creates an admin case; admins see only the reported messages |
@@ -144,7 +146,8 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-52"></a>FR-52 | Email and in-app notifications for: verification, booking confirmation, reminders (24 hours and 1 hour before), cancellations, receipts, refunds, failed charges, new messages, licence expiry | M | No notification contains health details or message content |
+| <a id="fr-52"></a>FR-52 | Email and in-app notifications (and SMS where [FR-89](#fr-89) applies) for: verification, booking confirmation, reminders (24 hours and 1 hour before), cancellations, receipts, refunds, failed charges, new messages, licence expiry | M | No notification contains health details or message content |
+| <a id="fr-89"></a>FR-89 | Users can add a phone number, verify it with a one-time code, and opt in to SMS for booking confirmations, reminders (1 hour before), cancellations and failed charges | M | SMS never names the practitioner, the service or any health detail; turning SMS off takes effect on the next message; if SMS fails, email and in-app still arrive |
 
 ### AI recommendations
 
@@ -167,7 +170,7 @@ Planned right after pilot launch ([M12](05-delivery-plan.md#milestone-m12-ai-pra
 | <a id="fr-53"></a>FR-53 | Practitioner subscriptions and sponsored placement | Dropped; not planned |
 | <a id="fr-54"></a>FR-54 | Client ratings and reviews | Retired: now in scope as [FR-57](03-requirements.md#fr-57) to [FR-62](03-requirements.md#fr-62) |
 | <a id="fr-55"></a>FR-55 | Private client check-ins | Later |
-| <a id="fr-56"></a>FR-56 | SMS/WhatsApp notifications, chat attachments | Later (AI matching is now planned as FR-63 to FR-69) |
+| <a id="fr-56"></a>FR-56 | WhatsApp notifications; images and files in chat | Later (SMS is now [FR-89](#fr-89), voice notes [FR-88](#fr-88)) |
 
 ## Non-functional requirements
 
@@ -180,9 +183,9 @@ Planned right after pilot launch ([M12](05-delivery-plan.md#milestone-m12-ai-pra
 | <a id="nfr-5"></a>NFR-5 | Security | TLS everywhere; data encrypted at rest (Railway Postgres; file storage assumed encrypted during the beta and encrypted on Google Cloud Storage from public launch, [DR-8](02-tech-stack.md#dr-8-file-storage)); Firebase Authentication manages credentials; the application does not store passwords; secrets only in environment variables | Security review checklist |
 | <a id="nfr-6"></a>NFR-6 | Security | Configure and verify Firebase Authentication's sign-in abuse protections; apply API rate limits per user and per IP, including profile synchronization and token-backed routes | Automated tests and Firebase project configuration review |
 | <a id="nfr-7"></a>NFR-7 | Access control | Every request checks role and resource ownership; IDs are UUIDs | Automated cross-account access tests for every resource |
-| <a id="nfr-8"></a>NFR-8 | Privacy | Chat content, test answers, scores and preference text never go to logs, analytics, Sentry, email or push notifications | Log/analytics redaction tests; review of event schemas |
+| <a id="nfr-8"></a>NFR-8 | Privacy | Chat content (including voice notes), test answers, scores and preference text never go to logs, analytics, Sentry, email, SMS or push notifications | Log/analytics redaction tests; review of event schemas |
 | <a id="nfr-9"></a>NFR-9 | Privacy | Data minimisation: no date of birth, address or diagnosis collected beyond what a feature needs | Data inventory review |
-| <a id="nfr-10"></a>NFR-10 | Retention | Chat and test data deleted on account deletion within 7 days; anonymised financial records kept 6 years (to confirm with legal, [Q-11](06-assumptions-risks-questions.md#q-11)); audit logs kept 2 years | Deletion job test |
+| <a id="nfr-10"></a>NFR-10 | Retention | Chat (text and voice notes) and test data deleted on account deletion within 7 days; anonymised financial records kept 6 years (to confirm with legal, [Q-11](06-assumptions-risks-questions.md#q-11)); audit logs kept 2 years | Deletion job test |
 | <a id="nfr-11"></a>NFR-11 | Backups | Daily database backups kept 14 days; recovery point ≤ 24 h, recovery time ≤ 4 h; a restore is tested before launch | Restore drill |
 | <a id="nfr-12"></a>NFR-12 | Accessibility | WCAG 2.1 AA for client and practitioner flows; usable at 320 px width | axe automated checks + manual screen-reader pass |
 | <a id="nfr-13"></a>NFR-13 | Compatibility | Works on the last 2 years of Chrome, Safari, Samsung Internet and Firefox; Android 9+ and iOS 15+ | Device test matrix |
@@ -210,7 +213,7 @@ flowchart LR
     UC3(("Book and pay FR-12 to FR-18"))
     UC4(("Recurring schedule and billing FR-19 to FR-22, FR-70 to FR-77"))
     UC5(("Attend video session FR-24 to FR-28"))
-    UC6(("Chat FR-29 to FR-33"))
+    UC6(("Chat FR-29 to FR-33, FR-87, FR-88"))
     UC7(("Take online test FR-35 to FR-36"))
     UC8(("Score and certify test FR-37, FR-39"))
     UC9(("Manage profile, availability, payout account FR-40 to FR-43"))
@@ -255,6 +258,6 @@ flowchart LR
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-86 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-89 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)
