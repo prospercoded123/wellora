@@ -166,6 +166,7 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Notch slide | Header pill nav: active item rises into a blue raised (`.raised`) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
 | Pill fill | Hero topic tiles on hover and focus: a blue raised circle grows from the bottom centre of the white tile, the label rolls up and a white copy rolls in (after React Bits PillNav fill, owner 2026-12-10) | Grow 550ms cubic-bezier(0.22, 1, 0.36, 1), shrink 360ms cubic-bezier(0.4, 0, 0.2, 1) |
 | Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
+| Chat replay | Hero phone, once, the first time it is 40% in view: typing dots, bubbles pop in from their tail corner, the reply is typed key by key, send press, receipts go sent, delivered, read. Finished chat shows at once under reduced motion | Bubbles 260ms cubic-bezier(0.22, 1, 0.36, 1); whole replay about 14s |
 | Tick draw | Verified tick draws its stroke once, the first time a record scrolls into view | 400ms ease-out, once per page |
 
 Everything stops under `prefers-reduced-motion`.
@@ -195,8 +196,12 @@ Everything stops under `prefers-reduced-motion`.
 | talking-armchairs.png (spare: two characters talking, the first style test) | assets/illustrations/, on white or --block-lime; not on sky (a character is #30AFFF) | As above |
 
 Illustration style (owner chose style A, 2026-12-10): flat vector, soft rounded blob characters with tiny calm faces in ink strokes, no outlines, no gradients, no texture, no realistic people. Characters never use the colour of the block they sit on. Generated on white, then made transparent; originals in assets/illustrations/source/.
+
+Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks.
 | photos/practitioner-call.png (realistic practitioner on a video call, generated) | Codex image generation, 2026-12-10. Shown inside the code-drawn laptop (LaptopCall) in the hero | Owned; fictional person, not a real Wellora practitioner. Check the engine's terms before launch |
 | video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, spare for How it works | As above |
+| verification-dark, privacy-dark, closing-welcome-dark, how-it-works-video-dark, talking-armchairs-dark, empty-sessions-dark, empty-messages-dark (.png) | assets/illustrations/, dark-theme set; same scenes as the light set, same palette as hero-dark | As above |
+| hero-dark.png, video-session-dark.png (dark-theme versions: sky and aqua characters, teal #2B8CAB / #4FB3CF furniture, nothing white) | assets/illustrations/, for dark surfaces (hero) | As above |
 | Phosphor Icons | phosphoricons.com | MIT |
 | SRHIN logo | srhin.org | Not cleared: needs SRHIN approval before use |
 | Wellora wordmark | To be designed (set in Nunito for now) | Owned |

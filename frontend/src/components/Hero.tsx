@@ -7,9 +7,9 @@ import LaptopCall from './LaptopCall'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
 import TopicTiles from './TopicTiles'
-import heroIllustration from '@/assets/illustrations/hero.webp'
+import heroIllustration from '@/assets/illustrations/hero-dark.webp'
 import practitionerPhoto from '@/assets/photos/practitioner-call.webp'
-import videoIllustration from '@/assets/illustrations/video-session-therapist.webp'
+import videoIllustration from '@/assets/illustrations/video-session-dark.webp'
 
 // SlicedWaves draws to a canvas, so it needs real colour values: read them from the tokens.
 function useTokenColours(names: string[]) {
@@ -116,8 +116,8 @@ export default function Hero() {
                   <div className="sm:order-2">
                     <LaptopCall photo={practitionerPhoto} />
                   </div>
-                  <img src={heroIllustration} alt="" className="relative z-[1] hidden sm:order-1 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[10%]" width={700} height={412} />
-                  <img src={videoIllustration} alt="" className="relative z-[1] hidden sm:order-3 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[61%]" width={700} height={443} />
+                  <img src={heroIllustration} alt="" className="relative z-[1] hidden sm:order-1 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[10%]" width={700} height={326} />
+                  <img src={videoIllustration} alt="" className="relative z-[1] hidden sm:order-3 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[61%]" width={700} height={379} />
                 </div>
               </div>
             </Glass>
