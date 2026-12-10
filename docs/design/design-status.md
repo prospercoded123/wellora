@@ -1,8 +1,8 @@
 # Design status
 
 Current stage: 4c Direction (revising from owner inspiration: Headspace + One Thing at a Time)
-Next action: owner picks rounded heading font and colour-block rule; then revise design.md and the design-system page
-Waiting on you: font and colour-block decisions
+Next action: update the design-system page to the new style (Nunito, block palette, tiles, illustrations), then ask for approval
+Waiting on you: any illustration to redo
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
@@ -39,3 +39,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-10: Owner wants to collect style inspiration before agreeing on layout. Design-system approval on hold until then.
 - 2026-12-10: Stage 4b (owner's own inspiration) was skipped by mistake. Skill updated so it is a required stop. Nothing undone: tokens, rules and components stay; the visual layer (type, spacing, section treatment, imagery) will be revised from the owner's references. Save them in references/user/.
 - 2026-12-10: Owner inspiration: Headspace (self-selection tiles, big rounded colour blocks, illustration, rounded type), with One Thing at a Time for the hero and most of the home page.
+- 2026-12-10: Owner proposed palette #30AFFF, #92EEFF, #D8FFC5, #C4F7CA. Measured: none can carry white text (white on #30AFFF 2.41:1); ink #14202E passes on all (6.8 to 14.9:1); SRHIN blue #0055AA passes on aqua, lime, mint (5.5 to 6.6:1) but not as text on sky. Proposed use: block colours with ink text, buttons stay #0055AA. Illustrations to be generated with the image-generation skill (owner).
+- 2026-12-10: Heading and body font: Nunito (owner). Colour jobs accepted: sky = hero and closing block, aqua = explaining blocks, mint = verification only, lime = privacy and safety, #0055AA = buttons and links, ink = text, white = app surfaces.
+- 2026-12-10: Copy change: hero main action becomes the self-selection question "What would you like to talk about?" with six tiles (from client/02-preferences); "Find a practitioner" becomes a text link under them. Update copy/public/02-hero.md when the hero is built. design.md revised for Nunito, block palette, radii and hero.
+- 2026-12-10: Illustration style A chosen. Seven illustrations generated and made transparent (hero, how it works, verification, privacy, closing, two empty states); preview in previews/illustrations.html. Privacy regenerated once to remove off-palette beige.
