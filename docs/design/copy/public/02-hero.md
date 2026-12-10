@@ -20,8 +20,20 @@ Link under the tiles: Or browse every practitioner
 
 ### Buttons
 
-- Primary: None (each tile opens the guided questions with that answer picked)
+- Primary: Find a practitioner (in the illustration card, 2026-12-10, replaces the sketch's "Try Now"). Tiles still open the guided questions with that answer picked
 - Secondary: None
+
+### Example chat in the phone (new, 2026-12-10, needs approval)
+
+- Header: Dr Bello, Verified psychologist
+- Card: Video session, Confirmed, Thursday, 4:00 pm WAT
+- Dr Bello: Hi Tolu, I'm Dr Bello. I've seen your booking for Thursday.
+- Dr Bello: Is there anything you'd like me to know before we meet?
+- Tolu: Work has been a lot lately. I keep overthinking and I'm not sure where to start.
+- Dr Bello: That's a fine place to start. We'll go at your pace.
+- Notice: This chat isn't for emergencies.
+- Input: Type a message
+- Screen reader label: Example of a private chat on Wellora between a client and a verified psychologist, with their video session booked for Thursday.
 
 ## Notes (not shown)
 

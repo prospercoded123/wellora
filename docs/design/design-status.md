@@ -1,14 +1,15 @@
 # Design status
 
-Current stage: 6 Build (home page, starting with header and hero)
-Next action: confirm hero questions from the owner sketch (dark or sky, Try Now copy, phone mockup content), then scaffold the Next.js app and build header + hero
-Waiting on you: hero sketch questions; "Meet some practitioners" now or after pilot
+Current stage: 6 Build (home page)
+Next action: owner reviews the header and hero in frontend/ (npm run dev), then the verification section
+Waiting on you: review of header and hero, the new hero copy (button, example chat); "Meet some practitioners" now or after pilot
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
 
 | # | Stage | Status | Output | Approved on |
 |---|---|---|---|---|
+| Header and hero | needs review (new lines) | waiting | rough pass only |
 | 1 | Idea | done | Scope: all surfaces (public site, client app, practitioner portal, admin). Tone: warm and calm, clear consent | 2026-12-09 |
 | 2 | Brief or PRD | done (PRD exists) | prd/ | |
 | 3 | Copy (stop) | done | docs/design/copy/ (public 12, client 11, practitioner 4, admin 1, emails 1, legal 1) | 2026-12-09 |
@@ -16,7 +17,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 | 4b | Your inspiration (stop) | done | docs/design/references/user/ | |
 | 4c | Direction (stop) | waiting (revising) | combined system recorded in docs/design/design.md | 2026-12-10 |
 | 5 | Design system (stop) | done | docs/design/design.md, design-system page | 2026-12-10 |
-| 6 | Build | todo | see below | |
+| 6 | Build | doing | see below | |
 | 7 | Mobile | todo | see below | |
 | 8 | Check | todo | findings left | |
 
@@ -26,7 +27,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 
 ## Decisions and changes
 - 2026-12-09: Mode = full workflow. `frontend/` is empty, no design.md or tokens. Stack per PRD: Next.js App Router, Tailwind, shadcn/ui.
-- 2026-12-09: Brand is Wellora. PRD renamed from Eunoia. Docs architecture diagrams still say Eunoia.
+- 2026-12-09: Brand is Wellora. PRD renamed from Eunoia. Architecture diagrams renamed to Wellora on 2026-12-10.
 - 2026-12-09: Scope is all surfaces, built one section or screen at a time, public site first. Tone: warm and calm with clear, plain-language consent (health data, video, chat, payments).
 - 2026-12-09: Voice = mix of Steady Guide and Everyday Naija. Home and marketing get a light Naija touch, labels and emails stay plain (Steady Guide), policy pages are formal. Skill at .agents/skills/wellora-language, linked in .claude/skills. Pidgin lines provisional.
 - 2026-12-09: Public copy treated as approved when the user said to move on; all other copy drafted. Placeholders in {braces} and several claims are flagged in each file's notes for legal, clinical and product checks.
@@ -45,3 +46,5 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-10: Illustration style A chosen. Seven illustrations generated and made transparent (hero, how it works, verification, privacy, closing, two empty states); preview in previews/illustrations.html. Privacy regenerated once to remove off-palette beige.
 - 2026-12-10: Owner accepted inspiration guide 2 as the home page structure (guide 1 kept); section layouts to come from the owner during the build. Copy updated: public/02-hero (question and tiles), 05-services (Who you can see), 10-final-cta (Naija line moved here), new 13-for-practitioners. design-system.html moved to Nunito, block colours, tiles and illustrations; illustrations trimmed of empty margins. Checked at 1440px and 375px, no sideways scroll.
 - 2026-12-10: Design-system page approved by the owner. Owner supplied hero layout sketch and SlicedWaves (React Bits) background reference; saved in references/user/ with notes. Pill nav effect wanted for the header.
+- 2026-12-10: Frontend set up in frontend/ as Vite + React + TypeScript + Tailwind v4 (owner: React, not Next.js; repo uses frontend/ and backend/ with npm, not the PRD's pnpm apps/web). Tokens in frontend/src/index.css. Phosphor icons, Nunito via @fontsource.
+- 2026-12-10: Hero built from the owner's sketch. Hero is an ink block (new token --block-ink) so the SlicedWaves glow reads; waves recoloured sky, aqua, lime. Header uses a notched pill nav from the owner's reference. Illustration card gets "Find a practitioner" in place of the sketch's "Try Now" (approved label). Phone shows an example chat drawn in code. Checked at 1440px and 375px, no sideways scroll.

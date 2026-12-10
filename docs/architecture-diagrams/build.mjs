@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const SRC = path.join(ROOT, 'prd', '04-architecture.md');
-const OUT = path.join(HERE, 'eunoia-architecture-diagrams');
+const OUT = path.join(HERE, 'wellora-architecture-diagrams');
 const SHOTS = process.env.SHOTS_DIR;
 const MERMAID_JS = process.env.MERMAID_JS;
 if (!MERMAID_JS || !fs.existsSync(MERMAID_JS)) throw new Error('Set MERMAID_JS to mermaid.min.js (npm i mermaid@11).');
@@ -118,7 +118,7 @@ pages.push({
   title: 'Provider research: video and payments',
   meta: 'Options compared before choosing. Prices checked 8 December 2026 from vendor pages unless marked.',
   html: `
-  <div class="caption"><b>Video</b> (sessions run inside Eunoia through the provider's SDK)</div>
+  <div class="caption"><b>Video</b> (sessions run inside Wellora through the provider's SDK)</div>
   ${plain([
     ['Option', 'Pricing', 'Fit', 'Caveats'],
     ['Daily (chosen)', '10,000 free participant-min/month, then ~$0.004/min', 'Private room per booking via API; embeddable call screen and React SDK; per-person expiring tokens; attendance webhooks', 'Overage rate from third-party pages; no African media region'],
@@ -151,8 +151,9 @@ pages.push({
   ${plain([
     ['Service', 'Purpose', 'Pricing', 'Watch out for'],
     ['Railway Pro', 'Web, API, worker, Postgres, Redis', '$20/month incl. $20 usage; RAM ~$10/GB-month, CPU ~$20/vCPU-month', 'Regions: US West, US East, EU West (Amsterdam), Singapore. None in Africa'],
-    ['Railway Storage Buckets', 'Practitioner documents, certificates', '$0.015 per GB-month; bucket egress and S3 API calls free', 'No server-side encryption, versioning or object lock yet'],
+    ['Railway Storage Buckets', 'Practitioner documents, certificates, chat voice notes', '$0.015 per GB-month; bucket egress and S3 API calls free', 'No server-side encryption, versioning or object lock yet'],
     ['Resend', 'Transactional email', 'Free 3,000/month, max 100/day; $20/month for 50,000', 'Upgrade before daily reminders approach 100'],
+    ['Termii (proposed)', 'Transactional SMS and phone verification codes', 'About $0.011 per SMS in Nigeria (third-party figure)', 'Sender ID and DND route needed; Africa\'s Talking is the planned fallback'],
     ['OpenRouter', 'LLM for needs extraction and crisis check', 'Pass-through model pricing (model not yet chosen)', 'Every request must send zdr: true and data_collection: "deny"'],
     ['Gemini gemini-embedding-001', 'Embeddings for descriptions and profiles', '$0.15 per 1M input tokens', 'Paid tier only (free tier may use content); max 2,048 input tokens'],
     ['Sentry, PostHog (EU)', 'Errors, product analytics', 'Free tiers', 'Free-tier limits not re-verified; never capture health or chat content'],
@@ -165,19 +166,20 @@ pages.push({
 pages.push({
   section: 'Context',
   title: 'Decision records',
-  meta: 'The ten architecture decisions, all approved 8 December 2026. Full context and consequences are in prd/02-tech-stack.md.',
+  meta: 'The architecture decisions: DR-1 to DR-10 approved 8 December 2026; DR-11 and the payment fallback proposed 10 December 2026. Full context and consequences are in prd/02-tech-stack.md.',
   html: plain([
     ['DR', 'Decision', 'Options considered', 'Main consequence'],
     ['DR-1', 'Next.js web + Fastify API + shared package, one TypeScript monorepo', 'Single Next.js app; NestJS API', 'Two deployables; the web app never touches the database'],
-    ['DR-2', 'Self-hosted chat: Socket.IO, messages in Postgres', 'Ably; Pusher', 'No vendor sees chat; more than one API instance needs the Socket.IO Redis adapter'],
+    ['DR-2', 'Self-hosted chat: Socket.IO, messages in Postgres', 'Ably; Pusher', 'No vendor sees chat; voice notes go to the private bucket; more than one API instance needs the Socket.IO Redis adapter'],
     ['DR-3', 'Daily for video', 'Whereby; Zoom', 'Webhooks need a card on file; room creation behind VideoProvider'],
-    ['DR-4', 'Paystack; all payments land in Eunoia\'s balance; no subaccounts or split payments', 'Flutterwave', 'We store only authorization codes, never card data; PaymentProvider keeps Flutterwave possible'],
+    ['DR-4', 'Paystack; all payments land in Wellora\'s balance; no subaccounts or split payments', 'Flutterwave', 'We store only authorization codes, never card data; Flutterwave is the planned fallback behind PaymentProvider, not built for the MVP'],
     ['DR-5', 'Better Auth: email + password, email verification, admin 2FA', 'Clerk; Supabase Auth', 'We own security patches and rate limiting; no per-user cost'],
     ['DR-6', 'Railway Pro, EU West (Amsterdam), for every service', 'Vercel + Railway; Fly.io; AWS Cape Town', 'One bill and dashboard; hosting outside Nigeria needs legal clearance'],
     ['DR-7', 'OpenRouter (LLM) + Gemini Embedding, pgvector in our Postgres, 768 dimensions', 'Local embedding model; direct model APIs', 'Health text leaves our servers: consent, Gemini paid tier, zero-retention routing, legal sign-off'],
     ['DR-8', 'Railway Storage Buckets for the beta; Google Cloud Storage with encryption before public launch', 'Cloudflare R2; Google Cloud Storage now', 'The move is a launch gate; FileStorage (S3 API) makes it config plus a data copy'],
     ['DR-9', 'BullMQ on one Redis, also the cache and rate-limit store', 'pg-boss; both', 'noeviction + persistence; every cache key expires; outbox for jobs that must not be lost'],
-    ['DR-10', 'Payouts from Eunoia\'s Paystack balance by Transfers, released by our ledger', 'Subaccounts + split; own wallet (likely needs a CBN licence)', 'Registered business, manual payouts, OTP off; approval URL and daily cap as safeguards'],
+    ['DR-10', 'Payouts from Wellora\'s Paystack balance by Transfers, released by our ledger', 'Subaccounts + split; own wallet (likely needs a CBN licence)', 'Registered business, manual payouts, OTP off; approval URL and daily cap as safeguards'],
+    ['DR-11', 'Termii for opt-in SMS behind SmsProvider (proposed)', 'Africa\'s Talking (planned fallback); Twilio', 'No health or practitioner details in any SMS; email and in-app still sent if SMS fails'],
   ]),
 });
 
@@ -194,7 +196,7 @@ const frRows = [
     frRow('Discovery', 'FR-9', 'Directory lists only verified, active practitioners'),
     frRow('Discovery', 'FR-11', 'Published ranking: language, preferences, weighted rating, availability'),
     frRow('Booking', 'FR-12', 'Book a session or test; slot held 10 minutes during checkout'),
-    frRow('Booking', 'FR-14', 'Payments into Eunoia\'s Paystack balance; commission and share recorded'),
+    frRow('Booking', 'FR-14', 'Payments into Wellora\'s Paystack balance; commission and share recorded'),
     frRow('Booking', 'FR-15', 'Confirmed only after server-side payment verification'),
     frRow('Booking', 'FR-16', 'Cancel or reschedule: 24h+ full refund, under 24h none'),
     frRow('Recurring', 'FR-20', 'Charged monthly to the saved card, 3 days before the period\'s first session'),
@@ -202,7 +204,9 @@ const frRows = [
     frRow('Video', 'FR-24', 'Private Daily room per booking; personal tokens for the session window'),
     frRow('Video', 'FR-26', 'Attendance sets the session outcome automatically'),
     frRow('Video', 'FR-28', 'Sessions never recorded or transcribed'),
-    frRow('Chat', 'FR-29', 'Chat only between a client and a practitioner they have booked'),
+    frRow('Chat', 'FR-29', 'Chat opens after a paid booking and stays open after sessions'),
+    frRow('Chat', 'FR-87', 'Practitioner can close and reopen a chat; history stays readable'),
+    frRow('Chat', 'FR-88', 'Voice notes up to 2 minutes, never transcribed'),
     frRow('Chat', 'FR-30', 'Delivered within 2 s when both online; on return when offline'),
     frRow('Chat', 'FR-33', 'Notifications never include message content'),
     frRow('Testing', 'FR-37', 'Scores visible only to the psychologist'),
@@ -239,7 +243,7 @@ pages.push({
 pages.push({
   section: 'System',
   title: 'High-level architecture',
-  meta: 'Every service, data store and external provider. All Eunoia services run on Railway, EU West (Amsterdam).',
+  meta: 'Every service, data store and external provider. All Wellora services run on Railway, EU West (Amsterdam).',
   diagram: mermaidIn(high),
 });
 pages.push({
@@ -317,7 +321,7 @@ pages.push({
     cav('Paystack does not retry charge-authorization calls; retries are ours', 'Verified (A-38)', 'Tested table mapping each decline reason to retry or don\'t retry', 'A-38, FR-73'),
     cav('Paystack webhook signature scheme (HMAC-SHA512) not yet checked in docs', 'Unverified (A-21)', 'Confirm during build; every transaction is also re-verified via the API before acting', 'A-21'),
     cav('A transfer cannot be pulled back', 'By design (DR-10)', 'Refunds only inside the refund window; an admin exception after payout becomes an owed amount', 'R-6, FR-84'),
-    cav('Eunoia receives the full session price, not just its commission', 'Open (DR-10)', 'Check VAT and reporting with an accountant', 'DR-10'),
+    cav('Wellora receives the full session price, not just its commission', 'Open (DR-10)', 'Check VAT and reporting with an accountant', 'DR-10'),
     cav('BullMQ needs noeviction, but it shares Redis with the cache', 'Verified (A-36)', 'Every cache key has an expiry; alert at 70% memory; split the cache out if it grows', 'A-36, R-17'),
     cav('A booking (Postgres) and its job (Redis) cannot commit in one transaction', 'By design (DR-9)', 'Outbox table in the same transaction; relay into BullMQ; reconciliation jobs', 'DR-9, UP-48'),
     cav('Resend free tier caps at 100 emails a day', 'Verified (A-14)', 'Alert at 80% of the cap; move to the $20 plan before launch if needed', 'A-14, R-10'),
@@ -443,18 +447,18 @@ const pageHtml = (p, i) => `
   <header><div class="sec">${p.section}</div><h1>${p.title}</h1><div class="meta">${p.meta}</div></header>
   ${p.diagram ? `<div class="fig"><pre class="mermaid">${esc(p.diagram)}</pre></div>` : `<div class="body">${p.html}</div>`}
   ${p.after ? `<div class="after">${p.after}</div>` : ''}
-  <footer><span>Eunoia · Architecture and tech stack · sources: prd/02, 03, 04, 06</span><span>${i + 2} / ${total}</span></footer>
+  <footer><span>Wellora · Architecture and tech stack · sources: prd/02, 03, 04, 06</span><span>${i + 2} / ${total}</span></footer>
 </section>`;
 const cover = `
 <section class="page cover">
-  <div class="sec">Eunoia</div>
+  <div class="sec">Wellora</div>
   <h1>Architecture and tech stack</h1>
   <div class="sub">Stack and research, primary requirements, architecture diagrams, then caveats. Built from the PRD (prd/02, 03, 04, 06); stack approved 8 December 2026.</div>
   <div class="tocs">${[0, 1].map((h) => { const half = Math.ceil(pages.length / 2); return `<table class="toc"><tbody>${pages.slice(h * half, (h + 1) * half).map((p, i) => `<tr><td>${p.section}</td><td>${p.title}</td><td>${h * half + i + 2}</td></tr>`).join('')}</tbody></table>`; }).join('')}</div>
   <div class="legend">Sequence diagrams: steps are numbered in time order; solid arrows are requests, dashed arrows are responses or events that arrive later (webhooks, socket pushes). Only the failure branch that matters most is drawn in each path.</div>
-  <footer><span>Eunoia · Architecture and tech stack</span><span>1 / ${total}</span></footer>
+  <footer><span>Wellora · Architecture and tech stack</span><span>1 / ${total}</span></footer>
 </section>`;
-const doc = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Eunoia architecture and tech stack</title><style>${css}</style></head><body>${cover}${pages.map(pageHtml).join('')}</body></html>`;
+const doc = `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Wellora architecture and tech stack</title><style>${css}</style></head><body>${cover}${pages.map(pageHtml).join('')}</body></html>`;
 
 // ---------------------------------------------------------------- render
 function loadPlaywright() {

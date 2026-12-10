@@ -43,6 +43,10 @@ From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast.
   --block-aqua: #92EEFF; /* explaining blocks: how it works, pricing */
   --block-mint: #C4F7CA; /* verification only */
   --block-lime: #D8FFC5; /* privacy and safety */
+  /* Hero only (2026-12-10): ink block behind SlicedWaves. White text allowed on it (16:1). */
+  --block-ink: #14202E;
+  --on-ink: #FFFFFF;
+  --on-ink-muted: #C9D3DE;
 }
 ```
 
@@ -153,6 +157,9 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Arrow slide | Continue, Back, Join icons on hover | 180ms ease-out, transform only |
 | Plane lift | Send icon on hover | 180ms ease-out |
 | Step rise | Each new question in one-at-a-time flows fades in and rises 8px | 220ms ease-out |
+| Notch slide | Header pill nav: active item rises into a sky pill and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
+| Pill fill | Hero topic tiles on hover and focus: a sky circle rises from the bottom, the label rolls up | 420ms cubic-bezier(0.22, 1, 0.36, 1) |
+| Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
 | Tick draw | Verified tick draws its stroke once, the first time a record scrolls into view | 400ms ease-out, once per page |
 
 Everything stops under `prefers-reduced-motion`.
@@ -160,7 +167,7 @@ Everything stops under `prefers-reduced-motion`.
 ## Layout
 
 - Header style: white, 72px, wordmark left; links centre-left (Find a practitioner, How it works, Pricing, For practitioners, Help); right side: "Need help now?" crisis button, Log in, Find a practitioner. On mobile: wordmark, crisis phone icon button, menu.
-- Hero: one sky block. Left: Display heading on two lines, subtitle, then one question, "What would you like to talk about?", with six white self-selection tiles (from the preferences copy). Each tile opens the guided flow with that answer filled in. "Or browse every practitioner" is a text link under the tiles. Right: generated illustration. No photos, no stock, no realistic people.
+- Hero (revised 2026-12-10 from the owner's sketch): one ink block (`--block-ink`) holding the header. Header: logo mark and wordmark, the notched pill nav, Log in, and "Need help now?". Under it, the Display heading and subtitle sit centred in the gap between two SlicedWaves ribbons coloured sky, aqua and lime. Below that, two cards: a wide sky card with "Find a practitioner" (Continue button) over the hero illustration, and a narrow aqua card with a phone showing an example private chat (drawn in code). Last, "What would you like to talk about?" with six white tiles and the "Or browse every practitioner" link. Built in `frontend/src/components/Hero.tsx`.
 - Section order (owner accepted inspiration guide 2, 2026-12-10): header; 1 hero (sky); 2 verification (mint); 3 meet some practitioners (white, only once real verified practitioners exist; decision on planning it now is open); 4 how it works (aqua); 5 who you can see (white); 6 privacy promise (lime); 7 pricing and refunds (aqua); 8 FAQ (white); 9 for practitioners (one white row); 10 closing (sky); footer. Crisis help, How we verify, How we rank, Pricing, For practitioners, Help and the policy pages are their own pages.
 - Section layouts: the drawings in [references/user/inspiration-guide-2.md](references/user/inspiration-guide-2.md) are the starting point. The owner will supply layout references per section during the build; those win over the drawings. Illustrations alternate sides block by block so the page zig-zags.
 - Signature section: Verification, the mint block straight after the hero: illustration left, heading, two short paragraphs, the three things shown on every profile with green ticks, and "See how we verify". On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.

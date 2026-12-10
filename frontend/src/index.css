@@ -1,0 +1,143 @@
+@import "tailwindcss";
+
+/* Tokens from docs/design/design.md. Change them there first. */
+:root {
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+  --muted: #F6F8FA;
+  --border: #DDE3E9;
+  --foreground: #14202E;
+  --muted-foreground: #4A5A6A;
+  --subtle: #5F6B78;
+  --brand: #0055AA;
+  --brand-hover: #00468C;
+  --brand-foreground: #FFFFFF;
+  --brand-tint: #EAF1FA;
+  --accent: #00742A;
+  --accent-hover: #005E22;
+  --accent-tint: #EAF6EC;
+  --status-success: #00742A;
+  --status-warning: #8A5300;
+  --status-danger: #B3261E;
+  --status-danger-tint: #FCEEEC;
+  --block-sky: #30AFFF;
+  --block-aqua: #92EEFF;
+  --block-mint: #C4F7CA;
+  --block-lime: #D8FFC5;
+  /* Hero only (2026-12-10): ink block so the SlicedWaves light reads. White text allowed on it. */
+  --block-ink: #14202E;
+  --on-ink: #FFFFFF;
+  --on-ink-muted: #C9D3DE;
+  --on-ink-line: #3A4A5C;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-tint: var(--brand-tint);
+  --color-accent: var(--accent);
+  --color-accent-tint: var(--accent-tint);
+  --color-sky: var(--block-sky);
+  --color-aqua: var(--block-aqua);
+  --color-mint: var(--block-mint);
+  --color-lime: var(--block-lime);
+  --color-ink: var(--block-ink);
+  --color-on-ink: var(--on-ink);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-on-ink-line: var(--on-ink-line);
+
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+
+  --radius-btn: 12px;
+  --radius-tile: 20px;
+  --radius-card: 20px;
+  --radius-block: 32px;
+
+  --text-display: 52px;
+  --text-display--line-height: 1.1;
+  --text-h2: 30px;
+  --text-h3: 20px;
+  --text-body: 17px;
+  --text-body--line-height: 1.6;
+  --text-small: 14px;
+  --text-caption: 12px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  :focus-visible {
+    outline: 2px solid var(--block-sky);
+    outline-offset: 3px;
+  }
+}
+
+/* Mobile sizes (design.md): set per element with md: variants, since @theme values are inlined. */
+
+/* Named effect: Pill fill. A circle rises from the bottom of the tile and the label rolls up. */
+.pill-fill {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.pill-fill::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: var(--block-sky);
+  transform: translate(-50%, 100%) scale(0.6);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+.pill-fill:hover::before,
+.pill-fill:focus-visible::before {
+  transform: translate(-50%, 35%) scale(1);
+}
+.pill-fill .pill-label {
+  display: grid;
+  overflow: hidden;
+}
+.pill-fill .pill-label > span {
+  grid-area: 1 / 1;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-fill .pill-label > span + span {
+  transform: translateY(110%);
+}
+.pill-fill:hover .pill-label > span:first-child,
+.pill-fill:focus-visible .pill-label > span:first-child {
+  transform: translateY(-110%);
+}
+.pill-fill:hover .pill-label > span + span,
+.pill-fill:focus-visible .pill-label > span + span {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

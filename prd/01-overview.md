@@ -48,7 +48,7 @@ Prices are the platforms' own published figures where found ([A-3](06-assumption
 
 **MVP (pilot release):**
 - Public site: services, pricing, privacy, crisis information
-- Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Wellora, text chat, refund requests, account controls
+- Client: guided preferences, directory, profiles with ratings and reviews, single and recurring booking, payment (per session, or monthly for recurring), video sessions inside Wellora, text chat with voice notes, SMS reminders, refund requests, account controls
 - Online testing: approved instruments taken on Wellora, psychologist scores and interprets, client receives a proof-of-completion certificate
 - Optional AI recommendations: the client describes what's going on in a simple chat and gets suggested practitioners (planned right after pilot launch, [M12](05-delivery-plan.md#milestone-m12-ai-practitioner-recommendations))
 - Practitioner portal: availability, bookings, chat, test scoring, earnings and withdrawals (money becomes withdrawable after each session's refund window closes)
@@ -84,6 +84,7 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 | GW-7 | Video provider account and data-processing terms | Vendor assessment | Not started |
 | GW-8 | Brand checks: trademark, CAC business name, domain for "Wellora" | From source PRD | Not started |
 | GW-9 | Written refund policy, terms of service, practitioner agreement (commission, payouts, conduct) | Shown to users before payment | Draft rules exist in the source PRD |
+| GW-10 | SMS sender ID registered with Termii and transactional (DND) route approved ([DR-11](02-tech-stack.md#dr-11-sms-provider)) | Needed before any SMS reaches a Nigerian number | Not started |
 
 ## Goals, non-goals, success metrics
 
@@ -100,12 +101,12 @@ Settle these before or during the build. Each has an owner in [Open questions](0
 - Practitioner subscriptions and paid placement (dropped, not planned)
 - Private check-ins (later, under discussion)
 - Native mobile apps; the MVP is a responsive web app
-- Voice notes, images or files in chat
+- Images or files in chat (voice notes are in scope)
 - Session recording
 - Any AI that diagnoses, scores risk, gives treatment advice or acts as a support chatbot (AI is used only to recommend practitioners)
 - Storing practitioner clinical notes
 - Employer, campus and HMO sponsored access; group or couples sessions
-- SMS or WhatsApp notifications
+- WhatsApp notifications (SMS is in scope)
 - Minors as clients
 - Emergency response: Wellora signposts crisis services, it doesn't provide them
 
