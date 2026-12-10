@@ -152,7 +152,7 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 
 ## Glass
 
-`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content (wraps React Bits GlassSurface). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Refraction runs from 768px up without reduced motion; phones get frosted glass. Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
+`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content (wraps React Bits GlassSurface). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Frosted (CSS blur) by default. `refract` adds bent edges (SVG displacement); it re-runs every frame while anything on the page animates (hero with waves: 57 to 11 fps), so never use it over or near animation. Even when set, it is off on phones and under reduced motion. Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
 
 ## Motion
 

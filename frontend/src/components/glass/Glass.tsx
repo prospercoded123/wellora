@@ -9,8 +9,11 @@ import GlassSurface from './GlassSurface'
  * Glass only shows what is behind it. Put it over light, colour or motion
  * (the hero waves, a glow); over a flat colour it reads as a faint tinted panel.
  *
- * Refraction (bent edges) runs only on wider screens without reduced motion; phones
- * get the cheaper frosted look, which also keeps low-end Android phones smooth.
+ * Default is frosted glass (CSS blur): cheap everywhere.
+ * `refract` turns on bent edges (SVG displacement filter). It is expensive: the browser re-runs it
+ * every frame whenever anything on the page animates (measured 2026-12-10: hero with waves fell from
+ * 57 to 11 fps). Use it only on pages with no running animation. Even then it is skipped on phones
+ * and under reduced motion.
  */
 
 type Radius = 'card' | 'tile' | 'block' | 'pill'
@@ -43,16 +46,18 @@ export type GlassProps = {
   radius?: Radius
   className?: string
   style?: CSSProperties
+  /** Bent edges. Expensive; never over animated content. See note above. */
+  refract?: boolean
 }
 
-export default function Glass({ children, tone = 'clear', radius = 'card', className = '', style }: GlassProps) {
+export default function Glass({ children, tone = 'clear', radius = 'card', className = '', style, refract = false }: GlassProps) {
   const rich = useRichGlass()
   return (
     <GlassSurface
       width="100%"
       height="100%"
       borderRadius={radii[radius]}
-      refraction={rich}
+      refraction={refract && rich}
       borderWidth={0.06}
       brightness={50}
       opacity={0.93}
