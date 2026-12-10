@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellora type preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Fredoka:wght@400;500&family=Nunito:wght@400;500&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --background: #FFFFFF; --muted: #F6F8FA; --border: #DDE3E9;
+    --foreground: #14202E; --muted-foreground: #4A5A6A;
+    --brand: #0055AA; --brand-foreground: #FFFFFF; --brand-tint: #EAF1FA;
+    --accent: #00742A; --accent-tint: #EAF6EC;
+    --sky: #30AFFF; --aqua: #92EEFF; --lime: #D8FFC5; --mint: #C4F7CA;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font: 400 17px/1.6 "Figtree", system-ui, sans-serif; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 32px 24px 96px; }
+  .intro { max-width: 680px; color: var(--muted-foreground); margin-bottom: 32px; }
+  .option { margin-top: 64px; }
+  .option > .label { font: 500 13px "Figtree", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground); margin-bottom: 12px; }
+  .hero { background: var(--sky); border-radius: 32px; padding: 56px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 32px; align-items: center; }
+  .hero h1 { font-weight: 400; font-size: 56px; line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.01em; }
+  .hero p { margin: 0 0 24px; color: var(--foreground); font-size: 18px; max-width: 460px; }
+  .q { font-weight: 500; font-size: 20px; margin: 8px 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-width: 520px; }
+  .tile { background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 16px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; min-height: 56px; cursor: pointer; }
+  .tile span { color: var(--brand); }
+  .art { position: relative; height: 360px; }
+  .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+  .block { border-radius: 32px; padding: 40px; min-height: 220px; color: var(--foreground); }
+  .block .btn { display: inline-flex; margin-top: 20px; background: var(--brand); color: #fff; border-radius: 12px; padding: 12px 20px; font: 500 16px Figtree, sans-serif; }
+  .block.blue { background: var(--aqua); }
+  .block.green { background: var(--mint); }
+  .block h2 { font-weight: 400; font-size: 34px; line-height: 1.15; margin: 0 0 8px; }
+  .block p { margin: 0; }
+  .f-nunito .display { font-family: "Nunito", sans-serif; }
+  .f-rubik .display { font-family: "Rubik", sans-serif; }
+  .f-fredoka .display { font-family: "Fredoka", sans-serif; }
+  .f-nunito .body, .f-nunito .tile { font-family: "Nunito", sans-serif; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 32px 24px; border-radius: 24px; }
+    .hero h1 { font-size: 38px; }
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .art { height: 220px; }
+    .blocks { grid-template-columns: 1fr; }
+    .block { border-radius: 24px; padding: 28px; }
+    .block h2 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 style="font:400 32px Figtree,sans-serif;margin:0 0 8px">Rounded heading fonts, side by side</h1>
+  <p class="intro">Your palette (#30AFFF, #92EEFF, #D8FFC5, #C4F7CA) as block colours with dark ink text and deep blue buttons. Same hero, tiles and colour blocks, three heading fonts. Words are from the approved copy. The shapes on the right are placeholders for illustration, not the final art. All three fonts are free under the SIL Open Font License. Body text is Figtree in options 2 and 3, and Nunito throughout in option 1.</p>
+
+  <template id="tpl">
+    <div class="hero">
+      <div>
+        <h1 class="display">Talk to someone qualified. Privately.</h1>
+        <p class="body">Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.</p>
+        <div class="q display">What would you like to talk about?</div>
+        <div class="tiles">
+          <div class="tile">Stress <span>&rarr;</span></div><div class="tile">Low mood <span>&rarr;</span></div><div class="tile">Worry or anxiety <span>&rarr;</span></div>
+          <div class="tile">Relationships <span>&rarr;</span></div><div class="tile">Work or study <span>&rarr;</span></div><div class="tile">Not sure yet <span>&rarr;</span></div>
+        </div>
+      </div>
+      <svg class="art" viewBox="0 0 400 360" aria-hidden="true">
+        <circle cx="210" cy="190" r="140" fill="#92EEFF"/>
+        <rect x="90" y="110" width="170" height="170" rx="85" fill="#0055AA"/>
+        <circle cx="150" cy="185" r="6" fill="#fff"/><circle cx="200" cy="185" r="6" fill="#fff"/>
+        <path d="M152 218 q23 18 46 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="230" y="170" width="120" height="120" rx="60" fill="#C4F7CA"/>
+        <circle cx="272" cy="222" r="5" fill="#14202E"/><circle cx="308" cy="222" r="5" fill="#14202E"/>
+        <path d="M274 248 q16 12 32 0" stroke="#14202E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="blocks">
+      <div class="block green"><h2 class="display">Every practitioner is checked first</h2><p class="body">Before anyone appears on Wellora, we invite them and check their licence on NAMMS.</p><span class="btn">See how we verify</span></div>
+      <div class="block blue"><h2 class="display">Prices you can see before you book</h2><p class="body">Each practitioner sets their own rate. You'll see the total in naira before you pay.</p><span class="btn">See practitioner rates</span></div><div class="block" style="background:var(--lime)"><h2 class="display">Your sessions stay yours</h2><p class="body">Plain answers first. The full policy is one click away.</p></div><div class="block" style="background:var(--sky)"><h2 class="display">Ready when you are</h2><p class="body">Find a verified practitioner and book your first session.</p><span class="btn">Find a practitioner</span></div>
+    </div>
+  </template>
+
+  <section class="option f-nunito"><div class="label">Option 1 · Nunito, headings and body</div></section>
+  <section class="option f-rubik"><div class="label">Option 2 · Rubik headings, Figtree body</div></section>
+  <section class="option f-fredoka"><div class="label">Option 3 · Fredoka headings, Figtree body</div></section>
+</div>
+<script>
+  const t = document.getElementById('tpl');
+  document.querySelectorAll('.option').forEach(s => s.appendChild(t.content.cloneNode(true)));
+</script>
+</body>
+</html>
