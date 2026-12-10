@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ArrowRightIcon, SignInIcon } from '@phosphor-icons/react'
+import Glass from './glass/Glass'
 import Header from './Header'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
@@ -84,28 +85,41 @@ export default function Hero() {
           </a>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          {/* Illustration card */}
-          <div className="relative flex flex-col items-center justify-between gap-8 overflow-hidden rounded-card bg-sky px-6 pb-10 pt-10">
-            <a
-              href="#find"
-              className="group inline-flex h-12 items-center gap-2 rounded-btn bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
-            >
-              Find a practitioner
-              <ArrowRightIcon size={16} className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1" aria-hidden="true" />
-            </a>
-            <img
-              src={heroIllustration}
-              alt=""
-              className="my-auto w-full max-w-[640px] self-center"
-              width={1193}
-              height={703}
-            />
+        <div className="relative">
+          {/* Light behind the glass: soft sky and lime glows, as if spilling from the waves above */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <span className="absolute left-[8%] top-[10%] size-[420px] rounded-full bg-sky opacity-40 blur-[110px]" />
+            <span className="absolute bottom-[0%] left-[42%] size-[320px] rounded-full bg-lime opacity-25 blur-[110px]" />
+            <span className="absolute right-[2%] top-[25%] size-[300px] rounded-full bg-aqua opacity-35 blur-[100px]" />
           </div>
 
-          {/* Phone card */}
-          <div className="flex items-center justify-center overflow-hidden rounded-card bg-aqua px-6 py-8">
-            <PhoneChat />
+          <div className="relative grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            {/* Illustration card */}
+            <Glass tone="clear">
+              <div className="flex h-full w-full flex-col items-center justify-between gap-8 px-6 pb-10 pt-10">
+                <a
+                  href="#find"
+                  className="group inline-flex h-12 items-center gap-2 rounded-btn bg-brand px-6 font-medium text-brand-foreground transition-colors hover:bg-brand-hover"
+                >
+                  Find a practitioner
+                  <ArrowRightIcon size={16} className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1" aria-hidden="true" />
+                </a>
+                <img
+                  src={heroIllustration}
+                  alt=""
+                  className="my-auto w-full max-w-[640px] self-center"
+                  width={1193}
+                  height={703}
+                />
+              </div>
+            </Glass>
+
+            {/* Phone card */}
+            <Glass tone="clear">
+              <div className="flex h-full w-full items-center justify-center px-6 py-8">
+                <PhoneChat />
+              </div>
+            </Glass>
           </div>
         </div>
 

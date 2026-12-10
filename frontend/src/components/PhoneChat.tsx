@@ -19,7 +19,7 @@ export default function PhoneChat() {
     <div
       role="img"
       aria-label="Example of a private chat on Wellora between a client and a verified psychologist, with their video session booked for Thursday."
-      className="relative w-[280px] shrink-0 rounded-[44px] bg-ink p-[10px]"
+      className="relative w-[280px] shrink-0 rounded-[44px] bg-ink p-[10px] ring-1 ring-on-ink/25 shadow-[0_20px_60px_rgba(0,0,0,0.45)]"
     >
       <div className="relative flex h-[540px] flex-col overflow-hidden rounded-[34px] bg-background" aria-hidden="true">
         {/* Status bar and island */}

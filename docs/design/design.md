@@ -109,8 +109,8 @@ Content width 1120px. Reading width 640px. Section padding 96 desktop, 64 mobile
 
 ## Shape
 
-- Corner style: fully rounded (soft corners, not pills)
-- Radius tokens: `--radius` 12px (buttons, inputs), `--radius-tile` 20px (self-selection tiles, chips), `--radius-card` 20px (cards, dialogs, records), `--radius-block` 32px desktop / 24px mobile (home page colour blocks)
+- Corner style: fully rounded. Buttons are pills (owner, 2026-12-10); inputs keep soft 12px corners
+- Radius tokens: `--radius-btn` 9999px (buttons), `--radius-input` 12px (inputs), `--radius-tile` 20px (self-selection tiles, chips), `--radius-card` 20px (cards, dialogs, records), `--radius-block` 32px desktop / 24px mobile (home page colour blocks)
 - Shadows: none at rest. One shadow only on dialogs and the mobile bottom sheet (`0 8px 32px rgba(20,32,46,.12)`). Never on hover.
 
 ## Icons
@@ -149,6 +149,10 @@ States for every type: loading (spinner replaces the icon, width fixed, disabled
 ## Background and gradients
 
 Flat. No gradients. Public pages: white page with big rounded colour blocks, 16px apart, inset from the page edge (24px desktop, 12px mobile). Sky opens (hero) and closes (Ready when you are) the page; aqua for how it works and pricing; mint for verification; lime for privacy. Services and FAQ sit on white between blocks so the page breathes. App screens: white, `--muted` bands, `--accent-tint` behind the verification record, `--brand-tint` for the Know Before You Go block.
+
+## Glass
+
+`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content (wraps React Bits GlassSurface). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Refraction runs from 768px up without reduced motion; phones get frosted glass. Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
 
 ## Motion
 

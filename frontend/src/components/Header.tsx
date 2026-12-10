@@ -25,10 +25,10 @@ function CrisisButton({ compact = false }: { compact?: boolean }) {
   return (
     <a
       href="#crisis"
-      className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-btn border border-on-ink/60 px-3 text-[14px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
+      className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-btn border border-on-ink/60 px-2.5 text-[13.5px] font-medium text-on-ink transition-colors hover:border-on-ink hover:bg-on-ink/10"
       aria-label={compact ? 'Need help now?' : undefined}
     >
-      <PhoneIcon size={14} aria-hidden="true" />
+      <PhoneIcon size={13} aria-hidden="true" />
       {!compact && <span>Need help now?</span>}
     </a>
   )
