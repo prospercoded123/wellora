@@ -17,10 +17,18 @@ export const VerificationDecisionSchema = z.object({
     'reactivated',
   ]),
   reason: z.string().min(1),
-  licenceExpiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // ISO date string
-  nextReviewOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // ISO date string
+  licenceExpiresOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(), // ISO date string
+  nextReviewOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(), // ISO date string
   checklistVersion: z.string().min(1),
   items: z.array(VerificationItemDecisionSchema),
 });
 
-export class VerificationDecisionDto extends createZodDto(VerificationDecisionSchema) {}
+export class VerificationDecisionDto extends createZodDto(
+  VerificationDecisionSchema,
+) {}

@@ -5,19 +5,25 @@ export const GetPresignedUploadUrlSchema = z.object({
   documentType: z.string().min(1),
   contentType: z
     .string()
-    .regex(/^application\/(pdf|json)$|^image\/(jpeg|png)$/i, 'Invalid content type'),
+    .regex(
+      /^application\/(pdf|json)$|^image\/(jpeg|png)$/i,
+      'Invalid content type',
+    ),
   sizeBytes: z.number().int().min(1).max(10_485_760), // 10MB max
 });
 
-export class GetPresignedUploadUrlDto
-  extends createZodDto(GetPresignedUploadUrlSchema)
-{}
+export class GetPresignedUploadUrlDto extends createZodDto(
+  GetPresignedUploadUrlSchema,
+) {}
 
 export const ConfirmUploadSchema = z.object({
   documentType: z.string().min(1),
   contentType: z
     .string()
-    .regex(/^application\/(pdf|json)$|^image\/(jpeg|png)$/i, 'Invalid content type'),
+    .regex(
+      /^application\/(pdf|json)$|^image\/(jpeg|png)$/i,
+      'Invalid content type',
+    ),
   sizeBytes: z.number().int().min(1).max(10_485_760),
   sha256: z.string().length(64, 'SHA-256 hash must be 64 characters'),
 });

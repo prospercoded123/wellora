@@ -6,9 +6,9 @@ export const CreatePractitionerInvitationSchema = z.object({
   profession: z.string().min(1),
 });
 
-export class CreatePractitionerInvitationDto
-  extends createZodDto(CreatePractitionerInvitationSchema)
-{}
+export class CreatePractitionerInvitationDto extends createZodDto(
+  CreatePractitionerInvitationSchema,
+) {}
 
 export const ResendInvitationSchema = z.object({});
 export class ResendInvitationDto extends createZodDto(ResendInvitationSchema) {}
@@ -20,8 +20,6 @@ export const AcceptInvitationSchema = z.object({
   token: z.string().min(1),
 });
 
-export class AcceptInvitationDto
-  extends createZodDto(AcceptInvitationSchema)
-{}
+export class AcceptInvitationDto extends createZodDto(AcceptInvitationSchema) {}
 
 export { VerificationDecisionDto } from './verification-decision.dto';

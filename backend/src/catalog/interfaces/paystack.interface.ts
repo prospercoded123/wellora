@@ -25,7 +25,10 @@ export interface PaystackTransfers {
   /**
    * Resolve an account number with a bank code
    */
-  resolveAccountNumber(accountNumber: string, bankCode: string): Promise<AccountResolutionResult>;
+  resolveAccountNumber(
+    accountNumber: string,
+    bankCode: string,
+  ): Promise<AccountResolutionResult>;
 
   /**
    * Create a transfer recipient for payouts

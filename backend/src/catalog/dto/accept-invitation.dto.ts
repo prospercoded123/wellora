@@ -5,6 +5,4 @@ export const AcceptInvitationSchema = z.object({
   token: z.string().uuid(),
 });
 
-export class AcceptInvitationDto
-  extends createZodDto(AcceptInvitationSchema)
-{}
+export class AcceptInvitationDto extends createZodDto(AcceptInvitationSchema) {}

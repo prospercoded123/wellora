@@ -6,10 +6,9 @@ import type {
   EmailTemplateId,
 } from './email-provider.interface';
 
-const EMAIL_TEMPLATES: Partial<Record<
-  EmailTemplateId,
-  { subject: string; text: string }
->> = {
+const EMAIL_TEMPLATES: Partial<
+  Record<EmailTemplateId, { subject: string; text: string }>
+> = {
   account_update: {
     subject: 'An update to your Wellora account',
     text: 'There is an update to your Wellora account. Sign in to review it.',

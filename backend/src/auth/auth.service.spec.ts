@@ -67,7 +67,7 @@ describe('AuthService', () => {
       email: 'ada@example.com',
       email_verified: true,
       exp: Math.floor(Date.now() / 1000) + 3600,
-    } as DecodedIdToken);
+    });
     const limit = jest.fn().mockResolvedValue([
       {
         id: 'profile-1',

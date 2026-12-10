@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
   Inject,
 } from '@nestjs/common';
-import { and, desc, eq, inArray, isNotNull, not, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, not } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
@@ -14,8 +14,22 @@ import { authSchema } from '../auth/auth.schema';
 import { catalogSchema } from './catalog.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import type { FileStorage } from './interfaces/file-storage.interface';
-import { isAllowedDocumentType, ALLOWED_DOCUMENT_TYPES } from './dto/upload-evidence.dto';
+import {
+  isAllowedDocumentType,
+  ALLOWED_DOCUMENT_TYPES,
+} from './dto/upload-evidence.dto';
 import { VerificationDecisionDto } from './dto/verification-decision.dto';
+import {
+  CreatePractitionerServiceDto,
+  UpdatePractitionerServiceDto,
+  LinkSpecialtyDto,
+} from './dto/practitioner-service.dto';
+import {
+  CreateAvailabilityRuleDto,
+  UpdateAvailabilityRuleDto,
+  CreateAvailabilityExceptionDto,
+  UpdateAvailabilityExceptionDto,
+} from './dto/availability.dto';
 
 // Re-export catalog schema for convenience
 export const {
@@ -28,6 +42,7 @@ export const {
   practitionerService,
   service,
   specialty,
+  practitionerSpecialty,
   availabilityRule,
   availabilityException,
   practitionerPayoutAccount,
@@ -60,7 +75,12 @@ export class CatalogService {
   async createPractitionerInvitation(
     requesterId: string,
     input: { email: string; profession: string },
-  ): Promise<{ id: string; email: string; profession: string; expiresAt: Date }> {
+  ): Promise<{
+    id: string;
+    email: string;
+    profession: string;
+    expiresAt: Date;
+  }> {
     // Check for existing active or pending invitation
     const [existingActive] = await this.db
       .select()
@@ -85,7 +105,9 @@ export class CatalogService {
 
     const token = randomUUID();
     const tokenHash = await this.hashToken(token);
-    const expiresAt = new Date(Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000);
+    const expiresAt = new Date(
+      Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
+    );
 
     const [created] = await this.db
       .insert(practitionerInvitation)
@@ -117,41 +139,45 @@ export class CatalogService {
     };
   }
 
-  async listPractitionerInvitations(
-    adminId: string,
-  ): Promise<Array<{
-    id: string;
-    email: string;
-    profession: string;
-    invitedBy: string;
-    invitedAt?: Date;
-    expiresAt: Date;
-    acceptedAt?: Date;
-    revokedAt?: Date;
-    status: 'active' | 'pending_acceptance' | 'expired' | 'revoked' | 'accepted';
-  }>> {
+  async listPractitionerInvitations(): Promise<
+    Array<{
+      id: string;
+      email: string;
+      profession: string;
+      invitedBy: string;
+      invitedAt?: Date;
+      expiresAt: Date;
+      acceptedAt?: Date;
+      revokedAt?: Date;
+      status:
+        'active' | 'pending_acceptance' | 'expired' | 'revoked' | 'accepted';
+    }>
+  > {
     // Use select with orderBy instead of raw SQL to get proper typing
     const rows = await this.db
       .select()
       .from(practitionerInvitation)
       .orderBy(practitionerInvitation.createdAt)
-      .then((results) => results.map((row) => ({
-        id: row.id,
-        email: row.email,
-        profession: row.profession,
-        invitedBy: row.invitedBy,
-        invitedAt: row.createdAt ?? undefined,
-        expiresAt: row.expiresAt,
-        acceptedAt: row.acceptedAt ?? undefined,
-        revokedAt: row.revokedAt ?? undefined,
-        status: this.getInvitationStatus(row),
-      })));
+      .then((results) =>
+        results.map((row) => ({
+          id: row.id,
+          email: row.email,
+          profession: row.profession,
+          invitedBy: row.invitedBy,
+          invitedAt: row.createdAt ?? undefined,
+          expiresAt: row.expiresAt,
+          acceptedAt: row.acceptedAt ?? undefined,
+          revokedAt: row.revokedAt ?? undefined,
+          status: this.getInvitationStatus(row),
+        })),
+      );
 
     return rows;
   }
 
-  private getInvitationStatus(row: typeof practitionerInvitation.$inferSelect):
-    'active' | 'pending_acceptance' | 'expired' | 'revoked' | 'accepted' {
+  private getInvitationStatus(
+    row: typeof practitionerInvitation.$inferSelect,
+  ): 'active' | 'pending_acceptance' | 'expired' | 'revoked' | 'accepted' {
     if (row.acceptedAt) {
       return 'accepted';
     }
@@ -241,7 +267,9 @@ export class CatalogService {
     // Generate a new token for security
     const newToken = randomUUID();
     const newTokenHash = await this.hashToken(newToken);
-    const newExpiresAt = new Date(Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000);
+    const newExpiresAt = new Date(
+      Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
+    );
 
     // Update the invitation with new token and expiry
     await this.db
@@ -267,7 +295,12 @@ export class CatalogService {
     };
   }
 
-  async verifyInviteToken(token: string): Promise<{ id: string; email: string; profession: string; expiresAt: Date } | null> {
+  async verifyInviteToken(token: string): Promise<{
+    id: string;
+    email: string;
+    profession: string;
+    expiresAt: Date;
+  } | null> {
     const tokenHash = await this.hashToken(token);
 
     const [invitation] = await this.db
@@ -427,17 +460,17 @@ export class CatalogService {
     };
   }
 
-  async getVerificationChecklist(
-    profession: string,
-  ): Promise<Array<{
-    id: string;
-    profession: string;
-    checklistVersion: string;
-    itemCode: string;
-    label: string;
-    required: boolean;
-    active: boolean;
-  }>> {
+  async getVerificationChecklist(profession: string): Promise<
+    Array<{
+      id: string;
+      profession: string;
+      checklistVersion: string;
+      itemCode: string;
+      label: string;
+      required: boolean;
+      active: boolean;
+    }>
+  > {
     const items = await this.db
       .select()
       .from(verificationChecklistItem)
@@ -459,7 +492,11 @@ export class CatalogService {
   async getPresignedUploadUrl(
     practitionerId: string,
     input: { documentType: string; contentType: string; sizeBytes: number },
-  ): Promise<{ uploadUrl: string; headers: Record<string, string>; expiresAt: Date }> {
+  ): Promise<{
+    uploadUrl: string;
+    headers: Record<string, string>;
+    expiresAt: Date;
+  }> {
     const practitioner = await this.getPractitionerById(practitionerId);
     if (!practitioner) {
       throw new NotFoundException('Practitioner not found');
@@ -478,7 +515,11 @@ export class CatalogService {
     const objectKey = `evidence/${practitionerId}/${randomUUID()}.${this.getExtensionFromContentType(input.contentType)}`;
 
     const storage = this.getFileStorage();
-    const response = await storage.getPresignedUploadUrl(objectKey, input.contentType, input.sizeBytes);
+    const response = await storage.getPresignedUploadUrl(
+      objectKey,
+      input.contentType,
+      input.sizeBytes,
+    );
 
     return {
       uploadUrl: response.uploadUrl,
@@ -489,7 +530,12 @@ export class CatalogService {
 
   async confirmEvidenceUpload(
     practitionerId: string,
-    input: { documentType: string; contentType: string; sizeBytes: number; sha256: string },
+    input: {
+      documentType: string;
+      contentType: string;
+      sizeBytes: number;
+      sha256: string;
+    },
   ): Promise<{ id: string; documentType: string }> {
     const practitioner = await this.getPractitionerById(practitionerId);
     if (!practitioner) {
@@ -543,14 +589,16 @@ export class CatalogService {
   async listEvidenceForPractitioner(
     adminId: string,
     practitionerId: string,
-  ): Promise<Array<{
-    id: string;
-    documentType: string;
-    contentType: string;
-    sizeBytes: number;
-    uploadedAt: Date;
-    deletedAt: Date | null;
-  }>> {
+  ): Promise<
+    Array<{
+      id: string;
+      documentType: string;
+      contentType: string;
+      sizeBytes: number;
+      uploadedAt: Date;
+      deletedAt: Date | null;
+    }>
+  > {
     const items = await this.db
       .select()
       .from(evidenceDocument)
@@ -614,7 +662,8 @@ export class CatalogService {
       .limit(1);
 
     // Determine new status based on decision
-    let newStatus: typeof practitionerProfile.$inferSelect.status = practitioner.status;
+    let newStatus: typeof practitionerProfile.$inferSelect.status =
+      practitioner.status;
 
     switch (dto.decision) {
       case 'approved':
@@ -675,8 +724,10 @@ export class CatalogService {
         .set({
           status: newStatus,
           licenceNumber: practitioner.licenceNumber,
-          licenceExpiresOn: dto.licenceExpiresOn ?? practitioner.licenceExpiresOn,
-          approvedAt: dto.decision === 'approved' ? new Date() : practitioner.approvedAt,
+          licenceExpiresOn:
+            dto.licenceExpiresOn ?? practitioner.licenceExpiresOn,
+          approvedAt:
+            dto.decision === 'approved' ? new Date() : practitioner.approvedAt,
           nextReviewOn: dto.nextReviewOn ?? practitioner.nextReviewOn,
           updatedAt: new Date(),
         })
@@ -705,6 +756,15 @@ export class CatalogService {
     return practitioner;
   }
 
+  async getPractitionerByUserId(userId: string) {
+    const [practitioner] = await this.db
+      .select()
+      .from(practitionerProfile)
+      .where(eq(practitionerProfile.userId, userId))
+      .limit(1);
+    return practitioner;
+  }
+
   private getExtensionFromContentType(contentType: string): string {
     switch (contentType) {
       case 'application/pdf':
@@ -724,5 +784,676 @@ export class CatalogService {
   private async hashToken(token: string): Promise<string> {
     const crypto = await import('node:crypto');
     return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  // ========================================
+  // PRACTITIONER SERVICES
+  // ========================================
+
+  async createPractitionerService(
+    practitionerId: string,
+    dto: CreatePractitionerServiceDto,
+  ): Promise<{
+    id: string;
+    serviceId: string;
+    feeKobo: number;
+    durationMinutes: number;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if service already exists for this practitioner
+    const [existingService] = await this.db
+      .select()
+      .from(practitionerService)
+      .where(
+        and(
+          eq(practitionerService.practitionerId, practitionerId),
+          eq(practitionerService.serviceId, dto.serviceId),
+        ),
+      )
+      .limit(1);
+
+    if (existingService) {
+      throw new ConflictException({
+        error: {
+          code: 'SERVICE_EXISTS',
+          message: 'This service is already offered by the practitioner',
+        },
+      });
+    }
+
+    const [created] = await this.db
+      .insert(practitionerService)
+      .values({
+        id: randomUUID(),
+        practitionerId,
+        serviceId: dto.serviceId,
+        testInstrumentVersionId: dto.testInstrumentVersionId,
+        feeKobo: dto.feeKobo,
+        durationMinutes: dto.durationMinutes,
+        active: true,
+      })
+      .returning();
+
+    if (!created) {
+      throw new Error('Failed to create practitioner service');
+    }
+
+    return {
+      id: created.id,
+      serviceId: created.serviceId,
+      feeKobo: created.feeKobo,
+      durationMinutes: created.durationMinutes,
+    };
+  }
+
+  async listPractitionerServices(practitionerId: string): Promise<
+    Array<{
+      id: string;
+      serviceId: string;
+      serviceCode: string | null;
+      serviceName: string | null;
+      feeKobo: number;
+      durationMinutes: number;
+      active: boolean;
+      createdAt: Date;
+    }>
+  > {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    const results = await this.db
+      .select({
+        id: practitionerService.id,
+        serviceId: practitionerService.serviceId,
+        serviceCode: service.code,
+        serviceName: service.name,
+        feeKobo: practitionerService.feeKobo,
+        durationMinutes: practitionerService.durationMinutes,
+        active: practitionerService.active,
+        createdAt: practitionerService.createdAt,
+      })
+      .from(practitionerService)
+      .leftJoin(service, eq(service.id, practitionerService.serviceId))
+      .where(eq(practitionerService.practitionerId, practitionerId))
+      .orderBy(practitionerService.createdAt);
+
+    return results;
+  }
+
+  async updatePractitionerService(
+    practitionerId: string,
+    serviceId: string,
+    dto: UpdatePractitionerServiceDto,
+  ): Promise<{
+    id: string;
+    feeKobo: number;
+    durationMinutes: number;
+    active: boolean;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if service exists for this practitioner
+    const [existingService] = await this.db
+      .select()
+      .from(practitionerService)
+      .where(
+        and(
+          eq(practitionerService.practitionerId, practitionerId),
+          eq(practitionerService.serviceId, serviceId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingService) {
+      throw new NotFoundException('Practitioner service not found');
+    }
+
+    const [updated] = await this.db
+      .update(practitionerService)
+      .set({
+        feeKobo: dto.feeKobo ?? existingService.feeKobo,
+        durationMinutes: dto.durationMinutes ?? existingService.durationMinutes,
+        testInstrumentVersionId:
+          dto.testInstrumentVersionId ??
+          existingService.testInstrumentVersionId,
+        active: dto.active ?? existingService.active,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(practitionerService.practitionerId, practitionerId),
+          eq(practitionerService.serviceId, serviceId),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw new Error('Failed to update practitioner service');
+    }
+
+    return {
+      id: updated.id,
+      feeKobo: updated.feeKobo,
+      durationMinutes: updated.durationMinutes,
+      active: updated.active,
+    };
+  }
+
+  async deletePractitionerService(
+    practitionerId: string,
+    serviceId: string,
+  ): Promise<void> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if service exists for this practitioner
+    const [existingService] = await this.db
+      .select()
+      .from(practitionerService)
+      .where(
+        and(
+          eq(practitionerService.practitionerId, practitionerId),
+          eq(practitionerService.serviceId, serviceId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingService) {
+      throw new NotFoundException('Practitioner service not found');
+    }
+
+    // Soft delete by setting active to false
+    await this.db
+      .update(practitionerService)
+      .set({
+        active: false,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(practitionerService.practitionerId, practitionerId),
+          eq(practitionerService.serviceId, serviceId),
+        ),
+      );
+  }
+
+  // ========================================
+  // PRACTITIONER SPECIALTIES
+  // ========================================
+
+  async linkSpecialty(
+    practitionerId: string,
+    dto: LinkSpecialtyDto,
+  ): Promise<{ practitionerId: string; specialtyId: string }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if specialty exists
+    const [specialtyRecord] = await this.db
+      .select()
+      .from(specialty)
+      .where(eq(specialty.id, dto.specialtyId))
+      .limit(1);
+
+    if (!specialtyRecord) {
+      throw new NotFoundException('Specialty not found');
+    }
+
+    // Check if already linked
+    const [existingLink] = await this.db
+      .select()
+      .from(practitionerSpecialty)
+      .where(
+        and(
+          eq(practitionerSpecialty.practitionerId, practitionerId),
+          eq(practitionerSpecialty.specialtyId, dto.specialtyId),
+        ),
+      )
+      .limit(1);
+
+    if (existingLink) {
+      throw new ConflictException({
+        error: {
+          code: 'SPECIALTY_ALREADY_LINKED',
+          message: 'Specialty is already linked to this practitioner',
+        },
+      });
+    }
+
+    await this.db.insert(practitionerSpecialty).values({
+      practitionerId,
+      specialtyId: dto.specialtyId,
+    });
+
+    return { practitionerId, specialtyId: dto.specialtyId };
+  }
+
+  async unlinkSpecialty(
+    practitionerId: string,
+    specialtyId: string,
+  ): Promise<void> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if link exists
+    const [existingLink] = await this.db
+      .select()
+      .from(practitionerSpecialty)
+      .where(
+        and(
+          eq(practitionerSpecialty.practitionerId, practitionerId),
+          eq(practitionerSpecialty.specialtyId, specialtyId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingLink) {
+      throw new NotFoundException('Specialty link not found');
+    }
+
+    await this.db
+      .delete(practitionerSpecialty)
+      .where(
+        and(
+          eq(practitionerSpecialty.practitionerId, practitionerId),
+          eq(practitionerSpecialty.specialtyId, specialtyId),
+        ),
+      );
+  }
+
+  // ========================================
+  // AVAILABILITY RULES
+  // ========================================
+
+  async createAvailabilityRule(
+    practitionerId: string,
+    dto: CreateAvailabilityRuleDto,
+  ): Promise<{
+    id: string;
+    weekday: number;
+    startLocal: string;
+    endLocal: string;
+    timezone: string;
+    effectiveFrom: string;
+    effectiveUntil?: string | null;
+    active: boolean;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    const [created] = await this.db
+      .insert(availabilityRule)
+      .values({
+        id: randomUUID(),
+        practitionerId,
+        weekday: dto.weekday,
+        startLocal: dto.startLocal,
+        endLocal: dto.endLocal,
+        timezone: dto.timezone,
+        effectiveFrom: dto.effectiveFrom,
+        effectiveUntil: dto.effectiveUntil,
+        active: dto.active ?? true,
+      })
+      .returning();
+
+    if (!created) {
+      throw new Error('Failed to create availability rule');
+    }
+
+    return {
+      id: created.id,
+      weekday: created.weekday,
+      startLocal: created.startLocal,
+      endLocal: created.endLocal,
+      timezone: created.timezone,
+      effectiveFrom: created.effectiveFrom,
+      effectiveUntil: created.effectiveUntil,
+      active: created.active,
+    };
+  }
+
+  async listAvailabilityRules(practitionerId: string): Promise<
+    Array<{
+      id: string;
+      weekday: number;
+      startLocal: string;
+      endLocal: string;
+      timezone: string;
+      effectiveFrom: string;
+      effectiveUntil?: string | null;
+      active: boolean;
+      createdAt: Date;
+    }>
+  > {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    const results = await this.db
+      .select()
+      .from(availabilityRule)
+      .where(eq(availabilityRule.practitionerId, practitionerId))
+      .orderBy(availabilityRule.weekday, availabilityRule.startLocal);
+
+    return results.map((rule) => ({
+      id: rule.id,
+      weekday: rule.weekday,
+      startLocal: rule.startLocal,
+      endLocal: rule.endLocal,
+      timezone: rule.timezone,
+      effectiveFrom: rule.effectiveFrom,
+      effectiveUntil: rule.effectiveUntil,
+      active: rule.active,
+      createdAt: rule.createdAt,
+    }));
+  }
+
+  async updateAvailabilityRule(
+    practitionerId: string,
+    ruleId: string,
+    dto: UpdateAvailabilityRuleDto,
+  ): Promise<{
+    id: string;
+    startLocal: string;
+    endLocal: string;
+    timezone: string;
+    effectiveFrom: string;
+    effectiveUntil?: string | null;
+    active: boolean;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if rule exists for this practitioner
+    const [existingRule] = await this.db
+      .select()
+      .from(availabilityRule)
+      .where(
+        and(
+          eq(availabilityRule.practitionerId, practitionerId),
+          eq(availabilityRule.id, ruleId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingRule) {
+      throw new NotFoundException('Availability rule not found');
+    }
+
+    const [updated] = await this.db
+      .update(availabilityRule)
+      .set({
+        startLocal: dto.startLocal ?? existingRule.startLocal,
+        endLocal: dto.endLocal ?? existingRule.endLocal,
+        timezone: dto.timezone ?? existingRule.timezone,
+        effectiveFrom: dto.effectiveFrom ?? existingRule.effectiveFrom,
+        effectiveUntil: dto.effectiveUntil ?? existingRule.effectiveUntil,
+        active: dto.active ?? existingRule.active,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(availabilityRule.practitionerId, practitionerId),
+          eq(availabilityRule.id, ruleId),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw new Error('Failed to update availability rule');
+    }
+
+    return {
+      id: updated.id,
+      startLocal: updated.startLocal,
+      endLocal: updated.endLocal,
+      timezone: updated.timezone,
+      effectiveFrom: updated.effectiveFrom,
+      effectiveUntil: updated.effectiveUntil,
+      active: updated.active,
+    };
+  }
+
+  async deleteAvailabilityRule(
+    practitionerId: string,
+    ruleId: string,
+  ): Promise<void> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if rule exists for this practitioner
+    const [existingRule] = await this.db
+      .select()
+      .from(availabilityRule)
+      .where(
+        and(
+          eq(availabilityRule.practitionerId, practitionerId),
+          eq(availabilityRule.id, ruleId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingRule) {
+      throw new NotFoundException('Availability rule not found');
+    }
+
+    await this.db
+      .delete(availabilityRule)
+      .where(
+        and(
+          eq(availabilityRule.practitionerId, practitionerId),
+          eq(availabilityRule.id, ruleId),
+        ),
+      );
+  }
+
+  // ========================================
+  // AVAILABILITY EXCEPTIONS
+  // ========================================
+
+  async createAvailabilityException(
+    practitionerId: string,
+    createdById: string,
+    dto: CreateAvailabilityExceptionDto,
+  ): Promise<{
+    id: string;
+    kind: 'block' | 'override';
+    startsAt: Date;
+    endsAt: Date;
+    reason?: string | null;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    const [created] = await this.db
+      .insert(availabilityException)
+      .values({
+        id: randomUUID(),
+        practitionerId,
+        kind: dto.kind,
+        startsAt: dto.startsAt,
+        endsAt: dto.endsAt,
+        reason: dto.reason,
+        createdBy: createdById,
+      })
+      .returning();
+
+    if (!created) {
+      throw new Error('Failed to create availability exception');
+    }
+
+    return {
+      id: created.id,
+      kind: created.kind,
+      startsAt: created.startsAt,
+      endsAt: created.endsAt,
+      reason: created.reason,
+    };
+  }
+
+  async listAvailabilityExceptions(practitionerId: string): Promise<
+    Array<{
+      id: string;
+      kind: 'block' | 'override';
+      startsAt: Date;
+      endsAt: Date;
+      reason?: string | null;
+      createdAt: Date;
+    }>
+  > {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    const results = await this.db
+      .select()
+      .from(availabilityException)
+      .where(eq(availabilityException.practitionerId, practitionerId))
+      .orderBy(availabilityException.startsAt);
+
+    return results.map((exception) => ({
+      id: exception.id,
+      kind: exception.kind,
+      startsAt: exception.startsAt,
+      endsAt: exception.endsAt,
+      reason: exception.reason,
+      createdAt: exception.createdAt,
+    }));
+  }
+
+  async updateAvailabilityException(
+    practitionerId: string,
+    exceptionId: string,
+    dto: UpdateAvailabilityExceptionDto,
+  ): Promise<{
+    id: string;
+    kind: 'block' | 'override';
+    startsAt: Date;
+    endsAt: Date;
+    reason?: string | null;
+  }> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if exception exists for this practitioner
+    const [existingException] = await this.db
+      .select()
+      .from(availabilityException)
+      .where(
+        and(
+          eq(availabilityException.practitionerId, practitionerId),
+          eq(availabilityException.id, exceptionId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingException) {
+      throw new NotFoundException('Availability exception not found');
+    }
+
+    const [updated] = await this.db
+      .update(availabilityException)
+      .set({
+        kind: dto.kind ?? existingException.kind,
+        startsAt: dto.startsAt ?? existingException.startsAt,
+        endsAt: dto.endsAt ?? existingException.endsAt,
+        reason: dto.reason ?? existingException.reason,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(availabilityException.practitionerId, practitionerId),
+          eq(availabilityException.id, exceptionId),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      throw new Error('Failed to update availability exception');
+    }
+
+    return {
+      id: updated.id,
+      kind: updated.kind,
+      startsAt: updated.startsAt,
+      endsAt: updated.endsAt,
+      reason: updated.reason,
+    };
+  }
+
+  async deleteAvailabilityException(
+    practitionerId: string,
+    exceptionId: string,
+  ): Promise<void> {
+    // Verify practitioner exists
+    const practitioner = await this.getPractitionerById(practitionerId);
+    if (!practitioner) {
+      throw new NotFoundException('Practitioner not found');
+    }
+
+    // Check if exception exists for this practitioner
+    const [existingException] = await this.db
+      .select()
+      .from(availabilityException)
+      .where(
+        and(
+          eq(availabilityException.practitionerId, practitionerId),
+          eq(availabilityException.id, exceptionId),
+        ),
+      )
+      .limit(1);
+
+    if (!existingException) {
+      throw new NotFoundException('Availability exception not found');
+    }
+
+    await this.db
+      .delete(availabilityException)
+      .where(
+        and(
+          eq(availabilityException.practitionerId, practitionerId),
+          eq(availabilityException.id, exceptionId),
+        ),
+      );
   }
 }
