@@ -15,9 +15,10 @@ export default function TopicTiles() {
             {/* Each tile opens the guided questions with this answer picked. */}
             <a
               href={`#start?topic=${slug(topic)}`}
-              className="raised-light raised-tile flex h-14 items-center justify-center rounded-tile px-4 text-center text-[16px] font-medium text-ink"
+              data-label={topic}
+              className="raised-light pill-fill flex h-14 items-center justify-center rounded-tile px-4 text-center text-[16px] font-medium text-ink"
             >
-              {topic}
+              <span className="pill-label">{topic}</span>
             </a>
           </li>
         ))}

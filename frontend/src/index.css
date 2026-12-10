@@ -116,7 +116,6 @@
 /* Raised button: blue pill for actions. */
 .raised-btn {
   border-radius: var(--radius-btn);
-  color: var(--brand-foreground);
   transition: filter 180ms ease-out;
 }
 .raised-btn:hover {
@@ -126,30 +125,67 @@
   filter: brightness(0.96);
 }
 
-/* Named effect: Raised fade. A white raised tile fades into a blue raised tile on hover and focus. */
-.raised-tile {
+/*
+ * Named effect: Pill fill (after React Bits PillNav, hoverEffect "fill").
+ * On a white raised tile, a blue raised circle grows from the bottom centre while the label
+ * rolls up and a white copy rolls in from below. Grows in 550ms, shrinks back in 360ms.
+ * Markup: <a class="raised-light pill-fill"><span class="pill-label" data-label="Stress">Stress</span></a>
+ */
+.pill-fill {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transition: color 220ms ease-out;
 }
-.raised-tile::before {
+.pill-fill::before {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 100%;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
   background: var(--raised-fill);
   box-shadow: var(--raised-highlight);
-  opacity: 0;
-  transition: opacity 220ms ease-out;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 360ms cubic-bezier(0.4, 0, 0.2, 1);
   z-index: -1;
 }
-.raised-tile:hover,
-.raised-tile:focus-visible {
-  color: var(--brand-foreground);
+/* Both labels fill the tile, so a 100% roll clears it fully. */
+.pill-fill .pill-label,
+.pill-fill::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: inherit;
 }
-.raised-tile:hover::before,
-.raised-tile:focus-visible::before {
-  opacity: 1;
+.pill-fill .pill-label {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-fill::after {
+  content: attr(data-label);
+  content: attr(data-label) / ""; /* decorative copy: screen readers skip it */
+  color: var(--brand-foreground);
+  transform: translateY(100%);
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.pill-fill:hover::before,
+.pill-fill:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
+  transition-duration: 550ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-fill:hover .pill-label,
+.pill-fill:focus-visible .pill-label {
+  transform: translateY(-100%);
+  transition-duration: 500ms;
+}
+.pill-fill:hover::after,
+.pill-fill:focus-visible::after {
+  transform: translateY(0);
+  transition-duration: 500ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
-import { ArrowRightIcon, SignInIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import Glass from './glass/Glass'
 import RaisedButton from './RaisedButton'
 import Header from './Header'
+import LaptopCall from './LaptopCall'
 import PhoneChat from './PhoneChat'
 import SlicedWaves from './SlicedWaves'
 import TopicTiles from './TopicTiles'
 import heroIllustration from '@/assets/illustrations/hero.webp'
+import practitionerPhoto from '@/assets/photos/practitioner-call.webp'
 import videoIllustration from '@/assets/illustrations/video-session-therapist.webp'
 
 // SlicedWaves draws to a canvas, so it needs real colour values: read them from the tokens.
@@ -77,10 +79,15 @@ export default function Hero() {
           <p className="mt-4 max-w-[30ch] text-[18px] leading-relaxed text-on-ink-muted md:max-w-[44ch]">
             Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.
           </p>
-          {/* Secondary button: returning clients and practitioners */}
-          <RaisedButton href="#login" className="mt-7" icon={<SignInIcon size={16} aria-hidden="true" />}>
-            Log in
-          </RaisedButton>
+          {/* New visitors sign up; returning clients and practitioners log in */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <RaisedButton href="#signup" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
+              Sign up
+            </RaisedButton>
+            <RaisedButton href="#login" tone="light">
+              Log in
+            </RaisedButton>
+          </div>
         </div>
 
         <div className="relative">
@@ -94,14 +101,17 @@ export default function Hero() {
           <div className="relative grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {/* Illustration card */}
             <Glass tone="clear">
-              <div className="flex h-full w-full flex-col items-center justify-between gap-8 px-6 pb-10 pt-10">
+              <div className="flex h-full w-full flex-col items-center justify-between gap-8 px-5 pb-8 pt-10 sm:px-8">
                 <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
                   Find a practitioner
                 </RaisedButton>
-                {/* Two scenes: talking in person, and a live video session with a practitioner */}
-                <div className="my-auto grid w-full grid-cols-1 items-end gap-6 sm:grid-cols-2">
-                  <img src={heroIllustration} alt="" className="w-full" width={1000} height={580} />
-                  <img src={videoIllustration} alt="" className="w-full" width={1000} height={633} />
+                {/* A live session on a laptop, with a small illustration on each side */}
+                <div className="my-auto grid w-full grid-cols-2 items-end gap-x-4 gap-y-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,4.2fr)_minmax(0,1fr)] sm:gap-x-0">
+                  <div className="col-span-2 sm:order-2 sm:col-span-1">
+                    <LaptopCall photo={practitionerPhoto} />
+                  </div>
+                  <img src={heroIllustration} alt="" className="relative z-[1] w-full sm:order-1 sm:mr-[-30%] sm:w-[130%] sm:max-w-none" width={700} height={412} />
+                  <img src={videoIllustration} alt="" className="relative z-[1] w-full sm:order-3 sm:ml-[-30%] sm:w-[130%] sm:max-w-none" width={700} height={443} />
                 </div>
               </div>
             </Glass>
