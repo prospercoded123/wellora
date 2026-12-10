@@ -1,8 +1,8 @@
 # Design status
 
-Current stage: 4 Direction (references done, waiting on your pick)
-Next action: user picks a direction (A, B, C or a mix), then write docs/design/design.md and the design-system page
-Waiting on you: pick a visual direction
+Current stage: 4c Direction (revising from owner inspiration: Headspace + One Thing at a Time)
+Next action: owner picks rounded heading font and colour-block rule; then revise design.md and the design-system page
+Waiting on you: font and colour-block decisions
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
@@ -12,8 +12,10 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 | 1 | Idea | done | Scope: all surfaces (public site, client app, practitioner portal, admin). Tone: warm and calm, clear consent | 2026-12-09 |
 | 2 | Brief or PRD | done (PRD exists) | prd/ | |
 | 3 | Copy (stop) | done | docs/design/copy/ (public 12, client 11, practitioner 4, admin 1, emails 1, legal 1) | 2026-12-09 |
-| 4 | Direction (stop) | waiting | docs/design/references/, chosen option recorded in docs/design/design.md | |
-| 5 | Design system (stop) | todo | docs/design/design.md, design-system page | |
+| 4a | Competitor references | done | docs/design/references/teardown.md (behaviours only, by owner's choice) | 2026-12-09 |
+| 4b | Your inspiration (stop) | done | docs/design/references/user/ | |
+| 4c | Direction (stop) | waiting (revising) | combined system recorded in docs/design/design.md | 2026-12-10 |
+| 5 | Design system (stop) | waiting | docs/design/design.md, design-system page | |
 | 6 | Build | todo | see below | |
 | 7 | Mobile | todo | see below | |
 | 8 | Check | todo | findings left | |
@@ -33,3 +35,7 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-09: Copy approved by the owner. Palette constraint: green, blue and white (SRHIN brand). Logo measured: green #009900, blue #0055AA. PRD updated with an Owner and brand section. SRHIN logo not used on Wellora until SRHIN approves.
 - 2026-12-09: Competitor teardown written (5 sites captured; Zocdoc blocked). Contrast verified: #009900 on white is 3.78:1 (large text and graphics only), #0055AA 7.29:1, darker green #00742A 5.95:1.
 - 2026-12-09: Owner rejected visual inspiration from competitors ("look vibecoded"). Teardown rewritten to borrow behaviours only; directions to be rebuilt around product decisions (verification record, consent moments, know-before-you-go, calm pacing).
+- 2026-12-10: Direction chosen: combined system (The Record, One Thing at a Time, Know Before You Go). design.md written; design-system page built as a standalone file (frontend has no routing yet; becomes the /design-system route once the Next.js app exists). Checked at 1440px and 375px, no horizontal overflow.
+- 2026-12-10: Owner wants to collect style inspiration before agreeing on layout. Design-system approval on hold until then.
+- 2026-12-10: Stage 4b (owner's own inspiration) was skipped by mistake. Skill updated so it is a required stop. Nothing undone: tokens, rules and components stay; the visual layer (type, spacing, section treatment, imagery) will be revised from the owner's references. Save them in references/user/.
+- 2026-12-10: Owner inspiration: Headspace (self-selection tiles, big rounded colour blocks, illustration, rounded type), with One Thing at a Time for the hero and most of the home page.

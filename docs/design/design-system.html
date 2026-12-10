@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wellora design system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<style>
+  :root {
+    --background: #FFFFFF; --card: #FFFFFF; --muted: #F6F8FA; --border: #DDE3E9;
+    --foreground: #14202E; --muted-foreground: #4A5A6A; --subtle: #5F6B78;
+    --brand: #0055AA; --brand-hover: #00468C; --brand-foreground: #FFFFFF; --brand-tint: #EAF1FA;
+    --accent: #00742A; --accent-hover: #005E22; --accent-tint: #EAF6EC;
+    --status-success: #00742A; --status-warning: #8A5300; --status-danger: #B3261E; --status-danger-tint: #FCEEEC;
+    --font-heading: "Fraunces", Georgia, serif; --font-body: "Figtree", system-ui, sans-serif;
+    --radius: 12px; --radius-card: 16px;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+    --shadow-overlay: 0 8px 32px rgba(20,32,46,.12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--background); color: var(--foreground); font: 400 17px/1.6 var(--font-body); -webkit-font-smoothing: antialiased; }
+  h1, h2, .display { font-family: var(--font-heading); font-weight: 400; line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 var(--s3); }
+  .display { font-size: 52px; line-height: 1.1; }
+  h1 { font-size: 40px; } h2 { font-size: 30px; }
+  h3 { font: 500 20px/1.3 var(--font-body); margin: var(--s5) 0 var(--s2); }
+  p { margin: 0 0 var(--s3); }
+  small, .small { font-size: 14px; } .caption { font: 500 12px/1.4 var(--font-body); letter-spacing: .02em; color: var(--subtle); text-transform: uppercase; }
+  .note { color: var(--muted-foreground); max-width: 640px; }
+  a { color: var(--brand); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .18s ease-out; }
+  a:hover { background-size: 100% 1px; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+
+  .shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s7); max-width: 1200px; margin: 0 auto; padding: var(--s6) var(--s5); }
+  nav.side { position: sticky; top: var(--s6); align-self: start; display: grid; gap: 2px; }
+  nav.side a { color: var(--muted-foreground); padding: var(--s2) var(--s3); border-radius: var(--radius); background: none; font-size: 15px; }
+  nav.side a:hover { background: var(--muted); color: var(--foreground); }
+  section { border-top: 1px solid var(--border); padding: var(--s7) 0; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s4); }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s5); margin-top: var(--s4); }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--s5); }
+  .label { font-size: 14px; color: var(--subtle); margin-top: var(--s2); }
+
+  /* Swatches */
+  .swatch { width: 132px; } .swatch i { display: block; height: 56px; border-radius: var(--radius); border: 1px solid var(--border); }
+  .swatch small { display: block; margin-top: var(--s1); font-size: 12px; color: var(--muted-foreground); }
+
+  /* Buttons */
+  .btn { --fg: var(--brand-foreground); font: 500 16px/1 var(--font-body); cursor: pointer; border: 1px solid transparent; border-radius: var(--radius); padding: 0 var(--s5); min-height: 48px; display: inline-flex; gap: var(--s2); align-items: center; justify-content: center; background: var(--brand); color: var(--fg); white-space: nowrap; transition: background-color .18s ease-out; }
+  .btn i { font-size: 16px; transition: transform .18s ease-out; }
+  .btn:hover, .btn.is-hover { background: var(--brand-hover); }
+  .btn.outline { background: var(--card); color: var(--foreground); border-color: var(--border); }
+  .btn.outline:hover, .btn.outline.is-hover { background: var(--muted); }
+  .btn.ghost { background: transparent; color: var(--foreground); }
+  .btn.ghost:hover, .btn.ghost.is-hover { background: var(--muted); }
+  .btn.text { background: transparent; color: var(--muted-foreground); padding: 0 var(--s3); }
+  .btn.text:hover, .btn.text.is-hover { color: var(--foreground); }
+  .btn.danger { background: var(--card); color: var(--status-danger); border-color: var(--status-danger); }
+  .btn.danger:hover, .btn.danger.is-hover { background: var(--status-danger-tint); }
+  .btn.danger-fill { background: var(--status-danger); color: #fff; }
+  .btn.approve { background: var(--accent); }
+  .btn.approve:hover, .btn.approve.is-hover { background: var(--accent-hover); }
+  .btn.crisis { background: var(--card); color: var(--foreground); border-color: var(--foreground); min-height: 40px; font-size: 15px; }
+  .btn.small { min-height: 40px; font-size: 15px; padding: 0 var(--s4); }
+  .btn:disabled { background: var(--muted); color: var(--subtle); border-color: var(--border); cursor: not-allowed; }
+  .btn:disabled i { transform: none !important; }
+  .btn.full { width: 100%; }
+  .mv-right:hover i, .mv-right.is-hover i { transform: translateX(4px); }
+  .mv-left:hover i, .mv-left.is-hover i { transform: translateX(-4px); }
+  .mv-nudge:hover i, .mv-nudge.is-hover i { transform: translateX(2px); }
+  .mv-lift:hover i, .mv-lift.is-hover i { transform: translate(2px, -2px); }
+  .mv-turn:hover i, .mv-turn.is-hover i { transform: rotate(90deg); }
+  .mv-drop:hover i, .mv-drop.is-hover i { transform: translateY(2px); }
+  .mv-ext:hover i, .mv-ext.is-hover i { transform: translate(2px, -2px); }
+  .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  table.btns { width: 100%; border-collapse: collapse; margin-top: var(--s4); }
+  table.btns td, table.btns th { text-align: left; padding: var(--s3) 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.btns th { font: 500 12px var(--font-body); color: var(--subtle); text-transform: uppercase; letter-spacing: .02em; }
+  table.btns td:first-child { font-size: 15px; color: var(--muted-foreground); width: 130px; }
+
+  /* Fields */
+  .field { display: grid; gap: var(--s2); min-width: 260px; flex: 1; }
+  .field label { font-size: 15px; font-weight: 500; }
+  input[type=text], input[type=email], input[type=password], select, textarea { font: inherit; font-size: 16px; color: inherit; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3) var(--s4); min-height: 48px; width: 100%; }
+  input:hover, select:hover, textarea:hover { border-color: var(--subtle); }
+  textarea { min-height: 112px; resize: vertical; }
+  .help { font-size: 14px; color: var(--muted-foreground); }
+  .error-text { font-size: 14px; color: var(--status-danger); display: flex; gap: var(--s1); align-items: center; }
+  .invalid { border-color: var(--status-danger) !important; }
+
+  /* Controls */
+  .check { display: flex; gap: var(--s3); align-items: flex-start; cursor: pointer; min-height: 44px; padding: var(--s2) 0; }
+  .check input { appearance: none; width: 22px; height: 22px; margin: 2px 0 0; flex: none; border: 1.5px solid var(--subtle); border-radius: 6px; background: var(--card); display: grid; place-items: center; cursor: pointer; }
+  .check input[type=radio] { border-radius: 50%; }
+  .check input:checked { background: var(--brand); border-color: var(--brand); }
+  .check input[type=checkbox]:checked::after { content: ""; width: 10px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+  .check input[type=radio]:checked::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+  .toggle { appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--border); position: relative; cursor: pointer; transition: background-color .18s ease-out; flex: none; margin: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .18s ease-out; }
+  .toggle:checked { background: var(--brand); } .toggle:checked::after { transform: translateX(18px); }
+  .tabs { display: inline-flex; gap: var(--s1); border-bottom: 1px solid var(--border); }
+  .tab { font: 500 16px var(--font-body); background: none; border: 0; padding: var(--s3) var(--s4); color: var(--muted-foreground); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; min-height: 44px; }
+  .tab[aria-selected="true"] { color: var(--foreground); border-bottom-color: var(--brand); }
+  .chip { font: 400 16px var(--font-body); display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border-radius: var(--radius); border: 1px solid var(--border); background: var(--card); color: var(--foreground); cursor: pointer; }
+  .chip:hover { border-color: var(--subtle); }
+  .chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-tint); color: var(--brand); }
+
+  /* Icons */
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s3); margin-top: var(--s4); }
+  .icons div { display: grid; justify-items: center; gap: var(--s2); padding: var(--s4) var(--s2); border: 1px solid var(--border); border-radius: var(--radius); font-size: 12px; color: var(--muted-foreground); text-align: center; }
+  .icons i { font-size: 24px; color: var(--foreground); }
+
+  /* Status */
+  .status { font: 500 14px var(--font-body); display: inline-flex; align-items: center; gap: var(--s2); }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .s-ok { color: var(--status-success); } .s-warn { color: var(--status-warning); } .s-bad { color: var(--status-danger); } .s-neutral { color: var(--subtle); } .s-info { color: var(--brand); }
+
+  /* Product components */
+  .tick { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font: 500 14px var(--font-body); }
+  .tick svg { width: 18px; height: 18px; flex: none; }
+  .tick svg path.draw { stroke-dasharray: 20; stroke-dashoffset: 20; animation: draw .4s ease-out .2s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .pcard { display: grid; gap: var(--s3); }
+  .pcard .top { display: flex; gap: var(--s4); align-items: center; }
+  .avatar { width: 56px; height: 56px; border-radius: var(--radius); background: var(--muted); display: grid; place-items: center; font: 400 22px var(--font-heading); color: var(--muted-foreground); flex: none; }
+  .pcard .name { font: 500 18px/1.3 var(--font-body); }
+  .pcard .meta { font-size: 15px; color: var(--muted-foreground); }
+  .pcard dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); margin: 0; font-size: 15px; }
+  .pcard dt { color: var(--subtle); } .pcard dd { margin: 0; }
+  .pcard .foot { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); border-top: 1px solid var(--border); padding-top: var(--s3); flex-wrap: wrap; }
+  .record { background: var(--accent-tint); border-radius: var(--radius-card); padding: var(--s5); display: grid; gap: var(--s4); }
+  .record .card { padding: var(--s4) var(--s5); }
+  .record dl { display: grid; grid-template-columns: 140px 1fr; gap: var(--s2) var(--s4); margin: 0; font-size: 15px; }
+  .record dt { color: var(--subtle); } .record dd { margin: 0; }
+  .kbyg { background: var(--brand-tint); border-radius: var(--radius-card); padding: var(--s4) var(--s5); display: grid; gap: var(--s3); }
+  .kbyg .caption { color: var(--brand); }
+  .kbyg ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); }
+  .kbyg li { display: grid; grid-template-columns: 24px 1fr; gap: var(--s3); font-size: 15px; }
+  .kbyg li i { font-size: 20px; color: var(--brand); margin-top: 1px; }
+  .kbyg li b { font-weight: 500; display: block; }
+  .flow { max-width: 560px; }
+  .dots { display: flex; gap: 6px; margin-bottom: var(--s5); } .dots span { width: 24px; height: 4px; border-radius: 2px; background: var(--border); } .dots span.on { background: var(--brand); }
+  .flow-actions { display: flex; justify-content: space-between; align-items: center; margin-top: var(--s5); gap: var(--s3); }
+  .rise { animation: rise .22s ease-out both; } @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .summary { display: grid; gap: var(--s3); }
+  .summary .line { display: flex; justify-content: space-between; gap: var(--s4); font-size: 15px; }
+  .summary .total { font: 500 18px var(--font-body); border-top: 1px solid var(--border); padding-top: var(--s3); }
+  .session-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s4); align-items: center; padding: var(--s4) 0; border-bottom: 1px solid var(--border); }
+  .session-row .when { font-size: 15px; color: var(--muted-foreground); }
+  .chat-notice { display: flex; gap: var(--s3); align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--muted); border-radius: var(--radius); padding: var(--s3) var(--s4); font-size: 15px; }
+  .bubble { max-width: 80%; padding: var(--s3) var(--s4); border-radius: var(--radius-card); font-size: 16px; }
+  .bubble.me { background: var(--brand); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+  .bubble.them { background: var(--muted); border-bottom-left-radius: 4px; }
+  .stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); }
+  .stage { border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s4); }
+  .stage .amt { font: 400 26px/1.2 var(--font-heading); margin-top: var(--s1); }
+  .stage.avail { border-color: var(--accent); }
+  .header-demo { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--s3) var(--s5); flex-wrap: wrap; }
+  .wordmark { font: 400 26px var(--font-heading); color: var(--foreground); letter-spacing: -0.01em; }
+  .header-demo .links { display: flex; gap: var(--s5); font-size: 15px; color: var(--muted-foreground); }
+  .toast { display: flex; gap: var(--s3); align-items: center; background: var(--foreground); color: #fff; border-radius: var(--radius); padding: var(--s3) var(--s4); box-shadow: var(--shadow-overlay); font-size: 15px; }
+  .skeleton { height: 14px; background: var(--muted); border-radius: 6px; animation: pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity: .45; } }
+  .dialog { max-width: 440px; box-shadow: var(--shadow-overlay); border: 0; }
+
+  @media (max-width: 860px) {
+    .shell { grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5) var(--s4); }
+    nav.side { position: static; display: flex; flex-wrap: wrap; }
+    .display { font-size: 36px; } h1 { font-size: 30px; } h2 { font-size: 24px; } h3 { font-size: 18px; }
+    body { font-size: 16px; }
+    .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
+    .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .record dl { grid-template-columns: 1fr; gap: 0 0; } .record dd { margin-bottom: var(--s2); }
+    .header-demo .links { display: none; }
+    table.btns, table.btns tbody, table.btns tr, table.btns td { display: block; width: 100%; }
+    table.btns thead { display: none; }
+    table.btns tr { border-bottom: 1px solid var(--border); padding: var(--s3) 0; }
+    table.btns td { border: 0; padding: var(--s1) 0; }
+    .session-row { grid-template-columns: 1fr; gap: var(--s2); }
+    .flow-actions .btn.primary-mobile { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .tick svg path.draw { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="side" aria-label="Sections">
+    <a href="#colour">Colour</a><a href="#type">Type</a><a href="#space">Spacing and shape</a><a href="#buttons">Buttons</a>
+    <a href="#fields">Fields</a><a href="#controls">Controls and tabs</a><a href="#icons">Icons</a><a href="#status">Status</a>
+    <a href="#rules">The three rules</a><a href="#product">Product components</a><a href="#feedback">Feedback</a>
+  </nav>
+  <main>
+    <p class="caption">Wellora</p>
+    <h1>Design system</h1>
+    <p class="note">The colours, type, shapes and components every Wellora screen is built from. Change tokens here and in design.md first. Names, prices and dates below are sample data for layout only.</p>
+
+    <section id="colour">
+      <h2>Colour</h2>
+      <p class="note">White and grey carry the interface. Blue is for actions, links and focus. Green means "checked" and nothing else. Warning and danger appear only where a state is shown.</p>
+      <h3>Surfaces</h3><div class="row" data-swatches="background muted border brand-tint accent-tint"></div>
+      <h3>Ink and brand</h3><div class="row" data-swatches="foreground muted-foreground subtle brand brand-hover accent"></div>
+      <h3>Status</h3><div class="row" data-swatches="status-success status-warning status-danger"></div>
+      <p class="label">Contrast on white: ink 16.5:1, muted 7.1:1, subtle 5.4:1, blue 7.3:1, green 6.0:1, warning 6.3:1, danger 6.5:1. SRHIN's logo green (#009900, 3.8:1) is not a token.</p>
+    </section>
+
+    <section id="type">
+      <h2>Type</h2>
+      <p class="note">Fraunces for headings, regular weight only. Figtree for everything else, regular and medium. Both are free under the SIL Open Font License.</p>
+      <div class="display">Talk to someone qualified. Privately.</div>
+      <p class="label">Display, Fraunces 400, 52 desktop / 36 mobile</p>
+      <h1>Every practitioner is checked first</h1>
+      <p class="label">H1, Fraunces 400, 40 / 30</p>
+      <h2>Prices you can see before you book</h2>
+      <p class="label">H2, Fraunces 400, 30 / 24</p>
+      <h3>Talk therapy with a psychologist</h3>
+      <p class="label">H3, Figtree 500, 20 / 18</p>
+      <p style="max-width:640px">Work through stress, low mood, worry or something you can't quite name. <span style="font-weight:500">Medium is the heaviest weight.</span></p>
+      <p class="label">Body, Figtree 400, 17 / 16, line height 1.6</p>
+      <p class="small">Cancel 24 hours or more before for a full refund.</p>
+      <p class="label">Small, 14</p>
+      <p class="caption">Checked on NAMMS</p>
+      <p class="label">Caption, Figtree 500, 12, for record labels</p>
+    </section>
+
+    <section id="space">
+      <h2>Spacing and shape</h2>
+      <p class="note">4, 8, 12, 16, 24, 32, 48, 64, 96. Soft rounded corners everywhere: 12px on buttons, inputs and chips, 16px on cards and dialogs. No shadows except on dialogs and bottom sheets.</p>
+      <div class="row" style="align-items:flex-end">
+        <div style="width:4px;height:4px;background:var(--brand)"></div><div style="width:8px;height:8px;background:var(--brand)"></div><div style="width:12px;height:12px;background:var(--brand)"></div><div style="width:16px;height:16px;background:var(--brand)"></div><div style="width:24px;height:24px;background:var(--brand)"></div><div style="width:32px;height:32px;background:var(--brand)"></div><div style="width:48px;height:48px;background:var(--brand)"></div><div style="width:64px;height:64px;background:var(--brand)"></div><div style="width:96px;height:96px;background:var(--brand)"></div>
+      </div>
+      <div class="row"><div style="width:96px;height:64px;border:1px solid var(--border);border-radius:var(--radius);display:grid;place-items:center;font-size:13px;color:var(--subtle)">12px</div><div style="width:96px;height:64px;border:1px solid var(--border);border-radius:var(--radius-card);display:grid;place-items:center;font-size:13px;color:var(--subtle)">16px</div></div>
+    </section>
+
+    <section id="buttons">
+      <h2>Buttons</h2>
+      <p class="note">Each type has its own icon and motion, chosen by intent. Hover the first column to see the motion; the second column shows the hover state. No hover shadow.</p>
+      <div style="overflow-x:auto"><table class="btns">
+        <thead><tr><th>Type</th><th>Rest</th><th>Hover</th><th>Loading</th><th>Disabled</th></tr></thead>
+        <tbody id="btn-rows"></tbody>
+      </table></div>
+      <h3>Links</h3>
+      <p>Read the <a href="#buttons">full refund policy</a> before you pay. Or <a href="#buttons">call the crisis line <i class="ph ph-arrow-up-right" style="font-size:14px"></i></a>.</p>
+    </section>
+
+    <section id="fields">
+      <h2>Fields</h2>
+      <div class="row" style="align-items:flex-start">
+        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="f-lang">Preferred session language</label><select id="f-lang"><option>English</option><option>Nigerian Pidgin</option><option>Yoruba</option><option>Igbo</option><option>Hausa</option></select></div>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <div class="field"><label for="f-what">What happened?</label><textarea id="f-what"></textarea><span class="help">Please don't include health details or what was said in your session.</span></div>
+        <div class="field"><label for="f-pw">Password</label><input id="f-pw" class="invalid" type="password" value="abc" aria-invalid="true" aria-describedby="f-pw-err"><span class="error-text" id="f-pw-err"><i class="ph ph-warning-circle"></i> Use at least 10 characters. A short phrase you'll remember works well.</span></div>
+      </div>
+    </section>
+
+    <section id="controls">
+      <h2>Controls and tabs</h2>
+      <div class="grid2">
+        <div>
+          <label class="check"><input type="checkbox"> <span>I confirm I'm 18 or older.</span></label>
+          <label class="check"><input type="checkbox" checked> <span>I've read the privacy policy and terms.</span></label>
+          <label class="check"><input type="radio" name="freq" checked> <span>Every week</span></label>
+          <label class="check"><input type="radio" name="freq"> <span>Every two weeks</span></label>
+        </div>
+        <div>
+          <label class="check" style="justify-content:space-between;align-items:center"><span>Reminders before sessions</span><input class="toggle" type="checkbox" checked aria-label="Reminders before sessions"></label>
+          <label class="check" style="justify-content:space-between;align-items:center"><span>Tips and news from Wellora</span><input class="toggle" type="checkbox" aria-label="Tips and news from Wellora"></label>
+        </div>
+      </div>
+      <h3>Tabs</h3>
+      <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="true">Upcoming</button><button class="tab" role="tab" aria-selected="false">Past</button></div>
+      <h3>Mood chips</h3>
+      <p class="small" style="color:var(--muted-foreground)">Not sure where to start? Pick what feels closest.</p>
+      <div class="row" style="margin-top:var(--s2)" id="chips"><button class="chip" aria-pressed="true">Stress</button><button class="chip" aria-pressed="false">Low mood</button><button class="chip" aria-pressed="false">Worry or anxiety</button><button class="chip" aria-pressed="false">Relationships</button><button class="chip" aria-pressed="false">Work or study</button><button class="chip" aria-pressed="false">Not sure yet</button></div>
+    </section>
+
+    <section id="icons">
+      <h2>Icons</h2>
+      <p class="note">Phosphor, Regular weight, MIT licence. 16px on buttons, 20px in lists, 24px in empty states. Rounded joins match the soft corners.</p>
+      <div class="icons" id="icon-grid"></div>
+    </section>
+
+    <section id="status">
+      <h2>Status</h2>
+      <p class="note">A dot and a word, never colour alone. Green states share the "checked" meaning; the tick shape stays reserved for verification.</p>
+      <div class="row"><span class="status s-ok">Confirmed</span><span class="status s-ok">Paid</span><span class="status s-ok">Refunded</span><span class="status s-warn">Awaiting payment</span><span class="status s-warn">Under review</span><span class="status s-bad">Payment failed</span><span class="status s-bad">Cancelled</span><span class="status s-neutral">Completed</span><span class="status s-info">In refund window</span></div>
+    </section>
+
+    <section id="rules">
+      <h2>The three rules</h2>
+      <div class="grid3">
+        <div class="card"><span class="tick"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path class="draw" d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span><h3 style="margin-top:var(--s3)">The tick means verified</h3><p class="small" style="color:var(--muted-foreground)">Checked on NAMMS. Never used for success, completion or ticks in lists.</p></div>
+        <div class="card"><i class="ph ph-hand-palm" style="font-size:24px;color:var(--brand)"></i><h3 style="margin-top:var(--s3)">Every consent is its own step</h3><p class="small" style="color:var(--muted-foreground)">Unticked, one choice at a time, with a visible way to say no.</p></div>
+        <div class="card"><i class="ph ph-info" style="font-size:24px;color:var(--brand)"></i><h3 style="margin-top:var(--s3)">Know before you go</h3><p class="small" style="color:var(--muted-foreground)">The same block, in the same place, wherever money moves, data is shared or a session starts.</p></div>
+      </div>
+    </section>
+
+    <section id="product">
+      <h2>Product components</h2>
+
+      <h3>Header</h3>
+      <div class="header-demo">
+        <span class="wordmark">Wellora</span>
+        <span class="links"><span>Find a practitioner</span><span>How it works</span><span>Pricing</span><span>For practitioners</span></span>
+        <span class="row" style="margin:0;gap:var(--s2)"><button class="btn crisis"><i class="ph ph-phone"></i>Need help now?</button><button class="btn ghost small">Log in</button></span>
+      </div>
+
+      <h3>Practitioner card</h3>
+      <div class="grid2">
+        <article class="card pcard">
+          <div class="top"><div class="avatar">AO</div><div><div class="name">Adaeze Okafor</div><div class="meta">Psychologist</div></div></div>
+          <span class="tick"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path class="draw" d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified on NAMMS, November 2026</span>
+          <dl><dt>Languages</dt><dd>English, Yoruba</dd><dt>Focus</dt><dd>Stress, work, relationships</dd><dt>Next free</dt><dd>Tue 15 Dec, 4:00 pm</dd></dl>
+          <div class="foot"><span><span style="font-weight:500">₦15,000</span> <span class="small" style="color:var(--muted-foreground)">per 50 min</span></span><span class="small" style="color:var(--muted-foreground)">New on Wellora</span></div>
+          <button class="btn mv-right">Book a session <i class="ph ph-arrow-right"></i></button>
+        </article>
+        <article class="card pcard">
+          <div class="top"><div class="avatar">IB</div><div><div class="name">Ibrahim Bello-Abdulkarim Oluwaseun</div><div class="meta">Occupational therapist</div></div></div>
+          <span class="tick"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 9.2l2.3 2.3 4.7-4.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified on NAMMS, October 2026</span>
+          <dl><dt>Languages</dt><dd>English, Hausa, Nigerian Pidgin</dd><dt>Focus</dt><dd>Routines, focus, returning to work after illness</dd><dt>Next free</dt><dd>Thu 17 Dec, 10:30 am</dd></dl>
+          <div class="foot"><span><span style="font-weight:500">₦12,500</span> <span class="small" style="color:var(--muted-foreground)">per 45 min</span></span><span class="small">8.6 out of 10 <span style="color:var(--muted-foreground)">(23 ratings)</span></span></div>
+          <button class="btn mv-right">Book a session <i class="ph ph-arrow-right"></i></button>
+        </article>
+      </div>
+      <p class="label">The second card tests a long name and three languages.</p>
+
+      <h3>Verification record (signature)</h3>
+      <div class="record">
+        <span class="caption" style="color:var(--accent)">Verification record</span>
+        <div class="card">
+          <dl>
+            <dt>Profession</dt><dd>Psychologist</dd>
+            <dt>Checked on</dt><dd>NAMMS</dd>
+            <dt>Last checked</dt><dd>12 November 2026</dd>
+            <dt>Licence valid until</dt><dd>31 December 2027</dd>
+            <dt>Checked by</dt><dd>Wellora verification team</dd>
+          </dl>
+        </div>
+        <p class="small" style="margin:0;color:var(--muted-foreground)">If a licence lapses, they can't be booked until it's renewed.</p>
+      </div>
+
+      <h3>Know Before You Go and a consent step</h3>
+      <div class="grid2">
+        <div class="flow card rise">
+          <div class="dots" aria-label="Step 3 of 4"><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+          <h2>Review your booking</h2>
+          <div class="summary">
+            <div class="line"><span>Talk therapy with Adaeze Okafor</span><span>50 min</span></div>
+            <div class="line"><span>Tuesday 15 December</span><span>4:00 pm WAT</span></div>
+            <div class="line total"><span>Total</span><span>₦15,000</span></div>
+          </div>
+          <label class="check" style="margin-top:var(--s4)"><input type="checkbox"> <span>I agree to the refund policy and to a video session on Wellora. Sessions aren't recorded. You can turn your camera or microphone off at any time.</span></label>
+          <div class="flow-actions"><button class="btn ghost mv-left"><i class="ph ph-arrow-left"></i>Go back</button><button class="btn primary-mobile" disabled><i class="ph ph-lock-simple"></i>Pay ₦15,000</button></div>
+          <p class="small" style="color:var(--muted-foreground);margin-top:var(--s2)">Tick the box to continue.</p>
+        </div>
+        <aside class="kbyg" aria-label="Know before you go">
+          <span class="caption">Know before you go</span>
+          <ul>
+            <li><i class="ph ph-arrow-circle-right"></i><span><b>What happens next</b>We take you to Paystack to pay. Your time is held for 10 minutes.</span></li>
+            <li><i class="ph ph-eye"></i><span><b>Who sees this</b>Adaeze sees your first name and the session time. Nothing else from your account.</span></li>
+            <li><i class="ph ph-wallet"></i><span><b>What it costs</b>₦15,000. Cancel 24 hours or more before for a full refund.</span></li>
+          </ul>
+        </aside>
+      </div>
+
+      <h3>One question at a time</h3>
+      <div class="flow card rise">
+        <div class="dots" aria-label="Question 3 of 5"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+        <h2>Which languages are you comfortable in?</h2>
+        <p class="small" style="color:var(--muted-foreground)">What you choose here is only used to sort practitioners for you. Practitioners can't see it.</p>
+        <div class="row"><button class="chip" aria-pressed="true">English</button><button class="chip" aria-pressed="true">Nigerian Pidgin</button><button class="chip" aria-pressed="false">Yoruba</button><button class="chip" aria-pressed="false">Igbo</button><button class="chip" aria-pressed="false">Hausa</button></div>
+        <div class="flow-actions"><button class="btn ghost mv-left"><i class="ph ph-arrow-left"></i>Back</button><span style="display:flex;gap:var(--s2)"><button class="btn text">Skip</button><button class="btn mv-right primary-mobile">Next <i class="ph ph-arrow-right"></i></button></span></div>
+      </div>
+
+      <h3>Your sessions</h3>
+      <div class="card" style="padding-top:var(--s2);padding-bottom:var(--s2)">
+        <div class="session-row"><div><div style="font-weight:500">Talk therapy with Adaeze Okafor</div><div class="when">Tue 15 Dec, 4:00 pm WAT</div></div><span class="status s-ok">Confirmed</span><button class="btn small mv-nudge"><i class="ph ph-video-camera"></i>Join session</button></div>
+        <div class="session-row"><div><div style="font-weight:500">Occupational therapy with Ibrahim Bello</div><div class="when">Thu 7 Jan, 10:30 am WAT</div></div><span class="status s-warn">Awaiting payment</span><button class="btn small outline">Pay now</button></div>
+        <div class="session-row" style="border:0"><div><div style="font-weight:500">Talk therapy with Adaeze Okafor</div><div class="when">Tue 1 Dec, 4:00 pm WAT</div></div><span class="status s-neutral">Completed</span><button class="btn small text">Rate session</button></div>
+      </div>
+
+      <h3>Chat</h3>
+      <div class="card" style="display:grid;gap:var(--s3)">
+        <div class="chat-notice"><span>This chat isn't for emergencies. If you're in danger, call 112.</span><button class="btn crisis"><i class="ph ph-phone"></i>Need help now?</button></div>
+        <p class="small" style="color:var(--muted-foreground);margin:0">Only you and Adaeze can read this chat, and our admin team can see it if we need to keep people safe or look into a report. We log every time they do.</p>
+        <div class="bubble them">Hi, I've moved our session to 4pm as you asked. See you Tuesday.</div>
+        <div class="bubble me">Thank you, that works for me.</div>
+        <div style="display:flex;gap:var(--s2)"><input type="text" placeholder="Write a message" aria-label="Write a message"><button class="btn mv-lift"><i class="ph ph-paper-plane-right"></i>Send</button></div>
+      </div>
+      <p class="label">The emergency number shown is a placeholder until the clinical lead confirms crisis contacts.</p>
+
+      <h3>Practitioner earnings</h3>
+      <div class="stages">
+        <div class="stage"><span class="caption">Upcoming</span><div class="amt">₦36,000</div><span class="small" style="color:var(--muted-foreground)">3 sessions</span></div>
+        <div class="stage"><span class="caption">In refund window</span><div class="amt">₦24,000</div><span class="small" style="color:var(--muted-foreground)">2 days left on the oldest</span></div>
+        <div class="stage avail"><span class="caption" style="color:var(--accent)">Available</span><div class="amt">₦48,000</div><span class="small" style="color:var(--muted-foreground)">Ready to withdraw</span></div>
+        <div class="stage"><span class="caption">Paid out</span><div class="amt">₦120,000</div><span class="small" style="color:var(--muted-foreground)">This month</span></div>
+      </div>
+      <div class="row"><button class="btn"><i class="ph ph-bank"></i>Withdraw ₦48,000</button><span class="small" style="color:var(--muted-foreground)">Sends your whole available balance to GTBank ending 4821.</span></div>
+
+      <h3>Confirm a destructive action</h3>
+      <div class="card dialog">
+        <h2 style="font-size:24px">Cancel this session?</h2>
+        <p style="color:var(--muted-foreground)">This session starts in less than 24 hours, so there's no refund.</p>
+        <div class="row" style="justify-content:flex-end"><button class="btn danger-fill"><i class="ph ph-x-circle"></i>Yes, cancel session</button><button class="btn">Keep session</button></div>
+      </div>
+    </section>
+
+    <section id="feedback">
+      <h2>Feedback</h2>
+      <div class="grid2">
+        <div class="toast" role="status"><i class="ph ph-check-circle" style="font-size:20px"></i>Saved. Changes show on your profile now.</div>
+        <div class="card" style="text-align:center"><i class="ph ph-calendar-blank" style="font-size:24px;color:var(--subtle)"></i><p style="margin:var(--s2) 0">No sessions yet. When you book one, it'll show up here.</p><button class="btn mv-right">Find a practitioner <i class="ph ph-arrow-right"></i></button></div>
+        <div class="card" aria-label="Loading practitioners" style="display:grid;gap:var(--s3)"><span class="small" style="color:var(--muted-foreground)">Finding practitioners</span><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:40%"></div></div>
+        <div class="card"><p style="display:flex;gap:var(--s2);align-items:center;color:var(--status-danger)"><i class="ph ph-warning-circle"></i>That payment didn't go through.</p><p class="small" style="color:var(--muted-foreground)">You haven't been charged. Try again, or use a different card.</p><button class="btn outline" id="retry"><i class="ph ph-arrow-clockwise"></i>Try again</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+  document.querySelectorAll('[data-swatches]').forEach(row => {
+    row.dataset.swatches.split(' ').forEach(n => {
+      const v = getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+      row.insertAdjacentHTML('beforeend', `<div class="swatch"><i style="background:var(--${n})"></i><small>--${n}<br>${v}</small></div>`);
+    });
+  });
+
+  const types = [
+    ['Continue', 'btn mv-right', 'Find a practitioner', 'arrow-right', 'after'],
+    ['Pay', 'btn', 'Pay ₦15,000', 'lock-simple', 'before'],
+    ['Join', 'btn mv-nudge', 'Join session', 'video-camera', 'before'],
+    ['Send', 'btn mv-lift', 'Send request', 'paper-plane-right', 'before'],
+    ['Secondary', 'btn outline mv-right', 'How we verify', 'arrow-right', 'after'],
+    ['Back', 'btn ghost mv-left', 'Go back', 'arrow-left', 'before'],
+    ['Add', 'btn outline mv-turn', 'Add hours', 'plus', 'before'],
+    ['Destructive', 'btn danger', 'Cancel session', 'x-circle', 'before'],
+    ['Keep', 'btn', 'Keep session', '', ''],
+    ['Dismiss', 'btn text', 'Not now', '', ''],
+    ['Retry', 'btn outline', 'Try again', 'arrow-clockwise', 'before'],
+    ['Download', 'btn outline mv-drop', 'Download certificate', 'download-simple', 'before'],
+    ['Withdraw money', 'btn', 'Withdraw ₦48,000', 'bank', 'before'],
+    ['Approve', 'btn approve', 'Approve', 'check', 'before'],
+    ['Crisis', 'btn crisis', 'Need help now?', 'phone', 'before'],
+    ['External link', 'btn outline mv-ext', 'Call crisis line', 'arrow-up-right', 'after'],
+  ];
+  const html = (cls, label, icon, pos, extra = '', loading = false) => {
+    const ic = loading ? '<span class="spin" aria-hidden="true"></span>' : (icon ? `<i class="ph ph-${icon}"></i>` : '');
+    const inner = pos === 'after' && !loading ? `${label} ${ic}` : `${ic}${label}`;
+    return `<button class="${cls}${extra}"${loading ? ' disabled aria-busy="true"' : ''}>${inner}</button>`;
+  };
+  document.getElementById('btn-rows').innerHTML = types.map(([t, c, l, i, p]) =>
+    `<tr><td>${t}</td><td>${html(c, l, i, p)}</td><td>${html(c, l, i, p, ' is-hover')}</td><td>${html(c, l, i, p, '', true)}</td><td>${html(c, l, i, p).replace('<button', '<button disabled')}</td></tr>`).join('');
+
+  const icons = ['arrow-right','arrow-left','video-camera','paper-plane-right','lock-simple','phone','calendar-blank','clock','chat-circle','user','translate','wallet','bank','eye','shield-check','download-simple','arrow-clockwise','x-circle','plus','check','warning-circle','info','gear','sign-out'];
+  document.getElementById('icon-grid').innerHTML = icons.map(n => `<div><i class="ph ph-${n}"></i>${n}</div>`).join('');
+
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') !== 'true')));
+  document.querySelectorAll('[role=tab]').forEach(t => t.addEventListener('click', () => { t.parentElement.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === t)); }));
+  document.querySelectorAll('#btn-rows tr').forEach(r => { if (r.firstChild.textContent === 'Retry') r.querySelectorAll('button:not([disabled])').forEach(b => b.addEventListener('click', () => { const i = b.querySelector('i'); i.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 400, easing: 'ease-out' }); })); });
+  document.getElementById('retry').addEventListener('click', e => { const i = e.currentTarget.querySelector('i'); i.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { duration: 400, easing: 'ease-out' }); });
+  document.querySelectorAll('.flow .check input').forEach(cb => cb.addEventListener('change', () => { const pay = cb.closest('.flow').querySelector('.btn[disabled], .btn.pay'); if (pay) { pay.disabled = !cb.checked; pay.classList.add('pay'); } }));
+</script>
+</body>
+</html>
