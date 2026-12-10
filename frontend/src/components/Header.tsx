@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { ListIcon, PhoneIcon, XIcon } from '@phosphor-icons/react'
+import { useCallback, useState } from 'react'
+import { PhoneIcon } from '@phosphor-icons/react'
 import NotchNav, { type NavItem } from './NotchNav'
+import MobileMenu, { MenuToggle } from './MobileMenu'
 import wordmark from '@/assets/logo/wordmark-white.png'
 
 // Labels from docs/design/copy/public/01-header.md
@@ -36,10 +37,13 @@ function CrisisButton({ compact = false }: { compact?: boolean }) {
 
 export default function Header() {
   const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(0)
+  const close = useCallback(() => setOpen(false), [])
 
   return (
     <header className="relative z-10">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+      {/* Sits above the mobile menu sheet so logo, crisis button and close stay in reach */}
+      <div className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
         <Logo />
 
         <div className="hidden lg:block">
@@ -57,41 +61,11 @@ export default function Header() {
 
         <div className="flex items-center justify-end gap-2 lg:hidden">
           <CrisisButton compact />
-          <button
-            type="button"
-            onClick={() => setOpen(o => !o)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid size-11 place-items-center rounded-btn text-on-ink hover:bg-on-ink/10"
-          >
-            {open ? <XIcon size={22} /> : <ListIcon size={22} />}
-          </button>
+          <MenuToggle open={open} controls="mobile-menu" onClick={() => setOpen(o => !o)} />
         </div>
       </div>
 
-      {open && (
-        <nav id="mobile-menu" aria-label="Main" className="mt-4 rounded-card bg-on-ink p-2 lg:hidden">
-          <ul>
-            {items.map(item => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-btn px-4 py-3 font-medium text-ink hover:bg-muted"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-            <li>
-              <a href="#login" className="block rounded-btn px-4 py-3 font-medium text-ink hover:bg-muted">
-                Log in
-              </a>
-            </li>
-          </ul>
-        </nav>
-      )}
+      <MobileMenu id="mobile-menu" items={items} open={open} active={active} onSelect={setActive} onClose={close} />
     </header>
   )
 }

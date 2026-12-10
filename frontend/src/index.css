@@ -249,6 +249,61 @@
   }
 }
 
+/* Named effect: Sheet drop (MobileMenu). Opens 420ms ease-out, closes 280ms ease-in. */
+.sheet-drop-backdrop {
+  opacity: 0;
+  transition: opacity 280ms ease-in;
+}
+.sheet-drop-panel {
+  z-index: 15;
+  transform: translateY(-100%);
+  visibility: hidden;
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.08), 0 16px 40px rgb(0 0 0 / 0.45);
+  transition: transform 280ms cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 280ms;
+}
+.sheet-drop-backdrop {
+  z-index: 14;
+  pointer-events: none;
+}
+.sheet-drop-item {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 160ms ease-in, transform 160ms ease-in;
+}
+.sheet-drop[data-open] .sheet-drop-backdrop {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 420ms ease-out;
+}
+.sheet-drop[data-open] .sheet-drop-panel {
+  transform: none;
+  visibility: visible;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+}
+.sheet-drop[data-open] .sheet-drop-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 320ms ease-out, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(140ms + var(--i) * 40ms);
+}
+
+/* Menu toggle: two bars that turn into an X. */
+.menu-toggle-bar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 2px;
+  margin-left: -10px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-toggle-bar:first-child { transform: translateY(-4px); }
+.menu-toggle-bar:last-child { transform: translateY(4px); }
+.menu-toggle[data-open] .menu-toggle-bar:first-child { transform: rotate(45deg); }
+.menu-toggle[data-open] .menu-toggle-bar:last-child { transform: rotate(-45deg); }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

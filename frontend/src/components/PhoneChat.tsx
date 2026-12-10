@@ -48,9 +48,9 @@ const empty: ChatState = { shown: 0, typing: false, draft: '', pressing: false, 
 
 // Human keystroke rhythm: uneven gaps, longer after punctuation and now and then after a word.
 function keyDelay(ch: string) {
-  if (ch === '.' || ch === ',') return 320 + Math.random() * 200
-  if (ch === ' ' && Math.random() < 0.15) return 180 + Math.random() * 160
-  return 35 + Math.random() * 55
+  if (ch === '.' || ch === ',') return 160 + Math.random() * 100
+  if (ch === ' ' && Math.random() < 0.1) return 90 + Math.random() * 80
+  return 18 + Math.random() * 27
 }
 
 function useChatReplay(play: boolean) {
