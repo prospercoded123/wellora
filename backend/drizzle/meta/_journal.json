@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796821540169,
+      "tag": "0000_local_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796827179782,
+      "tag": "0001_clever_husk",
+      "breakpoints": true
+    }
+  ]
+}
