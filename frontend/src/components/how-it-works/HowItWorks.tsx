@@ -1,16 +1,16 @@
-import { useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from '../RaisedButton'
-import ScrollStack, { ScrollStackItem } from '../scroll-stack/ScrollStack'
+import ScrollStack, { ScrollStackItem, type ScrollStackHandle } from '../scroll-stack/ScrollStack'
 import BookScene from './BookScene'
 import MeetScene from './MeetScene'
 import PickScene from './PickScene'
 import PreferencesScene from './PreferencesScene'
+import type { SceneProps } from './types'
+import { useAutoAdvance } from './useAutoAdvance'
 import illustration from '@/assets/illustrations/how-it-works-dark.webp'
 
 // Copy: docs/design/copy/public/03-how-it-works.md
-
-type SceneProps = { active: boolean; className?: string }
 
 const steps: { title: string; body: string; Scene: ComponentType<SceneProps> }[] = [
   {
@@ -41,12 +41,20 @@ const number = (i: number) => String(i + 1).padStart(2, '0')
 /*
  * Desktop: the left column pins (heading, illustration, the step on top, the button) while the
  * demo cards on the right stack as the page scrolls (Stack scroll). Each card acts its step out
- * with the Demo hand while it's on top. Phones: heading first, each card carries its own step text.
+ * with the Demo hand while it's on top; when it finishes, the next card glides in (Step advance). Phones: heading first, each card carries its own step text.
  * Reduced motion: no pinning, every card shows its step text and a finished screen.
  */
 export default function HowItWorks() {
   const [active, setActive] = useState(0)
+  const activeRef = useRef(active)
+  const sectionRef = useRef<HTMLElement>(null)
+  const stackRef = useRef<ScrollStackHandle>(null)
+  const advanceFrom = useAutoAdvance(steps.length, stackRef, sectionRef, activeRef)
   const step = steps[active]
+
+  useEffect(() => {
+    activeRef.current = active
+  }, [active])
   const cta = (
     <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
       Find a practitioner
@@ -54,7 +62,7 @@ export default function HowItWorks() {
   )
 
   return (
-    <section id="how-it-works" aria-labelledby="how-it-works-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section ref={sectionRef} id="how-it-works" aria-labelledby="how-it-works-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px] lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-[14vh] lg:self-start">
           <p className="text-small font-medium uppercase tracking-[0.12em] text-on-ink-muted">How it works</p>
@@ -93,6 +101,7 @@ export default function HowItWorks() {
         </div>
 
         <ScrollStack
+          ref={stackRef}
           className="mt-10 lg:mt-0"
           itemDistance={160}
           itemStackDistance={20}
@@ -115,7 +124,7 @@ export default function HowItWorks() {
                 </h3>
                 <p className="mt-1 text-[15px] leading-normal text-on-ink-muted">{body}</p>
               </div>
-              <Scene active={active === i} className="h-[340px] md:h-[400px]" />
+              <Scene active={active === i} onDone={() => advanceFrom(i)} className="h-[340px] md:h-[400px]" />
             </ScrollStackItem>
           ))}
         </ScrollStack>

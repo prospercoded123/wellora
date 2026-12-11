@@ -17,13 +17,17 @@ export function useScript<S extends object>(
   start: S,
   end: S,
   script: (ctx: ScriptContext<S>) => Promise<void>,
+  /** Called when a run plays to the end (not when it is stopped). */
+  onDone?: () => void,
 ) {
   const [state, setState] = useState<S>(() => (prefersReducedMotion() ? end : start))
   const scriptRef = useRef(script)
+  const onDoneRef = useRef(onDone)
   const ranRef = useRef(false)
 
   useEffect(() => {
     scriptRef.current = script
+    onDoneRef.current = onDone
   })
 
   useEffect(() => {
@@ -45,6 +49,7 @@ export function useScript<S extends object>(
       ranRef.current = true
       setState(start)
       await scriptRef.current(ctx)
+      onDoneRef.current?.()
     })().catch(() => {}) // aborted
 
     return () => ctrl.abort()

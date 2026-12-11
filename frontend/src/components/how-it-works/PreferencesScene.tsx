@@ -2,6 +2,7 @@ import { CheckIcon } from '@phosphor-icons/react'
 import { ChatBubble, TypingDots, type ChatSide } from '../chat/ChatBubble'
 import DemoScene from '../demo/DemoScene'
 import { useDemo } from '../demo/useDemo'
+import type { SceneProps } from './types'
 import { jitter } from '@/lib/motion'
 
 /*
@@ -43,7 +44,7 @@ const end: State = { shown: transcript.length, typing: false, asking: null, chos
 
 const target = (i: number, option: string) => `q${i}-${option}`
 
-export default function PreferencesScene({ active, className }: { active: boolean; className?: string }) {
+export default function PreferencesScene({ active, className, onDone }: SceneProps) {
   const demo = useDemo(active, start, end, async ({ set, wait, signal, cursor }) => {
     let shown = 0
     const say = async (ms: number) => {
@@ -69,7 +70,7 @@ export default function PreferencesScene({ active, className }: { active: boolea
     }
     await say(1000)
     await cursor.to('matches', signal)
-  })
+  }, onDone)
   const { state } = demo
   const askIndex = state.asking
 

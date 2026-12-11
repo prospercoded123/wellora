@@ -2,6 +2,7 @@ import { CaretLeftIcon, CertificateIcon, CheckIcon, ClockIcon, TranslateIcon, Wa
 import type { Icon } from '@phosphor-icons/react'
 import DemoScene from '../demo/DemoScene'
 import { useDemo } from '../demo/useDemo'
+import type { SceneProps } from './types'
 import { samplePractitioners } from '@/data/samplePractitioners'
 import { naira } from '@/lib/format'
 import { jitter } from '@/lib/motion'
@@ -41,7 +42,7 @@ function VerifiedTick({ size = 12 }: { size?: number }) {
   )
 }
 
-export default function PickScene({ active, className }: { active: boolean; className?: string }) {
+export default function PickScene({ active, className, onDone }: SceneProps) {
   const demo = useDemo(active, start, end, async ({ set, wait, signal, cursor }) => {
     await wait(600)
     await cursor.to('list', signal)
@@ -68,7 +69,7 @@ export default function PickScene({ active, className }: { active: boolean; clas
     set({ pressed: true })
     await wait(160)
     set({ pressed: false })
-  })
+  }, onDone)
   const { state } = demo
 
   return (
