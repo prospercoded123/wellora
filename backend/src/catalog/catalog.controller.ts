@@ -26,6 +26,8 @@ import {
   UpdatePractitionerServiceDto,
   LinkSpecialtyDto,
 } from './dto/practitioner-service.dto';
+import { UpdateContactDetailDto } from './dto/contact-detail.dto';
+import { BatchUpdateNotificationPreferencesDto } from './dto/notification-preference.dto';
 import type { AuthSession } from '../auth/auth.service';
 import {
   CreateAvailabilityRuleDto,
@@ -68,6 +70,40 @@ export class CatalogController {
     @Body() dto: UpdateClientPreferenceDto,
   ) {
     return this.catalogService.updateClientPreferences(user.id, dto);
+  }
+
+  // ========================================
+  // M3-T1: Contact-detail settings
+  // ========================================
+
+  @Patch('clients/me/contact-detail')
+  @Roles('client')
+  async updateContactDetail(
+    @CurrentUser() user: { id: string; role: string },
+    @Body() dto: UpdateContactDetailDto,
+  ) {
+    return this.catalogService.updateContactDetail(user.id, dto);
+  }
+
+  // ========================================
+  // M3-T11.1: Notification preferences
+  // ========================================
+
+  @Get('clients/me/notification-preferences')
+  @Roles('client')
+  async getNotificationPreferences(
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.catalogService.getNotificationPreferences(user.id);
+  }
+
+  @Patch('clients/me/notification-preferences')
+  @Roles('client')
+  async updateNotificationPreferences(
+    @CurrentUser() user: { id: string; role: string },
+    @Body() dto: BatchUpdateNotificationPreferencesDto,
+  ) {
+    return this.catalogService.updateNotificationPreferences(user.id, dto);
   }
 
   // ========================================
