@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
+import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import { EmailQueueService } from '../jobs/queue/email-queue.service';
@@ -11,15 +12,15 @@ describe('NotificationsService', () => {
   let updateWhere: jest.Mock;
 
   beforeEach(async () => {
-    listWhere = jest.fn().mockReturnValue({
+    listWhere = jest.fn<() => unknown>().mockReturnValue({
       orderBy: jest.fn().mockReturnValue({
         limit: jest.fn().mockReturnValue({
-          offset: jest.fn().mockResolvedValue([]),
+          offset: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
         }),
       }),
     });
-    updateWhere = jest.fn().mockReturnValue({
-      returning: jest.fn().mockResolvedValue([]),
+    updateWhere = jest.fn<() => unknown>().mockReturnValue({
+      returning: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
     });
 
     const db = {
@@ -45,7 +46,7 @@ describe('NotificationsService', () => {
   it('limits notification listing to the requested user', async () => {
     await service.listForUser('user-1');
 
-    const query = new PgDialect().sqlToQuery(listWhere.mock.calls[0][0]);
+    const query = new PgDialect().sqlToQuery(listWhere.mock.calls[0][0] as unknown as SQL<unknown>);
     expect(query.params).toContain('user-1');
   });
 
@@ -54,7 +55,7 @@ describe('NotificationsService', () => {
       'Not Found',
     );
 
-    const query = new PgDialect().sqlToQuery(updateWhere.mock.calls[0][0]);
+    const query = new PgDialect().sqlToQuery(updateWhere.mock.calls[0][0] as unknown as SQL<unknown>);
     expect(query.params).toEqual(['notification-2', 'user-1']);
   });
 });

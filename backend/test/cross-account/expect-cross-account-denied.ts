@@ -2,7 +2,7 @@ import { expect } from '@jest/globals';
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 
 export async function expectCrossAccountDenied(
-  attempt: () => unknown | Promise<unknown>,
+  attempt: () => unknown,
 ): Promise<void> {
   try {
     await attempt();

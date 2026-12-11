@@ -5,13 +5,14 @@ import {
   UnauthorizedException,
   Inject,
 } from '@nestjs/common';
-import { and, desc, eq, isNotNull, not } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, not } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import type { databaseSchema } from '../database/database.schema';
 import { authSchema } from '../auth/auth.schema';
 import { catalogSchema } from './catalog.schema';
+import { bookingSchema } from '../bookings/booking.schema';
 import { NotificationsService } from '../notifications/notifications.service';
 import type { FileStorage } from './interfaces/file-storage.interface';
 import {
@@ -30,9 +31,18 @@ import {
   CreateAvailabilityExceptionDto,
   UpdateAvailabilityExceptionDto,
 } from './dto/availability.dto';
+import { UpdateClientPreferenceDto } from './dto/client-preference.dto';
+import { PractitionerFilterDto } from './dto/practitioner-filter.dto';
+import { CacheService } from './services/cache.service';
+import { RankingService } from './services/ranking.service';
+import { AvailabilitySlotCalculatorService } from './services/availability-slot-calculator.service';
+import { ReviewerRankingService } from './services/reviewer-ranking.service';
 
 // Re-export catalog schema for convenience
 export const {
+  clientProfile,
+  clientPreference,
+  clientPreferenceService,
   practitionerProfile,
   practitionerInvitation,
   evidenceDocument,
@@ -46,9 +56,63 @@ export const {
   availabilityRule,
   availabilityException,
   practitionerPayoutAccount,
+  practitionerLanguage,
 } = catalogSchema;
 
+// Re-export booking schema for availability slot calculation
+export const {
+  booking,
+  bookingConsent,
+  bookingEvent,
+  recurringSchedule,
+  recurringScheduleEvent,
+  paymentMethod,
+} = bookingSchema;
+
 const PRACTITIONER_INVITATION_EXPIRY_HOURS = 72;
+
+// Type for practitioner services with details
+export type PractitionerServiceWithDetails = {
+  id: string;
+  practitionerId: string;
+  serviceId: string;
+  feeKobo: number;
+  durationMinutes: number;
+  serviceCode: string | null;
+  serviceName: string;
+  serviceType: string;
+};
+
+// Type for practitioner directory search result
+export type SearchPractitionersResult = {
+  data: Array<{
+    id: string;
+    userId: string;
+    name: string;
+    profession: string;
+    bio: string | null;
+    timezone: string;
+    status: string;
+    languages: string[];
+    specialties: string[];
+    services: Array<{
+      id: string;
+      serviceId: string;
+      serviceCode: string | null;
+      serviceName: string;
+      serviceType: string;
+      feeKobo: number;
+      durationMinutes: number;
+    }>;
+    nextAvailableSlot: { startsAt: string; endsAt: string } | null;
+  }>;
+  meta: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
 
 @Injectable()
 export class CatalogService {
@@ -56,6 +120,10 @@ export class CatalogService {
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly notificationsService: NotificationsService,
+    private readonly cacheService: CacheService,
+    private readonly rankingService: RankingService,
+    private readonly slotCalculator: AvailabilitySlotCalculatorService,
+    private readonly reviewerRankingService: ReviewerRankingService,
   ) {}
 
   // File storage will be injected via a module-level provider
@@ -1455,5 +1523,586 @@ export class CatalogService {
           eq(availabilityException.id, exceptionId),
         ),
       );
+  }
+
+  // ========================================
+  // CLIENT PREFERENCES (M3-T2)
+  // ========================================
+
+  async getClientProfileByUserId(userId: string) {
+    const [profile] = await this.db
+      .select()
+      .from(clientProfile)
+      .where(eq(clientProfile.userId, userId))
+      .limit(1);
+    return profile;
+  }
+
+  async getOrCreateClientProfile(userId: string) {
+    let profile = await this.getClientProfileByUserId(userId);
+    if (!profile) {
+      const [newProfile] = await this.db
+        .insert(clientProfile)
+        .values({
+          id: randomUUID(),
+          userId,
+        })
+        .returning();
+      profile = newProfile;
+    }
+    return profile;
+  }
+
+  async getClientPreferences(userId: string): Promise<{
+    needCodes: string[];
+    languageCodes: string[];
+    sessionFormats: string[];
+    preferredWeekdays: number[];
+    budgetMinKobo: number | null;
+    budgetMaxKobo: number | null;
+    serviceIds: string[];
+  }> {
+    const profile = await this.getOrCreateClientProfile(userId);
+
+    const [preference] = await this.db
+      .select()
+      .from(clientPreference)
+      .where(eq(clientPreference.clientId, profile.id))
+      .limit(1);
+
+    const services = await this.db
+      .select({ serviceId: clientPreferenceService.serviceId })
+      .from(clientPreferenceService)
+      .where(eq(clientPreferenceService.clientId, profile.id));
+
+    if (!preference) {
+      return {
+        needCodes: [],
+        languageCodes: [],
+        sessionFormats: [],
+        preferredWeekdays: [],
+        budgetMinKobo: null,
+        budgetMaxKobo: null,
+        serviceIds: services.map((s) => s.serviceId),
+      };
+    }
+
+    return {
+      needCodes: preference.needCodes ?? [],
+      languageCodes: preference.languageCodes ?? [],
+      sessionFormats: preference.sessionFormats ?? [],
+      preferredWeekdays: preference.preferredWeekdays ?? [],
+      budgetMinKobo: preference.budgetMinKobo,
+      budgetMaxKobo: preference.budgetMaxKobo,
+      serviceIds: services.map((s) => s.serviceId),
+    };
+  }
+
+  async updateClientPreferences(
+    userId: string,
+    dto: UpdateClientPreferenceDto,
+  ): Promise<{
+    needCodes: string[];
+    languageCodes: string[];
+    sessionFormats: string[];
+    preferredWeekdays: number[];
+    budgetMinKobo: number | null;
+    budgetMaxKobo: number | null;
+    serviceIds: string[];
+  }> {
+    const profile = await this.getOrCreateClientProfile(userId);
+
+    return await this.db.transaction(async (tx) => {
+      // Upsert client_preference
+      const [existing] = await tx
+        .select()
+        .from(clientPreference)
+        .where(eq(clientPreference.clientId, profile.id))
+        .limit(1);
+
+      if (existing) {
+        await tx
+          .update(clientPreference)
+          .set({
+            needCodes: dto.needCodes ?? existing.needCodes,
+            languageCodes: dto.languageCodes ?? existing.languageCodes,
+            sessionFormats: dto.sessionFormats ?? existing.sessionFormats,
+            preferredWeekdays:
+              dto.preferredWeekdays ?? existing.preferredWeekdays,
+            budgetMinKobo:
+              dto.budgetMinKobo !== undefined
+                ? dto.budgetMinKobo
+                : existing.budgetMinKobo,
+            budgetMaxKobo:
+              dto.budgetMaxKobo !== undefined
+                ? dto.budgetMaxKobo
+                : existing.budgetMaxKobo,
+            updatedAt: new Date(),
+          })
+          .where(eq(clientPreference.clientId, profile.id));
+      } else {
+        await tx.insert(clientPreference).values({
+          clientId: profile.id,
+          needCodes: dto.needCodes ?? [],
+          languageCodes: dto.languageCodes ?? [],
+          sessionFormats: dto.sessionFormats ?? [],
+          preferredWeekdays: dto.preferredWeekdays ?? [],
+          budgetMinKobo: dto.budgetMinKobo ?? null,
+          budgetMaxKobo: dto.budgetMaxKobo ?? null,
+        });
+      }
+
+      // Update services if provided
+      if (dto.serviceIds !== undefined) {
+        // Delete current preferences services
+        await tx
+          .delete(clientPreferenceService)
+          .where(eq(clientPreferenceService.clientId, profile.id));
+
+        // Insert new ones if any
+        if (dto.serviceIds.length > 0) {
+          await tx.insert(clientPreferenceService).values(
+            dto.serviceIds.map((serviceId) => ({
+              clientId: profile.id,
+              serviceId,
+            })),
+          );
+        }
+      }
+
+      // Fetch the updated preference and services
+      const [updated] = await tx
+        .select()
+        .from(clientPreference)
+        .where(eq(clientPreference.clientId, profile.id))
+        .limit(1);
+
+      const services = await tx
+        .select({ serviceId: clientPreferenceService.serviceId })
+        .from(clientPreferenceService)
+        .where(eq(clientPreferenceService.clientId, profile.id));
+
+      return {
+        needCodes: updated?.needCodes ?? [],
+        languageCodes: updated?.languageCodes ?? [],
+        sessionFormats: updated?.sessionFormats ?? [],
+        preferredWeekdays: updated?.preferredWeekdays ?? [],
+        budgetMinKobo: updated?.budgetMinKobo ?? null,
+        budgetMaxKobo: updated?.budgetMaxKobo ?? null,
+        serviceIds: services.map((s) => s.serviceId),
+      };
+    });
+  }
+
+  // ========================================
+  // CLIENT: Practitioner Directory (M3-T3)
+  // ========================================
+
+  async searchPractitioners(
+    dto: PractitionerFilterDto,
+  ): Promise<SearchPractitionersResult> {
+    const cacheKey = this.buildCacheKey(dto);
+    const cached =
+      await this.cacheService.get<SearchPractitionersResult>(cacheKey);
+
+    if (cached) {
+      return cached;
+    }
+
+    const { page = 1, limit = 20, ...filters } = dto;
+    const offset = (page - 1) * limit;
+
+    // Get candidate practitioner IDs based on specialty filter
+    const specialtyCandidateIds = new Set<string>();
+    if (filters.specialtyIds && filters.specialtyIds.length > 0) {
+      const specialtyResults = await this.db
+        .select({
+          practitionerId: practitionerSpecialty.practitionerId,
+        })
+        .from(practitionerSpecialty)
+        .where(
+          inArray(practitionerSpecialty.specialtyId, filters.specialtyIds),
+        );
+      specialtyResults.forEach((r) =>
+        specialtyCandidateIds.add(r.practitionerId),
+      );
+    }
+
+    // Get candidate practitioner IDs based on language filter
+    const languageCandidateIds = new Set<string>();
+    if (filters.languageCodes && filters.languageCodes.length > 0) {
+      const languageResults = await this.db
+        .select({
+          practitionerId: practitionerLanguage.practitionerId,
+        })
+        .from(practitionerLanguage)
+        .where(
+          inArray(practitionerLanguage.languageCode, filters.languageCodes),
+        );
+      languageResults.forEach((r) =>
+        languageCandidateIds.add(r.practitionerId),
+      );
+    }
+
+    // Get services for service type filter
+    let serviceTypeFilter: Array<string> = [];
+    if (filters.serviceType) {
+      const servicesOfType = await this.db
+        .select({ id: service.id })
+        .from(service)
+        .where(eq(service.serviceType, filters.serviceType));
+      serviceTypeFilter = servicesOfType.map((s) => s.id);
+    }
+
+    // Build the main query conditions
+    const mainQueryConditions = [
+      eq(practitionerProfile.status, 'approved'),
+      eq(practitionerService.active, true),
+    ];
+    if (serviceTypeFilter.length > 0) {
+      mainQueryConditions.push(inArray(service.id, serviceTypeFilter));
+    }
+
+    // Build the main query - get approved practitioners with active services
+    const practitioners = await this.db
+      .select({
+        id: practitionerProfile.id,
+        userId: practitionerProfile.userId,
+        profession: practitionerProfile.profession,
+        bio: practitionerProfile.bio,
+        timezone: practitionerProfile.timezone,
+        status: practitionerProfile.status,
+      })
+      .from(practitionerProfile)
+      .leftJoin(
+        practitionerService,
+        eq(practitionerService.practitionerId, practitionerProfile.id),
+      )
+      .leftJoin(service, eq(service.id, practitionerService.serviceId))
+      .where(and(...mainQueryConditions))
+      .limit(limit * 5) // Fetch more to account for filtering
+      .offset(offset);
+
+    if (practitioners.length === 0) {
+      return {
+        data: [],
+        meta: { page, limit, total: 0, totalPages: 0 },
+      };
+    }
+
+    // Create a map of practitioner profiles by ID
+    const practitionerMap = new Map(
+      practitioners.map((p) => [
+        p.id,
+        {
+          id: p.id,
+          userId: p.userId,
+          profession: p.profession,
+          bio: p.bio,
+          timezone: p.timezone,
+          status: p.status,
+        },
+      ]),
+    );
+
+    // Get unique practitioner IDs and user IDs
+    const profileIds = [...practitionerMap.keys()];
+    const userIds = [...new Set(practitioners.map((p) => p.userId))];
+
+    // Get user info
+    const users = await this.db
+      .select({
+        id: authSchema.user.id,
+        name: authSchema.user.name,
+      })
+      .from(authSchema.user)
+      .where(inArray(authSchema.user.id, userIds));
+
+    const userMap = new Map(users.map((u) => [u.id, u.name]));
+
+    // Get languages for these practitioners
+    const languages = await this.db
+      .select({
+        practitionerId: practitionerLanguage.practitionerId,
+        languageCode: practitionerLanguage.languageCode,
+      })
+      .from(practitionerLanguage)
+      .where(inArray(practitionerLanguage.practitionerId, profileIds));
+
+    const languagesByPractitioner = new Map<string, string[]>();
+    for (const lang of languages) {
+      const existing = languagesByPractitioner.get(lang.practitionerId) || [];
+      existing.push(lang.languageCode);
+      languagesByPractitioner.set(lang.practitionerId, existing);
+    }
+
+    // Get specialties for these practitioners
+    const specialties = await this.db
+      .select({
+        practitionerId: practitionerSpecialty.practitionerId,
+        specialtyId: practitionerSpecialty.specialtyId,
+      })
+      .from(practitionerSpecialty)
+      .where(inArray(practitionerSpecialty.practitionerId, profileIds));
+
+    const specialtiesByPractitioner = new Map<string, string[]>();
+    for (const spec of specialties) {
+      const existing = specialtiesByPractitioner.get(spec.practitionerId) || [];
+      existing.push(spec.specialtyId);
+      specialtiesByPractitioner.set(spec.practitionerId, existing);
+    }
+
+    // Get services for these practitioners
+    const practitionerServices = await this.db
+      .select({
+        id: practitionerService.id,
+        practitionerId: practitionerService.practitionerId,
+        serviceId: practitionerService.serviceId,
+        feeKobo: practitionerService.feeKobo,
+        durationMinutes: practitionerService.durationMinutes,
+        serviceCode: service.code,
+        serviceName: service.name,
+        serviceType: service.serviceType,
+      })
+      .from(practitionerService)
+      .leftJoin(service, eq(service.id, practitionerService.serviceId))
+      .where(
+        and(
+          eq(practitionerService.active, true),
+          inArray(practitionerService.practitionerId, profileIds),
+        ),
+      );
+
+    // Group services by practitioner
+    const servicesByPractitioner = new Map<
+      string,
+      PractitionerServiceWithDetails[]
+    >();
+    for (const svc of practitionerServices as PractitionerServiceWithDetails[]) {
+      const existing = servicesByPractitioner.get(svc.practitionerId) || [];
+      existing.push({
+        id: svc.id,
+        practitionerId: svc.practitionerId,
+        serviceId: svc.serviceId,
+        serviceCode: svc.serviceCode,
+        serviceName: svc.serviceName,
+        serviceType: svc.serviceType,
+        feeKobo: svc.feeKobo,
+        durationMinutes: svc.durationMinutes,
+      });
+      servicesByPractitioner.set(svc.practitionerId, existing);
+    }
+
+    // Build result with filtering
+    const results: Array<{
+      id: string;
+      userId: string;
+      name: string;
+      profession: string;
+      bio: string | null;
+      timezone: string;
+      status: string;
+      languages: string[];
+      specialties: string[];
+      services: Array<{
+        id: string;
+        serviceId: string;
+        serviceCode: string | null;
+        serviceName: string;
+        serviceType: string;
+        feeKobo: number;
+        durationMinutes: number;
+      }>;
+      nextAvailableSlot: { startsAt: string; endsAt: string } | null;
+      rankingScore: number;
+    }> = [];
+
+    // Get ratings for all potential practitioners
+    const ratingMap =
+      await this.reviewerRankingService.getPractitionerRatings(profileIds);
+
+    // Build practitioners with all related data
+    for (const [profileId, profile] of practitionerMap) {
+      const userId = profile.userId;
+      const practitionerLangs = languagesByPractitioner.get(profileId) || [];
+      const practitionerSpecs = specialtiesByPractitioner.get(profileId) || [];
+      const practitionerServicesList =
+        servicesByPractitioner.get(profileId) || [];
+
+      // Filter by specialty - only include practitioners who have all required specialties
+      if (filters.specialtyIds && filters.specialtyIds.length > 0) {
+        const hasAllSpecialties = filters.specialtyIds.every((specId) =>
+          practitionerSpecs.includes(specId),
+        );
+        if (!hasAllSpecialties) continue;
+      }
+
+      // Filter by language - only include practitioners who speak all required languages
+      if (filters.languageCodes && filters.languageCodes.length > 0) {
+        const speaksAllLanguages = filters.languageCodes.every((langCode) =>
+          practitionerLangs.includes(langCode),
+        );
+        if (!speaksAllLanguages) continue;
+      }
+
+      // Filter by fee range
+      if (practitionerServicesList.length === 0) continue;
+      const minFee = Math.min(
+        ...practitionerServicesList.map((s) => s.feeKobo),
+      );
+      const maxFee = Math.max(
+        ...practitionerServicesList.map((s) => s.feeKobo),
+      );
+      if (filters.feeMinKobo !== undefined && maxFee < filters.feeMinKobo)
+        continue;
+      if (filters.feeMaxKobo !== undefined && minFee > filters.feeMaxKobo)
+        continue;
+
+      // Calculate next available slot
+      const rating = ratingMap.get(profileId);
+      const ratingAvg = rating?.averageRating ?? undefined;
+
+      // Use the first active service's duration for slot calculation
+      // (In practice, we might want to sum all service durations or pick the longest)
+      const durationMinutes =
+        practitionerServicesList.length > 0
+          ? Math.max(
+              ...practitionerServicesList.map((s) => s.durationMinutes),
+              30, // Default minimum duration
+            )
+          : 30;
+
+      let nextAvailableSlot: { startsAt: string; endsAt: string } | null = null;
+      if (practitionerServicesList.length > 0) {
+        nextAvailableSlot = await this.slotCalculator.findNextAvailableSlot(
+          profileId,
+          durationMinutes,
+        );
+      }
+
+      // Filter by availability window
+      if (filters.availabilityWindowStart && filters.availabilityWindowEnd) {
+        if (!nextAvailableSlot) continue; // No availability found
+
+        const slotStart = new Date(nextAvailableSlot.startsAt);
+        const slotTimeMinutes =
+          slotStart.getUTCHours() * 60 + slotStart.getUTCMinutes();
+
+        // Parse the window times as UTC from datetime strings
+        const windowStartMinutes = this.parseDateTimeToUtcMinutes(
+          filters.availabilityWindowStart,
+        );
+        const windowEndMinutes = this.parseDateTimeToUtcMinutes(
+          filters.availabilityWindowEnd,
+        );
+
+        if (
+          slotTimeMinutes < windowStartMinutes ||
+          slotTimeMinutes >= windowEndMinutes
+        ) {
+          continue; // Slot is outside the preferred window
+        }
+      }
+
+      // Calculate ranking score
+      const rankingScore = this.rankingService.calculateOverallScore(
+        profileId,
+        {
+          practitionerLangs,
+          clientLangs: filters.languageCodes || [],
+          practitionerServices: practitionerServicesList.map((s) => ({
+            feeKobo: s.feeKobo,
+          })),
+          clientMinBudget: filters.feeMinKobo ?? null,
+          clientMaxBudget: filters.feeMaxKobo ?? null,
+          ratingAvg,
+        },
+      );
+
+      results.push({
+        id: profileId,
+        userId,
+        name: userMap.get(userId) || '',
+        profession: profile.profession,
+        bio: profile.bio,
+        timezone: profile.timezone,
+        status: profile.status,
+        languages: practitionerLangs,
+        specialties: practitionerSpecs,
+        services: practitionerServicesList,
+        nextAvailableSlot,
+        rankingScore: rankingScore.totalScore,
+      });
+    }
+
+    // Sort by ranking score (higher is better)
+    results.sort((a, b) => b.rankingScore - a.rankingScore);
+
+    // Apply pagination
+    const total = results.length;
+    const paginatedData = results.slice(offset, offset + limit);
+
+    // Remove rankingScore from the final output (it's for sorting only)
+    const data = paginatedData.map((r) => ({
+      id: r.id,
+      userId: r.userId,
+      name: r.name,
+      profession: r.profession,
+      bio: r.bio,
+      timezone: r.timezone,
+      status: r.status,
+      languages: r.languages,
+      specialties: r.specialties,
+      services: r.services,
+      nextAvailableSlot: r.nextAvailableSlot,
+    }));
+
+    const result = {
+      data,
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+
+    await this.cacheService.set(cacheKey, result, 60); // 60 second TTL
+    return result;
+  }
+
+  private buildCacheKey(dto: PractitionerFilterDto): string {
+    const parts = [
+      'practitioners',
+      dto.serviceType || 'all',
+      (dto.specialtyIds?.length ? dto.specialtyIds.sort().join(',') : 'none') ||
+        'none',
+      (dto.languageCodes?.length
+        ? dto.languageCodes.sort().join(',')
+        : 'none') || 'none',
+      dto.availabilityWindowStart || 'any',
+      dto.availabilityWindowEnd || 'any',
+      dto.clientTimezone || 'none',
+      dto.feeMinKobo?.toString() || 'any',
+      dto.feeMaxKobo?.toString() || 'any',
+      dto.onlyPublished?.toString() || 'true',
+      dto.page.toString(),
+      dto.limit.toString(),
+    ];
+    return `wellora:catalog:${parts.join(':')}`;
+  }
+
+  /**
+   * Parse a datetime string to minutes since midnight UTC
+   */
+  private parseDateTimeToUtcMinutes(datetimeStr: string): number {
+    const date = new Date(datetimeStr);
+    const hours = date.getUTCHours();
+    const minutes = date.getUTCMinutes();
+    return hours * 60 + minutes;
+  }
+
+  async invalidatePractitionerCache(): Promise<void> {
+    await this.cacheService.delPattern('wellora:catalog:practitioners:*');
   }
 }

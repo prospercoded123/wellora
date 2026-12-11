@@ -11,14 +11,16 @@ interface SentMessage {
 class CapturingGmailSmtpAdapter extends GmailSmtpAdapter {
   readonly sent: SentMessage[] = [];
 
-  protected createTransporter(settings: {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected createTransporter(_settings: {
     user: string;
     appPassword: string;
     from: string;
   }) {
     return {
-      sendMail: async (message: SentMessage) => {
+      sendMail: (message: SentMessage) => {
         this.sent.push(message);
+        return Promise.resolve();
       },
     };
   }

@@ -9,23 +9,25 @@ import { RateLimitService } from './rate-limit.service';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let db: { select: ReturnType<typeof jest.fn> };
+  let db: { select: jest.Mock };
   let firebaseAdmin: {
-    verifyIdToken: ReturnType<typeof jest.fn>;
+    verifyIdToken: jest.Mock;
   };
-  let rateLimitService: { checkUser: ReturnType<typeof jest.fn> };
+  let rateLimitService: { checkUser: jest.Mock };
 
   beforeEach(async () => {
     db = { select: jest.fn() };
     firebaseAdmin = {
-      verifyIdToken: jest.fn().mockResolvedValue({
+      verifyIdToken: jest.fn<() => Promise<DecodedIdToken>>().mockResolvedValue({
         uid: 'firebase-user-1',
         email: 'ada@example.com',
         email_verified: false,
         exp: Math.floor(Date.now() / 1000) + 3600,
       } as DecodedIdToken),
     };
-    rateLimitService = { checkUser: jest.fn().mockResolvedValue(undefined) };
+    rateLimitService = {
+      checkUser: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -62,13 +64,13 @@ describe('AuthService', () => {
   });
 
   it('refuses sessions after account deletion has been requested', async () => {
-    firebaseAdmin.verifyIdToken.mockResolvedValue({
+    firebaseAdmin.verifyIdToken = jest.fn<() => Promise<DecodedIdToken>>().mockResolvedValue({
       uid: 'firebase-user-1',
       email: 'ada@example.com',
       email_verified: true,
       exp: Math.floor(Date.now() / 1000) + 3600,
-    });
-    const limit = jest.fn().mockResolvedValue([
+    } as DecodedIdToken);
+    const limit = jest.fn<() => Promise<Array<{id: string; firebaseUid: string; email: string; emailVerified: boolean; status: 'deletion_pending' | 'active'}>>>().mockResolvedValue([
       {
         id: 'profile-1',
         firebaseUid: 'firebase-user-1',

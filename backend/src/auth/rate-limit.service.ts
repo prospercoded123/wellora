@@ -2,7 +2,6 @@ import {
   Injectable,
   Logger,
   HttpException,
-  HttpStatus,
   OnModuleDestroy,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -84,13 +83,13 @@ export class RateLimitService implements OnModuleDestroy {
             },
             retryAfterSeconds: Math.max(1, Math.ceil(ttlMs / 1000)),
           },
-          HttpStatus.TOO_MANY_REQUESTS,
+          429, // HttpStatus.TOO_MANY_REQUESTS
         );
       }
     } catch (error) {
       if (
         error instanceof HttpException &&
-        error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
+        error.getStatus() === 429 // HttpStatus.TOO_MANY_REQUESTS
       ) {
         throw error;
       }

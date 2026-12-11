@@ -1,14 +1,14 @@
-import { afterAll, describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from '@jest/globals';
 import { Writable } from 'node:stream';
 import pino from 'pino';
-import { LOG_REDACTION, LOG_REDACTION_PATHS } from './logging';
+import { LOG_REDACTION } from './logging';
 
 describe('structured log redaction', () => {
   it('redacts credentials and private account or care data', () => {
     const chunks: string[] = [];
     const output = new Writable({
-      write(chunk, _encoding, callback) {
-        chunks.push(chunk.toString());
+      write(chunk, encoding, callback) {
+        chunks.push(String(chunk));
         callback();
       },
     });

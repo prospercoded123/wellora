@@ -32,10 +32,12 @@ import {
   CreateAvailabilityExceptionDto,
   UpdateAvailabilityExceptionDto,
 } from './dto/availability.dto';
+import { UpdateClientPreferenceDto } from './dto/client-preference.dto';
 import {
   GetPresignedUploadUrlDto,
   ConfirmUploadDto,
 } from './dto/upload-evidence.dto';
+import { PractitionerFilterDto } from './dto/practitioner-filter.dto';
 import { CatalogService } from './catalog.service';
 
 @Controller({
@@ -45,6 +47,37 @@ import { CatalogService } from './catalog.service';
 @UseGuards(RolesGuard)
 export class CatalogController {
   constructor(private readonly catalogService: CatalogService) {}
+
+  // ========================================
+  // CLIENT: Preferences (M3-T2)
+  // ========================================
+
+  @Get('clients/me/preferences')
+  @Roles('client')
+  async getClientPreferences(
+    @CurrentUser() user: { id: string; role: string },
+  ) {
+    return this.catalogService.getClientPreferences(user.id);
+  }
+
+  @Patch('clients/me/preferences')
+  @Roles('client')
+  async updateClientPreferences(
+    @CurrentUser() user: { id: string; role: string },
+    @Body() dto: UpdateClientPreferenceDto,
+  ) {
+    return this.catalogService.updateClientPreferences(user.id, dto);
+  }
+
+  // ========================================
+  // CLIENT: Practitioner Directory (M3-T3)
+  // ========================================
+
+  @Get('practitioners')
+  @Roles('client')
+  async searchPractitioners(@Query() dto: PractitionerFilterDto) {
+    return this.catalogService.searchPractitioners(dto);
+  }
 
   // ========================================
   // ADMIN: Practitioner Invitations

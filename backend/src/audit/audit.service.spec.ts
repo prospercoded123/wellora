@@ -9,7 +9,7 @@ describe('AuditService', () => {
   let insertValues: jest.Mock;
 
   beforeEach(async () => {
-    insertValues = jest.fn().mockResolvedValue(undefined);
+    insertValues = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
     const db = {
       insert: jest.fn().mockReturnValue({ values: insertValues }),
       select: jest.fn(),

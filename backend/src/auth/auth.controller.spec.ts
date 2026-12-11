@@ -39,10 +39,12 @@ describe('AuthController', () => {
         >(),
     };
     accountDeletionService = {
-      requestDeletion: jest.fn().mockResolvedValue({
-        requestId: 'deletion-request-1',
-        status: 'pending',
-      }),
+      requestDeletion: jest
+        .fn<() => Promise<{ requestId: string; status: string }>>()
+        .mockResolvedValue({
+          requestId: 'deletion-request-1',
+          status: 'pending',
+        }),
     };
 
     const module: TestingModule = await Test.createTestingModule({

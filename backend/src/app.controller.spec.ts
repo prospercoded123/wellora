@@ -9,7 +9,7 @@ describe('AppController', () => {
   let checkConnection: jest.Mock;
 
   beforeEach(async () => {
-    checkConnection = jest.fn().mockResolvedValue(undefined);
+    checkConnection = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
     const app: TestingModule = await Test.createTestingModule({
       controllers: [AppController],
       providers: [

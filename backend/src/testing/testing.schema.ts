@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access */
 import { sql } from 'drizzle-orm';
 import {
   check,
@@ -60,7 +61,9 @@ export const testAttempt = pgTable(
       .references(() => booking.id, { onDelete: 'cascade' }),
     instrumentVersionId: uuid('instrument_version_id')
       .notNull()
-      .references(() => testInstrumentVersion.id, { onDelete: 'restrict' }),
+      .references(() => testInstrumentVersion.id, {
+        onDelete: 'restrict',
+      }),
     clientId: uuid('client_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

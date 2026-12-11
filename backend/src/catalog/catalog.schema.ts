@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-member-access */
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -253,10 +254,12 @@ export const practitionerService = pgTable(
     id: uuid('id').primaryKey().defaultRandom(),
     practitionerId: uuid('practitioner_id')
       .notNull()
-      .references(() => practitionerProfile.id, { onDelete: 'restrict' }),
+      .references(() => practitionerProfile.id as any, {
+        onDelete: 'restrict',
+      }),
     serviceId: uuid('service_id')
       .notNull()
-      .references(() => service.id, { onDelete: 'restrict' }),
+      .references(() => service.id as any, { onDelete: 'restrict' }),
     testInstrumentVersionId: uuid('test_instrument_version_id').references(
       () => testInstrumentVersion.id,
       { onDelete: 'restrict' },
@@ -579,6 +582,8 @@ export const catalogSchema = {
   practitionerPayoutAccount,
   availabilityRule,
   availabilityException,
-  testInstrument,
-  testInstrumentVersion,
-};
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  testInstrument: testInstrument,
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+  testInstrumentVersion: testInstrumentVersion,
+} as const;

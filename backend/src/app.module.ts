@@ -10,6 +10,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { LOG_REDACTION } from './observability/logging';
 import { SentryExceptionFilter } from './observability/sentry-exception.filter';
 
+type RequestSerializer = (request: { method: string }) => { method: string };
+
 @Module({
   imports: [
     LoggerModule.forRoot({
@@ -17,7 +19,7 @@ import { SentryExceptionFilter } from './observability/sentry-exception.filter';
         level: process.env.LOG_LEVEL || 'info',
         redact: LOG_REDACTION,
         serializers: {
-          req: (request) => ({ method: request.method }),
+          req: ((request) => ({ method: request.method })) as RequestSerializer,
         },
       },
     }),

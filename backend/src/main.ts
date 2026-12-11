@@ -18,7 +18,12 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(PinoLogger));
-  app.getHttpAdapter().getInstance().set('trust proxy', getTrustedProxyHops());
+
+  // Set trust proxy for the HTTP adapter
+
+  const httpAdapter = app.getHttpAdapter();
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call
+  httpAdapter.getInstance().set('trust proxy', getTrustedProxyHops());
   app.flushLogs();
   await app.get(DatabaseService).checkConnection();
   await app.listen(process.env.PORT ?? 3000);

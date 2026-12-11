@@ -107,7 +107,19 @@ function createExecutionContext(
     switchToHttp: () => ({
       getRequest: () => request,
     }),
-  } as ExecutionContext;
+    getArgs: () => [],
+    getArgByIndex: () => undefined,
+    switchToRpc: () => ({
+      getData: () => ({}),
+      getContext: () => ({}),
+    }),
+    switchToWs: () => ({
+      getClient: () => ({}),
+      getData: () => ({}),
+      getContext: () => ({}),
+    }),
+    getType: () => 'http',
+  } as unknown as ExecutionContext;
 
   return { context, request };
 }

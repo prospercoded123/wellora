@@ -2,7 +2,6 @@ import {
   CanActivate,
   ExecutionContext,
   HttpException,
-  HttpStatus,
   Inject,
   Injectable,
   ServiceUnavailableException,
@@ -34,7 +33,7 @@ export class RateLimitGuard implements CanActivate {
       } catch (error) {
         if (
           error instanceof HttpException &&
-          error.getStatus() === HttpStatus.TOO_MANY_REQUESTS
+          error.getStatus() === 429 // HttpStatus.TOO_MANY_REQUESTS
         ) {
           const response = context.switchToHttp().getResponse<{
             setHeader: (name: string, value: string) => void;

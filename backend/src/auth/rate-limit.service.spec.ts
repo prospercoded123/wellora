@@ -1,12 +1,4 @@
 import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  jest,
-} from '@jest/globals';
-import {
   ServiceUnavailableException,
   HttpException,
   HttpStatus,
@@ -14,21 +6,23 @@ import {
 import IORedis from 'ioredis';
 import { RateLimitService } from './rate-limit.service';
 
-jest.mock('ioredis', () => jest.fn());
+jest.mock('ioredis');
 
 describe('RateLimitService', () => {
   let service: RateLimitService;
-  let evalCommand: jest.Mock;
+  let mockEval: jest.Mock;
+  let mockQuit: jest.Mock;
   const originalRedisUrl = process.env.REDIS_URL;
 
   beforeEach(() => {
     process.env.REDIS_URL = 'redis://localhost:6379';
-    evalCommand = jest.fn();
-    jest.mocked(IORedis).mockImplementation(
+    mockEval = jest.fn();
+    mockQuit = jest.fn();
+    (IORedis as unknown as jest.Mock).mockImplementation(
       () =>
         ({
-          eval: evalCommand,
-          quit: jest.fn(),
+          eval: mockEval,
+          quit: mockQuit,
         }) as unknown as IORedis,
     );
     service = new RateLimitService();
@@ -45,14 +39,14 @@ describe('RateLimitService', () => {
   });
 
   it('allows requests under the IP limit', async () => {
-    evalCommand.mockResolvedValue([1, 60_000]);
+    mockEval.mockResolvedValue([1, 60_000] as [number, number]);
 
     await expect(service.checkIp('203.0.113.1')).resolves.toBeUndefined();
   });
 
   it('rejects requests over the configured IP limit', async () => {
     process.env.RATE_LIMIT_IP_MAX = '1';
-    evalCommand.mockResolvedValue([2, 30_000]);
+    mockEval.mockResolvedValue([2, 30_000] as [number, number]);
 
     await expect(service.checkIp('203.0.113.1')).rejects.toBeInstanceOf(
       HttpException,
@@ -73,11 +67,11 @@ describe('RateLimitService', () => {
   });
 
   it('uses the Firebase UID for user-scoped limits', async () => {
-    evalCommand.mockResolvedValue([1, 60_000]);
+    mockEval.mockResolvedValue([1, 60_000] as [number, number]);
 
     await service.checkUser('firebase-uid');
 
-    expect(evalCommand.mock.calls[0][2]).toMatch(
+    expect((mockEval.mock.calls[0] as unknown[])[2]).toMatch(
       /^wellora:rate-limit:[a-f0-9]{64}$/,
     );
   });
