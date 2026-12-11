@@ -12,7 +12,8 @@ import {
   WifiHighIcon,
 } from '@phosphor-icons/react'
 import { useInViewOnce } from '@/lib/useInViewOnce'
-import { prefersReducedMotion, wait } from '@/lib/motion'
+import { keyDelay, prefersReducedMotion, wait } from '@/lib/motion'
+import { ChatBubble, TypingDots, type ChatSide } from './chat/ChatBubble'
 
 /*
  * A drawn phone showing an example private chat, in a dark app theme to sit on the dark hero.
@@ -24,7 +25,7 @@ import { prefersReducedMotion, wait } from '@/lib/motion'
  * Under reduced motion the finished chat shows straight away.
  */
 
-type Msg = { from: 'them' | 'me'; text: string; time: string }
+type Msg = { from: ChatSide; text: string; time: string }
 
 const messages: Msg[] = [
   { from: 'them', text: "Hi Tolu, I'm Dr Bello. I've seen your booking for Thursday.", time: '9:41' },
@@ -45,13 +46,6 @@ type ChatState = {
 
 const finished: ChatState = { shown: messages.length, typing: false, draft: '', pressing: false, receipt: 'read' }
 const empty: ChatState = { shown: 0, typing: false, draft: '', pressing: false, receipt: 'sent' }
-
-// Human keystroke rhythm: uneven gaps, longer after punctuation and now and then after a word.
-function keyDelay(ch: string) {
-  if (ch === '.' || ch === ',') return 160 + Math.random() * 100
-  if (ch === ' ' && Math.random() < 0.1) return 90 + Math.random() * 80
-  return 18 + Math.random() * 27
-}
 
 function useChatReplay(play: boolean) {
   const [state, setState] = useState<ChatState>(() => (prefersReducedMotion() ? finished : empty))
@@ -100,20 +94,6 @@ function useChatReplay(play: boolean) {
   }, [play])
 
   return state
-}
-
-function TypingDots() {
-  return (
-    <div className="chat-bubble-in flex items-center gap-1 self-start rounded-[18px] rounded-bl-[6px] bg-on-ink/[0.09] px-3.5 py-3">
-      {[0, 1, 2].map(i => (
-        <span
-          key={i}
-          className="typing-dot size-1.5 rounded-full bg-on-ink-muted"
-          style={{ animationDelay: `${i * 160}ms` }}
-        />
-      ))}
-    </div>
-  )
 }
 
 function ReceiptTicks({ receipt }: { receipt: Receipt }) {
@@ -196,15 +176,7 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
               {/* Messages */}
               <div className="flex flex-1 flex-col justify-end gap-1.5 overflow-hidden px-3 pb-2 pt-3">
                 {messages.slice(0, chat.shown).map((m, i) => (
-                  <div
-                    key={i}
-                    className={[
-                      'chat-bubble-in max-w-[80%] px-3 py-2 text-[12.5px] leading-snug',
-                      m.from === 'me'
-                        ? 'origin-bottom-right self-end rounded-[18px] rounded-br-[6px] bg-brand text-brand-foreground'
-                        : 'origin-bottom-left self-start rounded-[18px] rounded-bl-[6px] bg-on-ink/[0.09] text-on-ink',
-                    ].join(' ')}
-                  >
+                  <ChatBubble key={i} from={m.from}>
                     {m.text}
                     <span
                       className={[
@@ -215,7 +187,7 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
                       {m.time}
                       {m.from === 'me' && <ReceiptTicks receipt={chat.receipt} />}
                     </span>
-                  </div>
+                  </ChatBubble>
                 ))}
                 {chat.typing && <TypingDots />}
               </div>

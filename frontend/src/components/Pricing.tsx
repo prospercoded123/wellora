@@ -1,0 +1,214 @@
+import { useState, type CSSProperties } from 'react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
+import RaisedButton from './RaisedButton'
+import { ROUTES } from '@/lib/routes'
+import { useInViewOnce } from '@/lib/useInViewOnce'
+
+// Copy: docs/design/copy/public/06-pricing.md
+
+type Stop = { when: string; text: string }
+/** The stretch of time between two stops. `open` is solid, `closed` is dashed (nothing back if you cancel here). */
+type Segment = { tone: 'quiet' | 'open' | 'closed'; label?: string }
+type Plan = { id: string; label: string; stops: Stop[]; segments: Segment[] }
+
+const plans: Plan[] = [
+  {
+    id: 'single',
+    label: 'One session',
+    stops: [
+      { when: 'You book', text: 'Pick a time. You see the total in naira before you pay.' },
+      { when: 'You pay', text: 'The price you see is the total you pay.' },
+      { when: '24 hours before', text: 'The last point to cancel for a full refund.' },
+      { when: 'Your session', text: 'Meet on video at the time you booked.' },
+    ],
+    segments: [
+      { tone: 'quiet' },
+      { tone: 'open', label: 'Cancel: full refund' },
+      { tone: 'closed', label: 'Cancel: no refund' },
+    ],
+  },
+  {
+    id: 'regular',
+    label: 'Regular sessions',
+    stops: [
+      { when: 'You agree', text: "You see the monthly amount and the date before you agree." },
+      { when: '3 days before', text: 'We charge your saved card for the month.' },
+      { when: 'First session', text: 'Your first session of the month.' },
+      { when: 'Every week', text: 'The same practitioner, no rebooking.' },
+    ],
+    segments: [{ tone: 'quiet' }, { tone: 'open', label: 'Charged monthly' }, { tone: 'open' }],
+  },
+]
+
+const segmentFill: Record<Segment['tone'], string> = {
+  quiet: 'bg-on-ink-line',
+  open: 'bg-sky',
+  closed: 'bg-[repeating-linear-gradient(90deg,var(--on-ink-muted)_0_6px,transparent_6px_12px)]',
+}
+// Vertical (phone) version of the same fills.
+const segmentFillY: Record<Segment['tone'], string> = {
+  quiet: 'bg-on-ink-line',
+  open: 'bg-sky',
+  closed: 'bg-[repeating-linear-gradient(180deg,var(--on-ink-muted)_0_6px,transparent_6px_12px)]',
+}
+
+function SegmentLabel({ label }: { label: string }) {
+  return (
+    <span className="whitespace-nowrap rounded-btn border border-on-ink-line bg-ink px-2.5 py-1 text-caption font-medium text-on-ink-muted">
+      {label}
+    </span>
+  )
+}
+
+function Dot() {
+  return <span className="block size-5 rounded-full border-[3px] border-sky bg-ink" />
+}
+
+/** Desktop: stops in a row, moment above the line, detail below. */
+function TimelineRow({ plan }: { plan: Plan }) {
+  const n = plan.stops.length
+  return (
+    <div className="relative hidden md:block">
+      {/* The line runs from the centre of the first stop to the centre of the last */}
+      <div
+        className="timeline-line absolute top-[45px] flex h-[3px]"
+        style={{ left: `${50 / n}%`, right: `${50 / n}%` }}
+        aria-hidden
+      >
+        {plan.segments.map((seg, i) => (
+          <span key={i} className={`relative flex flex-1 justify-center ${segmentFill[seg.tone]}`}>
+            {seg.label && (
+              <span className="absolute -top-[14px]">
+                <SegmentLabel label={seg.label} />
+              </span>
+            )}
+          </span>
+        ))}
+      </div>
+
+      <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+        {plan.stops.map((stop, i) => (
+          <li key={stop.when} className="timeline-stop flex flex-col items-center px-3 text-center" style={{ '--i': i } as CSSProperties}>
+            <span className="h-7 text-[17px] font-medium text-on-ink">{stop.when}</span>
+            <span className="mt-2">
+              <Dot />
+            </span>
+            <span className="mt-4 max-w-[24ch] text-small leading-relaxed text-on-ink-muted">{stop.text}</span>
+          </li>
+        ))}
+      </ol>
+      {/* Segment labels for screen readers, in reading order */}
+      <ul className="sr-only">
+        {plan.segments.filter(s => s.label).map(s => (
+          <li key={s.label}>{s.label}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Phone: the same timeline, running down. */
+function TimelineColumn({ plan }: { plan: Plan }) {
+  return (
+    <ol className="md:hidden">
+      {plan.stops.map((stop, i) => {
+        const seg = plan.segments[i]
+        return (
+          <li key={stop.when} className="timeline-stop grid grid-cols-[20px_1fr] gap-x-4" style={{ '--i': i } as CSSProperties}>
+            <span className="flex flex-col items-center">
+              <Dot />
+              {seg && (
+                <span
+                  className={`timeline-line my-1 w-[3px] flex-1 origin-top [--line-from-x:1] [--line-from-y:0] ${segmentFillY[seg.tone]}`}
+                  aria-hidden
+                />
+              )}
+            </span>
+            <span className={`flex flex-col ${seg ? 'pb-6' : ''}`}>
+              <span className="text-[17px] font-medium leading-5 text-on-ink">{stop.when}</span>
+              <span className="mt-1 text-small leading-relaxed text-on-ink-muted">{stop.text}</span>
+              {seg?.label && (
+                <span className="mt-3">
+                  <SegmentLabel label={seg.label} />
+                </span>
+              )}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+export default function Pricing() {
+  const [planIndex, setPlanIndex] = useState(0)
+  const plan = plans[planIndex]
+  const [ref, seen] = useInViewOnce<HTMLDivElement>(0.4)
+
+  return (
+    <section id="pricing" aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+      <div className="mx-auto max-w-[1180px]">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-[640px]">
+            <h2 id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+              Prices you can see before you book
+            </h2>
+            <p className="mt-3 text-body text-on-ink-muted">
+              Each practitioner sets their own rate. You'll see the total in naira before you pay.
+            </p>
+          </div>
+
+          {/* Plan switch */}
+          <div role="tablist" aria-label="Type of booking" className="inline-flex shrink-0 self-start rounded-btn bg-ink-card p-1 md:self-auto">
+            {plans.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                id={`plan-tab-${p.id}`}
+                aria-selected={p.id === plan.id}
+                aria-controls="plan-panel"
+                onClick={() => setPlanIndex(i)}
+                className={`h-9 rounded-btn px-4 text-small font-medium transition-colors duration-200 ${
+                  p.id === plan.id ? 'raised text-brand-foreground' : 'text-on-ink-muted hover:text-on-ink'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* key remounts the timeline on a plan change, so it draws again */}
+        <div
+          ref={ref}
+          key={plan.id}
+          id="plan-panel"
+          role="tabpanel"
+          aria-labelledby={`plan-tab-${plan.id}`}
+          className={`mt-12 md:mt-20 ${seen ? 'is-drawn' : ''}`}
+        >
+          <TimelineRow plan={plan} />
+          <TimelineColumn plan={plan} />
+        </div>
+
+        <div className="mt-12 flex flex-col gap-6 border-t border-on-ink-line pt-8 md:mt-16 lg:flex-row lg:items-center lg:justify-between">
+          <p className="max-w-[56ch] text-small text-on-ink-muted">
+            Practitioner didn't show, or a technical fault ended your session? You get a full refund or a free rebooking.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+              See practitioner rates
+            </RaisedButton>
+            <a
+              href={ROUTES.refunds}
+              className="inline-flex h-12 items-center rounded-btn border border-on-ink-line px-5 text-[15px] font-medium text-on-ink transition-colors duration-200 hover:border-on-ink-muted"
+            >
+              Read the full refund policy
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}

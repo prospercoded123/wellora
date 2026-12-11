@@ -14,9 +14,9 @@ const items: NavItem[] = [
   { label: 'Help', href: '#help' },
 ]
 
-function Logo() {
+function Logo({ base }: { base: string }) {
   return (
-    <a href="#top" className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
+    <a href={`${base}#top`} className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
       <img src={wordmark} alt="" className="h-[26px] w-auto" width={326} height={72} />
     </a>
   )
@@ -35,7 +35,9 @@ function CrisisButton({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export default function Header() {
+/** `base` prefixes the in-page links: empty on the home page, the home path on other pages. */
+export default function Header({ base = '' }: { base?: string }) {
+  const links = base ? items.map(item => ({ ...item, href: `${base}${item.href}` })) : items
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const close = useCallback(() => setOpen(false), [])
@@ -44,10 +46,10 @@ export default function Header() {
     <header className="relative z-10">
       {/* Sits above the mobile menu sheet so logo, crisis button and close stay in reach */}
       <div className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-        <Logo />
+        <Logo base={base} />
 
         <div className="hidden lg:block">
-          <NotchNav items={items} />
+          <NotchNav items={links} />
         </div>
 
         <div className="hidden items-center justify-end gap-3 lg:flex min-[1150px]:gap-4">
@@ -65,7 +67,7 @@ export default function Header() {
         </div>
       </div>
 
-      <MobileMenu id="mobile-menu" items={items} open={open} active={active} onSelect={setActive} onClose={close} />
+      <MobileMenu id="mobile-menu" items={links} open={open} active={active} onSelect={setActive} onClose={close} />
     </header>
   )
 }
