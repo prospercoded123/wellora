@@ -9,23 +9,23 @@ import illustration from '@/assets/illustrations/closing-welcome-dark.webp'
  * Closing block: a bookend to the hero. The same sliced waves, colours reversed (lime leads).
  * Layers: the welcome illustration at the back, its edges faded out with an oval mask; the waves
  * over it, so the ribbons pass in front and only the centre of the figure reads clearly; the words
- * and button on top. Desktop: words left, illustration right. Phones: illustration above the words.
+ * and button on top. Desktop: words left, illustration right. Phones: no illustration, words only.
  */
 export default function ClosingCta() {
   return (
-    <section id="get-started" aria-labelledby="closing-title" className="relative overflow-hidden bg-ink px-5 md:px-10">
+    <section id="get-started" aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-ink px-5 md:px-10">
       <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
         <BrandWaves reverse />
       </div>
 
-      <div className="relative mx-auto flex min-h-[600px] max-w-[1120px] flex-col items-center justify-center gap-8 py-20 text-center md:min-h-[640px] md:flex-row-reverse md:justify-between md:gap-12 md:text-left">
+      <div className="relative mx-auto flex min-h-[420px] max-w-[1120px] flex-col items-center justify-center gap-8 py-16 text-center md:min-h-[640px] md:flex-row-reverse md:justify-between md:gap-12 md:text-left">
         <img
           src={illustration}
           alt=""
           width={640}
           height={602}
           loading="lazy"
-          className="relative z-0 w-[200px] [mask-image:radial-gradient(closest-side,#000_45%,transparent_100%)] md:w-[380px] lg:w-[440px]"
+          className="relative z-0 hidden w-[200px] md:block [mask-image:radial-gradient(closest-side,#000_45%,transparent_100%)] md:w-[380px] lg:w-[440px]"
         />
         <div className="relative z-20 flex flex-col items-center md:items-start">
           <h2 id="closing-title" className="text-[36px] font-normal leading-[1.1] tracking-tight text-on-ink md:text-display">

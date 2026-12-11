@@ -99,7 +99,7 @@ export default function MeetPractitioners() {
           {samplePractitioners.map(p => (
             <li
               key={p.name}
-              className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]"
+              className="w-[70%] shrink-0 snap-start sm:w-[calc((100%-40px)/2.25)] lg:w-[calc((100%-72px)/3.35)]"
             >
               <ProfileCard
                 avatarUrl={p.photo}
