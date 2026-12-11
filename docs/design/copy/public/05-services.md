@@ -4,32 +4,21 @@
 
 ### Heading
 
-Who you can see
+Not sure who to see?
 
-### Subtitle
+### Cards
 
-Every practitioner on Wellora is verified.
+**Psychologist.** Talk through stress, low mood, worry, or something you can't quite name. Link: Find a psychologist
 
-### Body
-
-**Psychologist.** Work through stress, low mood, worry or something you can't quite name. Link: Find a psychologist
-
-**Occupational therapist.** Build the daily routines and skills that help you cope and get things done. Link: Find an occupational therapist
-
-Smaller items under the two professions:
-
-**Online tests.** A psychologist scores it, explains the results to you, and you get a certificate that you completed it.
-
-**Regular sessions.** See the same practitioner each week without rebooking. Pay monthly.
-
-**Private chat.** Message your practitioner between sessions.
+**Occupational therapist.** Build the routines and skills that help you cope day to day. Link: Find an occupational therapist
 
 ### Buttons
 
-- Primary: None (each profession has its own link)
-- Secondary: None
+- Primary: None (each card has its own link)
 
 ## Notes (not shown)
+
+- Owner, 2026-12-11: stripped to a two-card chooser. Removed as repeated: verified subtitle, private chat, regular sessions. Online tests move to the FAQ or pricing until confirmed (FR-35).
 
 - Job: Say what you can actually do on Wellora, in everyday words.
 - Line budget: heading 2 lines, each item title 1 line, text 2 lines
@@ -41,5 +30,5 @@ Smaller items under the two professions:
 
 - [ ] Read as a first-time visitor: every line is clear on its own
 - [x] Checked against the project's language skill
-- [x] Humanizer rewrite pass done on this file
+- [ ] Humanizer rewrite pass done on this file
 - [ ] Approved

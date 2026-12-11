@@ -213,6 +213,46 @@
 .caret-blink {
   animation: caret-blink 1s steps(1) infinite;
 }
+/* Same entrance for anything that appears inside a demo screen: chips, time slots, rows. */
+.pop-in {
+  animation: chat-bubble-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*
+ * Named effect: Demo hand (How it works scenes). A pointer moves and taps like a person:
+ * press shrinks it and a sky ring spreads from the tip. Moves are driven from useCursor.ts.
+ */
+.demo-hand-arrow,
+.demo-hand-tip {
+  transition: transform 110ms ease-out;
+  transform-origin: 2px 2px;
+}
+.demo-hand[data-press] .demo-hand-arrow,
+.demo-hand[data-press] .demo-hand-tip {
+  transform: scale(0.82);
+}
+.demo-hand-ripple {
+  opacity: 0;
+}
+
+/* Sound bars on a speaking name tag (CallScreen). */
+@keyframes sound-bar {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
+}
+.sound-bar {
+  height: 30%;
+  animation: sound-bar 700ms ease-in-out infinite;
+}
+
+/* Named effect: Step swap (How it works). The active step's text rises in as the stack moves on. */
+@keyframes step-swap {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.step-swap {
+  animation: step-swap 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 /*
  * Named effect: Tile drift. On phones the topic tiles sit on one line that drifts left forever,
