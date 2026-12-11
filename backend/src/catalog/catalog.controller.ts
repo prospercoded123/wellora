@@ -26,6 +26,7 @@ import {
   UpdatePractitionerServiceDto,
   LinkSpecialtyDto,
 } from './dto/practitioner-service.dto';
+import type { AuthSession } from '../auth/auth.service';
 import {
   CreateAvailabilityRuleDto,
   UpdateAvailabilityRuleDto,
@@ -202,12 +203,12 @@ export class CatalogController {
   @Post('admin/practitioners/:id/verification-decision')
   @Roles('admin')
   async submitVerificationDecision(
-    @CurrentUser() user: { id: string; role: string },
+    @CurrentUser() user: AuthSession['user'],
     @Param('id') practitionerId: string,
     @Body() dto: VerificationDecisionDto,
   ) {
     return this.catalogService.submitVerificationDecision(
-      user.id,
+      user,
       practitionerId,
       dto,
     );

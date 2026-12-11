@@ -15,16 +15,13 @@ describe('RateLimitService', () => {
   const originalRedisUrl = process.env.REDIS_URL;
 
   beforeEach(() => {
-    process.env.REDIS_URL = 'redis://localhost:6379';
+    process.env.REDIS_URL = originalRedisUrl || 'redis://localhost:6379';
     mockEval = jest.fn();
     mockQuit = jest.fn();
-    (IORedis as unknown as jest.Mock).mockImplementation(
-      () =>
-        ({
-          eval: mockEval,
-          quit: mockQuit,
-        }) as unknown as IORedis,
-    );
+    (IORedis as unknown as jest.Mock).mockImplementation(() => ({
+      eval: mockEval,
+      quit: mockQuit,
+    }));
     service = new RateLimitService();
   });
 

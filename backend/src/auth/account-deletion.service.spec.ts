@@ -61,8 +61,12 @@ describe('AccountDeletionService', () => {
   });
 
   it('records a durable deletion request and locks profile access', async () => {
-    const insertValues = jest.fn<(input: unknown) => Promise<void>>().mockResolvedValue(undefined);
-    const updateWhere = jest.fn<() => Promise<void>>().mockResolvedValue(undefined);
+    const insertValues = jest
+      .fn<(input: unknown) => Promise<void>>()
+      .mockResolvedValue(undefined);
+    const updateWhere = jest
+      .fn<() => Promise<void>>()
+      .mockResolvedValue(undefined);
     const tx = createDeletionTransaction(
       {
         id: 'client-1',
@@ -116,11 +120,17 @@ function createDeletionTransaction(
     status: 'active' | 'deletion_pending' | 'suspended';
   },
   hasBlocker: boolean,
-  insertValues = jest.fn<(input: unknown) => Promise<void>>().mockResolvedValue(undefined),
+  insertValues = jest
+    .fn<(input: unknown) => Promise<void>>()
+    .mockResolvedValue(undefined),
   updateWhere = jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
 ) {
-  const profileLimit = jest.fn<() => Promise<typeof profile[]>>().mockResolvedValue([profile]);
-  const blockerLimit = jest.fn<() => Promise<{ id: string }[]>>().mockResolvedValue(hasBlocker ? [{ id: 'booking-blocker-1' }] : []);
+  const profileLimit = jest
+    .fn<() => Promise<(typeof profile)[]>>()
+    .mockResolvedValue([profile]);
+  const blockerLimit = jest
+    .fn<() => Promise<{ id: string }[]>>()
+    .mockResolvedValue(hasBlocker ? [{ id: 'booking-blocker-1' }] : []);
   const profileQuery = {
     from: jest.fn().mockReturnValue({
       where: jest.fn().mockReturnValue({
