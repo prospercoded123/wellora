@@ -107,6 +107,12 @@ npm run db:studio
 - `GET /v1/auth/notification-preferences` - Retrieves user's notification preferences.
 - `PATCH /v1/auth/notification-preferences` - Updates notification preferences (batch update for email/in-app channels).
 
+### Sessions
+
+- `POST /v1/clients/me/sessions` - Creates a new session booking.
+- `GET /v1/clients/me/sessions` - Lists the authenticated client's sessions (paginated, optional status filter).
+- `PATCH /v1/clients/me/sessions/:id/cancel` - Cancels a client's session booking.
+
 ### Notifications
 
 - `GET /v1/auth/notifications` - Lists user's in-app notifications (paginated).
@@ -174,11 +180,11 @@ See [M4-PROGRESS.md](./M4-PROGRESS.md) for booking flow and upcoming features pr
 ## Current Milestone: M4 - Booking Flow
 
 **Completed in M4:**
-- Session booking creation endpoint
-- Session management (list, cancel)
+- Session booking creation endpoint (`POST /v1/clients/me/sessions`)
+- Session management (list, cancel - client-owned endpoints)
 - Booking conflict detection
 - Cancellation policy enforcement
-- Refund calculation for cancellations
+- Refund calculation for cancellations (pending: integration with payment system)
 
 **Upcoming:**
 - Payment processing integration

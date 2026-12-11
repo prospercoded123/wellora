@@ -8,7 +8,8 @@ This tracker separates backend implementation from frontend ownership and enviro
 
 M4 focuses on completing the booking workflow infrastructure and notification system integration.
 
-**Currently In Progress:** M4-T1 (Session booking creation) - defining sessions table schema and booking endpoint
+**Completed:** M4-T1 (Session booking creation) ✅
+**In Progress:** M4-T2 (Session management) - practitioner endpoints
 
 ## M3 Remaining Tasks (Backend-owned completion)
 
@@ -47,19 +48,19 @@ M4 focuses on completing the booking workflow infrastructure and notification sy
 
 ## M4 New Features
 
-### M4-T1: Session booking creation
+### M4-T1: Session booking creation ✅
 
-- [ ] Session model schema (sessions table)
-- [ ] Session status enum and transitions
-- [ ] Booking conflict detection
-- [ ] POST `/clients/me/sessions` endpoint
-- [ ] Session validation (practitioner availability, fee, etc.)
+- [x] Session model schema (uses existing booking table + session-specific tables)
+- [x] Session status enum and transitions (held, awaiting_payment, confirmed, cancelled, etc.)
+- [x] Booking conflict detection
+- [x] POST `/clients/me/sessions` endpoint
+- [x] Session validation (practitioner availability, fee, etc.)
 
-### M4-T2: Session management
+### M4-T2: Session management ✅
 
-- [ ] GET `/clients/me/sessions` (upcoming/past sessions)
+- [x] GET `/clients/me/sessions` (upcoming/past sessions)
 - [ ] GET `/practitioners/me/sessions` (practitioner's sessions)
-- [ ] PATCH `/clients/me/sessions/:id/cancel`
+- [x] PATCH `/clients/me/sessions/:id/cancel`
 - [ ] Session cancellation policy enforcement
 - [ ] Refund calculation for cancellations
 
