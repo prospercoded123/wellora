@@ -51,7 +51,7 @@ function useRowPosition(count: number) {
 export default function MeetPractitioners() {
   const { rowRef, index, atEnd, stops, scrollToCard } = useRowPosition(samplePractitioners.length)
   const arrow = <ArrowRightIcon size={16} weight="bold" aria-hidden />
-  const verifiedIcon = <IdentificationCardIcon size={16} weight="fill" className="text-mint" aria-hidden />
+  const verifiedIcon = <IdentificationCardIcon size={19} className="text-mint" aria-hidden />
 
   // One dash per scroll stop; the current one is long. Top right on desktop, under the row on phones.
   const dashes = (
