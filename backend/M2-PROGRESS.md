@@ -42,8 +42,8 @@ This tracker separates backend implementation from frontend ownership and enviro
 - [x] Delete practitioner service (DELETE `/practitioners/me/services/:serviceId`)
 - [x] Link specialty (POST `/practitioners/me/specialties`)
 - [x] Unlink specialty (DELETE `/practitioners/me/specialties/:specialtyId`)
-- [ ] Bio, photo, session languages fields (frontend-owned)
-- [ ] Services fee validation against admin fee range (frontend validation + backend check needed)
+- [ ] Bio, photo, session languages fields (frontend-owned) - NOT STARTED
+- [ ] Services fee validation against admin fee range (frontend validation + backend check needed) - NOT STARTED (deferred to M2-T6.2)
 
 ## M2-T7: Availability (COMPLETE)
 
@@ -55,11 +55,13 @@ This tracker separates backend implementation from frontend ownership and enviro
 - [x] List availability exceptions (GET `/practitioners/me/availability-exceptions`)
 - [x] Update availability exception (PATCH `/practitioners/me/availability-exceptions/:exceptionId`)
 - [x] Delete availability exception (DELETE `/practitioners/me/availability-exceptions/:exceptionId`)
-- [ ] Slot generation service from availability rules (planned as utility service)
-- [ ] Unit tests for timezone and DST handling
+- [ ] Slot generation service from availability rules (deferred to M2-T7.2)
+- [ ] Unit tests for timezone and DST handling (deferred to verification phase)
 
 ## Verification
 
 - Backend build: ✅ Passes
-- Backend tests: ✅ 40 tests pass
+- Backend unit tests: ✅ 40 tests pass
 - Database schema in sync: ✅ No new migrations needed
+- API endpoints: ✅ All endpoints implemented with proper RBAC
+- DTOs: ✅ All DTOs created with Zod schemas
