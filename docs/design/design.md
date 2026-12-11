@@ -47,6 +47,7 @@ From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast.
   --block-ink: #14202E;
   --on-ink: #FFFFFF;
   --on-ink-muted: #C9D3DE;
+  --ink-card: #1A2939; /* card surface on ink, verification glow cards (2026-12-11) */
   --brand-highlight: #2A7AD0; /* top of the raised button gradient only */
 }
 ```
@@ -154,7 +155,7 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 
 ## Glass
 
-`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content (wraps React Bits GlassSurface). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Frosted (CSS blur) by default. `refract` adds bent edges (SVG displacement); it re-runs every frame while anything on the page animates (hero with waves: 57 to 11 fps), so never use it over or near animation. Even when set, it is off on phones and under reduced motion. Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
+`frontend/src/components/glass/Glass.tsx` is the only way to put a glass background behind content. Plain CSS frosted glass (`.glass` in index.css: 12px backdrop blur, faint white tint, diagonal sheen, bright rim); no SVG refraction (React Bits GlassSurface removed 2026-12-11 for performance). Props: `tone` (`clear` for showcase cards, `frost` for panels that hold text), `radius` (`card`, `tile`, `block`, `pill`). Glass needs light behind it: on the hero, soft sky, aqua and lime glows (blurred discs) sit behind the cards. This is an exception to "no gradients", for the dark hero only (owner, 2026-12-10). Text on glass over ink follows the ink rules (white or --on-ink-muted).
 
 ## Motion
 
@@ -165,6 +166,7 @@ Flat. No gradients. Public pages: white page with big rounded colour blocks, 16p
 | Step rise | Each new question in one-at-a-time flows fades in and rises 8px | 220ms ease-out |
 | Notch slide | Header pill nav: active item rises into a blue raised (`.raised`) pill with white text and the bar opens a rounded notch around it; both slide to the clicked item | 380ms ease-out (cubic), rAF tween of the SVG path |
 | Pill fill | Hero topic tiles on hover and focus: a blue raised circle grows from the bottom centre of the white tile, the label rolls up and a white copy rolls in (after React Bits PillNav fill, owner 2026-12-10) | Grow 550ms cubic-bezier(0.22, 1, 0.36, 1), shrink 360ms cubic-bezier(0.4, 0, 0.2, 1) |
+| Edge glow | Verification cards and the hero glass cards (`GlowCard`, `surface="glass"` over Glass), React Bits BorderGlow): the card border and a soft sky glow light up on the side nearest the pointer; sweeps once round the card the first time it scrolls into view, so phones see it too; no sweep under reduced motion (owner, 2026-12-11) | Fade in 250ms ease-out, out 750ms; intro sweep about 4s |
 | Sliced waves | Hero background only, two ribbons above and below the heading; static under reduced motion, paused off screen, no pointer focus on phones | Continuous, speed 0.6 |
 | Tile drift | Hero topic tiles on phones (under 640px): one line drifting left forever, list drawn twice for a seamless loop, ends fade. Pauses on touch, hover and focus. A plain swipeable row under reduced motion | 40s per loop, linear |
 | Sheet drop | Mobile and tablet menu: an ink sheet drops from the top behind the header row, page dims, links rise in one by one (40ms apart), current page in a raised blue pill, Sign up and Log in at the bottom. Menu bars turn into an X | Open 420ms cubic-bezier(0.22, 1, 0.36, 1), close 280ms ease-in |
@@ -179,7 +181,7 @@ Everything stops under `prefers-reduced-motion`.
 - Hero (revised 2026-12-10 from the owner's sketch): one ink block (`--block-ink`) holding the header. Header: logo mark and wordmark, the notched pill nav, Log in, and "Need help now?". Under it, the Display heading and subtitle sit centred in the gap between two SlicedWaves ribbons coloured sky, aqua and lime. Below that, two cards: a wide sky card with "Find a practitioner" (Continue button) over the hero illustration, and a narrow aqua card with a phone showing an example private chat (drawn in code). Last, "What would you like to talk about?" with six white tiles and the "Or browse every practitioner" link. Built in `frontend/src/components/Hero.tsx`.
 - Section order (owner accepted inspiration guide 2, 2026-12-10): header; 1 hero (sky); 2 verification (mint); 3 meet some practitioners (white, only once real verified practitioners exist; decision on planning it now is open); 4 how it works (aqua); 5 who you can see (white); 6 privacy promise (lime); 7 pricing and refunds (aqua); 8 FAQ (white); 9 for practitioners (one white row); 10 closing (sky); footer. Crisis help, How we verify, How we rank, Pricing, For practitioners, Help and the policy pages are their own pages.
 - Section layouts: the drawings in [references/user/inspiration-guide-2.md](references/user/inspiration-guide-2.md) are the starting point. The owner will supply layout references per section during the build; those win over the drawings. Illustrations alternate sides block by block so the page zig-zags.
-- Signature section: Verification, the mint block straight after the hero: illustration left, heading, two short paragraphs, the three things shown on every profile with green ticks, and "See how we verify". On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.
+- Signature section: Verification, straight after the hero. Built 2026-12-11 from the owner's sketch on ink, not mint: heading and subtitle top left, then two `GlowCard`s on `--ink-card`. The wider left card holds the NAMMS line, the three things shown on every profile (icon tile in mint, rows split by thin lines) and "See how we verify". The narrower right card holds verification-dark and a one-line promise that every bookable licence is current. Built in `frontend/src/components/Verification.tsx`. On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.
 - Dashboard shell: client app uses a top bar on desktop and a bottom tab bar on mobile (Find, Sessions, Messages, Settings). Practitioner portal uses a left sidebar (Sessions, Availability, Profile, Earnings, Tests). Admin uses a dense left sidebar with tables.
 - One-at-a-time flows (preferences, booking, tests): single column, 560px wide, progress dots at the top, Back on the left and Continue on the right; on mobile the Continue button is full width at the bottom.
 
