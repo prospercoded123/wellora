@@ -5,9 +5,11 @@ import {
   UnauthorizedException,
   Inject,
 } from '@nestjs/common';
+import { AuditService } from '../audit/audit.service';
+import type { AuthSession } from '../auth/auth.service';
 import { and, desc, eq, inArray, isNotNull, not } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import type { databaseSchema } from '../database/database.schema';
 import { authSchema } from '../auth/auth.schema';
@@ -120,6 +122,7 @@ export class CatalogService {
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly notificationsService: NotificationsService,
+    private readonly auditService: AuditService,
     private readonly cacheService: CacheService,
     private readonly rankingService: RankingService,
     private readonly slotCalculator: AvailabilitySlotCalculatorService,
@@ -172,7 +175,7 @@ export class CatalogService {
     }
 
     const token = randomUUID();
-    const tokenHash = await this.hashToken(token);
+    const tokenHash = this.hashToken(token);
     const expiresAt = new Date(
       Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
     );
@@ -334,7 +337,7 @@ export class CatalogService {
 
     // Generate a new token for security
     const newToken = randomUUID();
-    const newTokenHash = await this.hashToken(newToken);
+    const newTokenHash = this.hashToken(newToken);
     const newExpiresAt = new Date(
       Date.now() + PRACTITIONER_INVITATION_EXPIRY_HOURS * 60 * 60 * 1000,
     );
@@ -369,7 +372,7 @@ export class CatalogService {
     profession: string;
     expiresAt: Date;
   } | null> {
-    const tokenHash = await this.hashToken(token);
+    const tokenHash = this.hashToken(token);
 
     const [invitation] = await this.db
       .select()
@@ -405,7 +408,7 @@ export class CatalogService {
     firebaseUid: string,
     token: string,
   ): Promise<{ practitionerId: string; email: string; profession: string }> {
-    const tokenHash = await this.hashToken(token);
+    const tokenHash = this.hashToken(token);
 
     // Find valid invitation first
     const [invitation] = await this.db
@@ -707,7 +710,7 @@ export class CatalogService {
   }
 
   async submitVerificationDecision(
-    reviewerId: string,
+    reviewer: AuthSession['user'],
     practitionerId: string,
     dto: VerificationDecisionDto,
   ): Promise<{ id: string; decision: string }> {
@@ -758,7 +761,7 @@ export class CatalogService {
         .values({
           id: randomUUID(),
           practitionerId,
-          reviewerId,
+          reviewerId: reviewer.id,
           checklistVersion: dto.checklistVersion,
           decision: dto.decision,
           reason: dto.reason,
@@ -812,6 +815,15 @@ export class CatalogService {
       });
     }
 
+    // Record audit log for the verification decision
+    await this.auditService.recordAdminAction(
+      reviewer,
+      `practitioner.${dto.decision}`,
+      'practitioner',
+      practitionerId,
+      result.id,
+    );
+
     return { id: result.id, decision: result.decision };
   }
 
@@ -849,9 +861,8 @@ export class CatalogService {
   /**
    * Hash a token for storage comparison (prevents timing attacks)
    */
-  private async hashToken(token: string): Promise<string> {
-    const crypto = await import('node:crypto');
-    return crypto.createHash('sha256').update(token).digest('hex');
+  private hashToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
   }
 
   // ========================================

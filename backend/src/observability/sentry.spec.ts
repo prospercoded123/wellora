@@ -4,7 +4,6 @@ import { scrubSentryEvent } from './sentry';
 
 describe('scrubSentryEvent', () => {
   it('keeps only the user ID and safe error diagnostics', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const event: Sentry.ErrorEvent = {
       type: undefined,
       user: {

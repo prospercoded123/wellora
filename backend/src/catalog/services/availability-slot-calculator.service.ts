@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { and, eq, gt, or } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import {
@@ -7,6 +7,7 @@ import {
   practitionerProfile,
 } from '../catalog.schema';
 import { booking } from '../../bookings/booking.schema';
+import { DRIZZLE_DATABASE } from '../../database/database.constants';
 import type { databaseSchema } from '../../database/database.schema';
 
 export type AvailabilityRuleRow = typeof availabilityRule.$inferSelect;
@@ -25,7 +26,10 @@ export type NextAvailableSlot = {
  */
 @Injectable()
 export class AvailabilitySlotCalculatorService {
-  constructor(private db: NodePgDatabase<typeof databaseSchema>) {}
+  constructor(
+    @Inject(DRIZZLE_DATABASE)
+    private db: NodePgDatabase<typeof databaseSchema>,
+  ) {}
 
   /**
    * Find the next available slot for a practitioner

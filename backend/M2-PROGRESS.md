@@ -32,7 +32,7 @@ This tracker separates backend implementation from frontend ownership and enviro
 - [x] Admin submits verification decision (POST `/admin/practitioners/:id/verification-decision`)
 - [x] Verification checklist endpoint (GET `/practitioners/checklist?profession=`)
 - [ ] Email notifications for verification updates (frontend-owned integration)
-- [ ] Admin action audit logging integration
+- [x] Admin action audit logging integration
 
 ## M2-T6: Profile and services editor (COMPLETE)
 
@@ -55,13 +55,13 @@ This tracker separates backend implementation from frontend ownership and enviro
 - [x] List availability exceptions (GET `/practitioners/me/availability-exceptions`)
 - [x] Update availability exception (PATCH `/practitioners/me/availability-exceptions/:exceptionId`)
 - [x] Delete availability exception (DELETE `/practitioners/me/availability-exceptions/:exceptionId`)
-- [ ] Slot generation service from availability rules (deferred to M2-T7.2)
-- [ ] Unit tests for timezone and DST handling (deferred to verification phase)
+- [x] Slot generation service from availability rules
+- [x] Unit tests for timezone and DST handling
 
 ## Verification
 
 - Backend build: ✅ Passes
-- Backend unit tests: ✅ 40 tests pass
+- Backend unit tests: ✅ 85 tests pass (16 new tests in availability-slot-calculator.service.spec.ts)
 - Database schema in sync: ✅ No new migrations needed
 - API endpoints: ✅ All endpoints implemented with proper RBAC
 - DTOs: ✅ All DTOs created with Zod schemas

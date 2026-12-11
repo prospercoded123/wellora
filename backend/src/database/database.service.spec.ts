@@ -5,9 +5,11 @@ import { DatabaseService } from './database.service';
 
 describe('DatabaseService', () => {
   it('checks the PostgreSQL connection with a lightweight query', async () => {
-    const query = jest.fn<(sql: string) => Promise<unknown>>().mockResolvedValue({
-      rows: [{ '?column?': 1 }],
-    });
+    const query = jest
+      .fn<(sql: string) => Promise<unknown>>()
+      .mockResolvedValue({
+        rows: [{ '?column?': 1 }],
+      });
     const service = new DatabaseService({ query } as unknown as Pool);
 
     await expect(service.checkConnection()).resolves.toBeUndefined();
@@ -16,7 +18,9 @@ describe('DatabaseService', () => {
 
   it('surfaces connection failures', async () => {
     const error = new Error('database unavailable');
-    const query = jest.fn<(sql: string) => Promise<unknown>>().mockRejectedValue(error);
+    const query = jest
+      .fn<(sql: string) => Promise<unknown>>()
+      .mockRejectedValue(error);
     const service = new DatabaseService({ query } as unknown as Pool);
     const loggerError = jest
       .spyOn(Logger.prototype, 'error')

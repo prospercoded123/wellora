@@ -19,6 +19,7 @@ describe('NotificationsService', () => {
         }),
       }),
     });
+
     updateWhere = jest.fn<() => unknown>().mockReturnValue({
       returning: jest.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
     });
@@ -46,7 +47,9 @@ describe('NotificationsService', () => {
   it('limits notification listing to the requested user', async () => {
     await service.listForUser('user-1');
 
-    const query = new PgDialect().sqlToQuery(listWhere.mock.calls[0][0] as unknown as SQL<unknown>);
+    const query = new PgDialect().sqlToQuery(
+      listWhere.mock.calls[0][0] as SQL<unknown>,
+    );
     expect(query.params).toContain('user-1');
   });
 
@@ -55,7 +58,9 @@ describe('NotificationsService', () => {
       'Not Found',
     );
 
-    const query = new PgDialect().sqlToQuery(updateWhere.mock.calls[0][0] as unknown as SQL<unknown>);
+    const query = new PgDialect().sqlToQuery(
+      updateWhere.mock.calls[0][0] as SQL<unknown>,
+    );
     expect(query.params).toEqual(['notification-2', 'user-1']);
   });
 });

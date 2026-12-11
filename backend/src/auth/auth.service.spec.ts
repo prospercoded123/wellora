@@ -18,12 +18,14 @@ describe('AuthService', () => {
   beforeEach(async () => {
     db = { select: jest.fn() };
     firebaseAdmin = {
-      verifyIdToken: jest.fn<() => Promise<DecodedIdToken>>().mockResolvedValue({
-        uid: 'firebase-user-1',
-        email: 'ada@example.com',
-        email_verified: false,
-        exp: Math.floor(Date.now() / 1000) + 3600,
-      } as DecodedIdToken),
+      verifyIdToken: jest
+        .fn<() => Promise<DecodedIdToken>>()
+        .mockResolvedValue({
+          uid: 'firebase-user-1',
+          email: 'ada@example.com',
+          email_verified: false,
+          exp: Math.floor(Date.now() / 1000) + 3600,
+        } as DecodedIdToken),
     };
     rateLimitService = {
       checkUser: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
@@ -64,21 +66,35 @@ describe('AuthService', () => {
   });
 
   it('refuses sessions after account deletion has been requested', async () => {
-    firebaseAdmin.verifyIdToken = jest.fn<() => Promise<DecodedIdToken>>().mockResolvedValue({
-      uid: 'firebase-user-1',
-      email: 'ada@example.com',
-      email_verified: true,
-      exp: Math.floor(Date.now() / 1000) + 3600,
-    } as DecodedIdToken);
-    const limit = jest.fn<() => Promise<Array<{id: string; firebaseUid: string; email: string; emailVerified: boolean; status: 'deletion_pending' | 'active'}>>>().mockResolvedValue([
-      {
-        id: 'profile-1',
-        firebaseUid: 'firebase-user-1',
+    firebaseAdmin.verifyIdToken = jest
+      .fn<() => Promise<DecodedIdToken>>()
+      .mockResolvedValue({
+        uid: 'firebase-user-1',
         email: 'ada@example.com',
-        emailVerified: true,
-        status: 'deletion_pending',
-      },
-    ]);
+        email_verified: true,
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      } as DecodedIdToken);
+    const limit = jest
+      .fn<
+        () => Promise<
+          Array<{
+            id: string;
+            firebaseUid: string;
+            email: string;
+            emailVerified: boolean;
+            status: 'deletion_pending' | 'active';
+          }>
+        >
+      >()
+      .mockResolvedValue([
+        {
+          id: 'profile-1',
+          firebaseUid: 'firebase-user-1',
+          email: 'ada@example.com',
+          emailVerified: true,
+          status: 'deletion_pending',
+        },
+      ]);
     db.select.mockReturnValue({
       from: jest.fn().mockReturnValue({
         where: jest.fn().mockReturnValue({ limit }),
