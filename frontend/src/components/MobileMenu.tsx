@@ -19,7 +19,18 @@ type MobileMenuProps = {
   onClose: () => void
 }
 
-export function MenuToggle({ open, controls, onClick }: { open: boolean; controls: string; onClick: () => void }) {
+export function MenuToggle({
+  open,
+  controls,
+  onClick,
+  onLight = false,
+}: {
+  open: boolean
+  controls: string
+  onClick: () => void
+  /** Ink bars for white surfaces (the quick bar). */
+  onLight?: boolean
+}) {
   return (
     <button
       type="button"
@@ -28,7 +39,7 @@ export function MenuToggle({ open, controls, onClick }: { open: boolean; control
       aria-controls={controls}
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-open={open || undefined}
-      className="menu-toggle relative grid size-11 place-items-center rounded-btn text-on-ink hover:bg-on-ink/10"
+      className={`menu-toggle relative grid size-11 place-items-center rounded-btn ${onLight ? 'text-ink hover:bg-ink/5' : 'text-on-ink hover:bg-on-ink/10'}`}
     >
       <span aria-hidden="true" className="menu-toggle-bar" />
       <span aria-hidden="true" className="menu-toggle-bar" />
