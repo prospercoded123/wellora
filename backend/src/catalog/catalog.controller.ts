@@ -28,6 +28,7 @@ import {
 } from './dto/practitioner-service.dto';
 import { UpdateContactDetailDto } from './dto/contact-detail.dto';
 import { BatchUpdateNotificationPreferencesDto } from './dto/notification-preference.dto';
+import { UpdateProfileDto } from './dto/profile.dto';
 import type { AuthSession } from '../auth/auth.service';
 import {
   CreateAvailabilityRuleDto,
@@ -104,6 +105,25 @@ export class CatalogController {
     @Body() dto: BatchUpdateNotificationPreferencesDto,
   ) {
     return this.catalogService.updateNotificationPreferences(user.id, dto);
+  }
+
+  // ========================================
+  // M3-T4: Client Profile
+  // ========================================
+
+  @Get('clients/me/profile')
+  @Roles('client')
+  async getClientProfile(@CurrentUser() user: { id: string; role: string }) {
+    return this.catalogService.getClientProfile(user.id);
+  }
+
+  @Patch('clients/me/profile')
+  @Roles('client')
+  async updateClientProfile(
+    @CurrentUser() user: { id: string; role: string },
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.catalogService.updateClientProfile(user.id, dto);
   }
 
   // ========================================

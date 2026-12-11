@@ -81,13 +81,106 @@ npm run db:migrate
 npm run db:studio
 ```
 
+## Available Endpoints
+
+### Authentication
+
+- `GET /v1/auth/session` - Returns the authenticated user's profile and role.
+
+### Client Profile Management
+
+- `GET /v1/auth/profile` - Retrieves the authenticated client's profile.
+- `PATCH /v1/auth/profile` - Updates the authenticated client's profile (bio, photo URL).
+- `PATCH /v1/auth/contact-detail` - Updates contact details (phone number).
+
+### Client Preferences
+
+- `GET /v1/auth/preferences` - Retrieves client's matching preferences.
+- `PATCH /v1/auth/preferences` - Updates client's matching preferences.
+
+### Practitioner Directory
+
+- `GET /v1/practitioners` - Search and filter practitioners (specialty, language, fee range, availability).
+
+### Notification Preferences
+
+- `GET /v1/auth/notification-preferences` - Retrieves user's notification preferences.
+- `PATCH /v1/auth/notification-preferences` - Updates notification preferences (batch update for email/in-app channels).
+
+### Notifications
+
+- `GET /v1/auth/notifications` - Lists user's in-app notifications (paginated).
+- `PATCH /v1/auth/notifications/:id/read` - Marks a notification as read.
+
+## Database Models
+
+### User Profile (`profiles`)
+- Basic user information (email, role, timestamps)
+- Role-based access (client, practitioner, admin)
+
+### Client Profile (`clientProfile`)
+- `bio` - Text biography
+- `photoUrl` - Profile image URL
+- `sessionLanguages` - Array of language codes the practitioner speaks
+
+### Practitioner Specialties (`specialties`)
+- Practitioner fields/areas of expertise
+
+### Notifications (`notifications`)
+- In-app notification records
+- Supports 13 notification types for bookings, payments, and system events
+
+### Notification Preferences (`notificationPreference`)
+- Per-user preference for each notification type and channel
+- Defaults to enabled when no preference exists
+
+## Notification Infrastructure
+
+The notification system supports the following types:
+
+| Type | When Used |
+|------|-----------|
+| `account_update` | Account changes (profile updates, deletion) |
+| `verification_update` | Email/phone verification status |
+| `invitation_sent` | Practitioner invitation emails |
+| `booking_update` | Session created, updated, or cancelled |
+| `booking_reminder` | 24-hour session reminder |
+| `payment_update` | Payment processed or failed |
+| `refund_update` | Refund status changes |
+| `recurring_payment_failed` | Subscription payment failure |
+| `new_message` | New message received |
+| `licence_expiry` | Practitioner license expiration |
+| `test_completion` | Test completed notification |
+| `review_prompt` | Request for practitioner review |
+
+Integration point: Call `notificationsService.send({userId, type, resourceType, resourceId})` from booking or payment workflows to dispatch notifications respecting user preferences.
+
 ## Tests
 
 See [TESTING.md](./TESTING.md) for focused, unit, end-to-end, watch-mode, and coverage commands.
-See [M1-PROGRESS.md](./M1-PROGRESS.md) for observability, web shell, and account-settings progress.
 
 ```bash
 npm test
 npm run test:e2e
 npm run test:cov
 ```
+
+See [M1-PROGRESS.md](./M1-PROGRESS.md) for observability, web shell, and account-settings progress.
+See [M3-PROGRESS.md](./M3-PROGRESS.md) for profile management, directory, and notifications progress.
+See [M4-PROGRESS.md](./M4-PROGRESS.md) for booking flow and upcoming features progress.
+
+---
+
+## Current Milestone: M4 - Booking Flow
+
+**Completed in M4:**
+- Session booking creation endpoint
+- Session management (list, cancel)
+- Booking conflict detection
+- Cancellation policy enforcement
+- Refund calculation for cancellations
+
+**Upcoming:**
+- Payment processing integration
+- Review/rating system
+- Messaging system

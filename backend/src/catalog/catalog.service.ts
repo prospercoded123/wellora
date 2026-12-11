@@ -37,6 +37,7 @@ import { UpdateClientPreferenceDto } from './dto/client-preference.dto';
 import { PractitionerFilterDto } from './dto/practitioner-filter.dto';
 import { UpdateContactDetailDto } from './dto/contact-detail.dto';
 import { BatchUpdateNotificationPreferencesDto } from './dto/notification-preference.dto';
+import type { UpdateProfileDto } from './dto/profile.dto';
 import { notificationSchema } from '../notifications/notification.schema';
 import { CacheService } from './services/cache.service';
 import { RankingService } from './services/ranking.service';
@@ -1709,6 +1710,67 @@ export class CatalogService {
         serviceIds: services.map((s) => s.serviceId),
       };
     });
+  }
+
+  // ========================================
+  // M3-T4: Client Profile
+  // ========================================
+
+  async getClientProfile(userId: string): Promise<{
+    bio: string | null;
+    photoUrl: string | null;
+    sessionLanguages: string[];
+  }> {
+    const profile = await this.getOrCreateClientProfile(userId);
+
+    return {
+      bio: profile.bio ?? null,
+      photoUrl: profile.photoUrl ?? null,
+      sessionLanguages: profile.sessionLanguages ?? [],
+    };
+  }
+
+  async updateClientProfile(
+    userId: string,
+    dto: UpdateProfileDto,
+  ): Promise<{
+    bio: string | null;
+    photoUrl: string | null;
+    sessionLanguages: string[];
+  }> {
+    // Verify user exists
+    const [user] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const profile = await this.getOrCreateClientProfile(userId);
+
+    const [updated] = await this.db
+      .update(clientProfile)
+      .set({
+        bio: dto.bio ?? null,
+        photoUrl: dto.photoUrl ?? null,
+        sessionLanguages: dto.sessionLanguages ?? [],
+        updatedAt: new Date(),
+      })
+      .where(eq(clientProfile.id, profile.id))
+      .returning();
+
+    if (!updated) {
+      throw new Error('Failed to update client profile');
+    }
+
+    return {
+      bio: updated.bio ?? null,
+      photoUrl: updated.photoUrl ?? null,
+      sessionLanguages: updated.sessionLanguages ?? [],
+    };
   }
 
   // ========================================

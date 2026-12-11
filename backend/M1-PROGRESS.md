@@ -39,7 +39,7 @@ This tracker separates backend implementation from frontend ownership and enviro
 
 ## M1-T11: Account settings and deletion
 
-- [ ] T11.1 Contact-detail settings and notification preferences are not implemented.
+- [x] T11.1 Contact-detail settings and notification preferences are implemented.
 - [x] T11.2 Authenticated client deletion-info and explicit confirmation endpoints; requests are blocked by registered booking/schedule blockers.
 - [ ] Booking and schedule workflows must register/clear blockers when those features are added.
 - [x] T11.3 Durable PostgreSQL deletion request processing removes current profile/auth/notification data and Firebase identity with retry handling.
