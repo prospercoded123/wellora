@@ -1,6 +1,7 @@
 import { CheckIcon, CircleNotchIcon, GlobeHemisphereEastIcon, LockSimpleIcon } from '@phosphor-icons/react'
 import DemoScene from '../demo/DemoScene'
 import { useDemo } from '../demo/useDemo'
+import type { SceneProps } from './types'
 import { samplePractitioners } from '@/data/samplePractitioners'
 import { naira } from '@/lib/format'
 import { jitter } from '@/lib/motion'
@@ -44,7 +45,7 @@ type State = {
 const start: State = { hoverDay: null, day: null, hoverTime: null, time: null, summary: false, reading: false, pay: 'idle' }
 const end: State = { ...start, day: 'thu', time: '4', summary: true, pay: 'done' }
 
-export default function BookScene({ active, className }: { active: boolean; className?: string }) {
+export default function BookScene({ active, className, onDone }: SceneProps) {
   const demo = useDemo(active, start, end, async ({ set, wait, signal, cursor }) => {
     await wait(600)
     await cursor.to('day-tue', signal)
@@ -72,7 +73,7 @@ export default function BookScene({ active, className }: { active: boolean; clas
     await wait(1400)
     set({ pay: 'done' })
     cursor.hide()
-  })
+  }, onDone)
   const { state } = demo
 
   return (

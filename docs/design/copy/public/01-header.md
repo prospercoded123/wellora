@@ -18,9 +18,10 @@ Navigation:
 - How it works
 - Pricing
 - For practitioners
-- Help
 
 Always visible: **Need help now?** (opens the crisis page)
+
+Help link removed from the nav (owner, 2026-12-11): Need help now? covers it in the header; Help and support stays in the footer.
 
 ### Buttons
 

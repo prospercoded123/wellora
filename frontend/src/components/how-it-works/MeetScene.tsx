@@ -2,6 +2,7 @@ import { ChatCircleDotsIcon, CircleNotchIcon, MicrophoneIcon, MicrophoneSlashIco
 import CallScreen from '../call/CallScreen'
 import DemoScene from '../demo/DemoScene'
 import { useDemo } from '../demo/useDemo'
+import type { SceneProps } from './types'
 import callPhoto from '@/assets/photos/practitioner-call.webp'
 import { jitter } from '@/lib/motion'
 
@@ -29,7 +30,7 @@ const end: State = { ...start, mic: true, join: 'live', seconds: 12 * 60 + 4, me
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 
-export default function MeetScene({ active, className }: { active: boolean; className?: string }) {
+export default function MeetScene({ active, className, onDone }: SceneProps) {
   const demo = useDemo(active, start, end, async ({ set, wait, signal, cursor }) => {
     await wait(600)
     await cursor.click('mic', signal)
@@ -46,7 +47,7 @@ export default function MeetScene({ active, className }: { active: boolean; clas
       await wait(1000)
       set({ seconds: s, speaking: s >= 2 && s <= 6, message: s >= 7 })
     }
-  })
+  }, onDone)
   const { state } = demo
 
   return (

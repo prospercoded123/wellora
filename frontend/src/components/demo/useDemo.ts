@@ -14,6 +14,7 @@ export function useDemo<S extends object>(
   start: S,
   end: S,
   script: (ctx: DemoContext<S>) => Promise<void>,
+  onDone?: () => void,
 ) {
   const cursor = useCursor()
   const [viewRef, seen] = useInViewOnce<HTMLDivElement>(0.6)
@@ -22,7 +23,7 @@ export function useDemo<S extends object>(
     ctx.signal.addEventListener('abort', cursor.hide, { once: true })
     cursor.place(0.82, 0.92)
     await script({ ...ctx, cursor })
-  })
+  }, onDone)
 
   return { state, cursor, viewRef }
 }

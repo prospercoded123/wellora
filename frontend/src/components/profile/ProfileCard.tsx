@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from 'rea
 /*
  * React Bits ProfileCard (temp/profile-card.txt), adapted for Wellora (2026-12-11):
  * no 3D tilt, parallax or phone-motion tilt (owner: drop the 3D effect); the foil and glare still
- * follow the pointer. Dark theme uses the ink tokens. Footer shows `status` (with an icon) and `tags` (no @handle),
+ * follow the pointer. Dark theme uses the ink tokens. Footer shows `status` (with an icon) over `tags` (no @handle),
  * and the action is a link with any icon.
  */
 
@@ -184,8 +184,9 @@ const INFO = 'absolute bottom-[18px] left-5 right-5 text-white';
 const NAME = 'm-0 text-[20px] font-medium leading-[1.25] text-[inherit]';
 const TITLE = 'mx-0 mb-0 mt-1 text-[14px] leading-[1.45] text-white/78';
 const TILE_RIM = `${LAYER} [box-shadow:inset_0_0_0_1px_var(--pc-tile-edge),inset_0_1px_0_var(--pc-tile-highlight)]`;
-// Footer: status and action on one row, tags on a full-width row under them.
-const FOOTER = 'flex min-w-0 flex-col gap-2.5 px-5 pb-3 pt-1.5';
+// Footer: status with the tags under it on the left; the action on the right, level with the bottom row.
+const FOOTER = 'flex min-w-0 items-end gap-3 px-5 pb-3 pt-1.5';
+const FOOTER_INFO = 'flex min-w-0 flex-1 flex-col gap-2.5';
 const FOOTER_ROW = 'flex min-w-0 items-center gap-3';
 const AVATAR =
   "relative h-9 w-9 flex-none overflow-hidden rounded-full [background:var(--pc-tile)] after:absolute after:inset-0 after:rounded-[inherit] after:content-[''] after:[box-shadow:inset_0_0_0_1px_var(--pc-tile-edge)]";
@@ -438,31 +439,33 @@ const ProfileCard = ({
 
         {showUserInfo && (
           <div className={FOOTER}>
-            <div className={FOOTER_ROW}>
-              {miniAvatarUrl && (
-                <span className={AVATAR}>
-                  <img className={AVATAR_IMAGE} src={miniAvatarUrl} alt="" loading="lazy" draggable={false} />
+            <div className={FOOTER_INFO}>
+              <div className={FOOTER_ROW}>
+                {miniAvatarUrl && (
+                  <span className={AVATAR}>
+                    <img className={AVATAR_IMAGE} src={miniAvatarUrl} alt="" loading="lazy" draggable={false} />
+                  </span>
+                )}
+                <span className={STATUS}>
+                  {status && statusIcon}
+                  {status}
                 </span>
-              )}
-              <span className={STATUS}>
-                {status && statusIcon}
-                {status}
-              </span>
-              {contactText && contactHref && (
-                <a href={contactHref} className={CONTACT} aria-label={name ? `${contactText}, ${name}` : contactText}>
-                  {contactText}
-                  {contactIcon}
-                </a>
+              </div>
+              {tags && tags.length > 0 && (
+                <ul className={TAGS} aria-label={tagsLabel}>
+                  {tags.map(tag => (
+                    <li key={tag} className={TAG}>
+                      {tag}
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
-            {tags && tags.length > 0 && (
-              <ul className={TAGS} aria-label={tagsLabel}>
-                {tags.map(tag => (
-                  <li key={tag} className={TAG}>
-                    {tag}
-                  </li>
-                ))}
-              </ul>
+            {contactText && contactHref && (
+              <a href={contactHref} className={CONTACT} aria-label={name ? `${contactText}, ${name}` : contactText}>
+                {contactText}
+                {contactIcon}
+              </a>
             )}
           </div>
         )}

@@ -1,10 +1,21 @@
-import { Children, Fragment, isValidElement, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import {
+  Children,
+  Fragment,
+  isValidElement,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type Ref,
+} from 'react'
 
 /*
  * ScrollStack (adapted from React Bits ScrollStack). Named effect: Stack scroll.
  * Cards pin one below the other as the page scrolls; each covered card shrinks and dims a little.
  * Changes from the original: page scroll only, no wheel smoothing or snapping (the page scrolls
- * as normal), and it reports which card is on top. Under reduced motion the cards don't pin:
+ * as normal), it reports which card is on top, and `ref.scrollToItem(i)` glides the page until
+ * card i lands on the stack. Under reduced motion the cards don't pin:
  * they sit in a plain column.
  */
 
@@ -33,9 +44,15 @@ export interface ScrollStackProps {
   holdDistance?: number
   /** Called with the index of the card on top whenever it changes. */
   onActiveChange?: (index: number) => void
+  ref?: Ref<ScrollStackHandle>
 }
 
-type StackSettings = Required<Omit<ScrollStackProps, 'children' | 'className' | 'onActiveChange'>> &
+export interface ScrollStackHandle {
+  /** Smoothly scroll the page until card `index` sits on the stack. */
+  scrollToItem: (index: number) => void
+}
+
+type StackSettings = Required<Omit<ScrollStackProps, 'children' | 'className' | 'onActiveChange' | 'ref'>> &
   Pick<ScrollStackProps, 'onActiveChange'>
 
 const resolveOffset = (value: number | string, size: number) => {
@@ -68,12 +85,29 @@ const ScrollStack = ({
   dimAmount = 0.2,
   holdDistance = 200,
   onActiveChange,
+  ref,
 }: ScrollStackProps) => {
   const innerRef = useRef<HTMLDivElement>(null)
   const endRef = useRef<HTMLDivElement>(null)
   const settingsRef = useRef<StackSettings | null>(null)
   const scheduleRef = useRef<(() => void) | null>(null)
   const items = Children.toArray(children)
+
+  useImperativeHandle(ref, () => ({
+    scrollToItem(index) {
+      const inner = innerRef.current
+      const settings = settingsRef.current
+      const slot = inner?.querySelectorAll<HTMLElement>('[data-stack-slot]')[index]
+      if (!slot || !settings) return
+      // Where the card sits in the flow, measured with pinning off for one synchronous read.
+      slot.style.position = 'static'
+      const flowTop = slot.getBoundingClientRect().top + window.scrollY
+      slot.style.position = ''
+      const pin = resolveOffset(settings.stackPosition, window.innerHeight) + index * settings.itemStackDistance
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: flowTop - pin, behavior: reduce ? 'auto' : 'smooth' })
+    },
+  }))
 
   useLayoutEffect(() => {
     settingsRef.current = {
