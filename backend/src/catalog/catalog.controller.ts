@@ -26,6 +26,10 @@ import {
   UpdatePractitionerServiceDto,
   LinkSpecialtyDto,
 } from './dto/practitioner-service.dto';
+import { UpdateContactDetailDto } from './dto/contact-detail.dto';
+import {
+  BatchUpdateNotificationPreferencesDto,
+} from './dto/notification-preference.dto';
 import type { AuthSession } from '../auth/auth.service';
 import {
   CreateAvailabilityRuleDto,

@@ -4,7 +4,13 @@ Updated: 12 December 2026
 
 ## M3 status
 
-**M3-T2 is complete. M3-T3 is complete.**
+**M3-T1, M3-T2, M3-T3, and M3-T11.1 are complete.**
+
+## M3-T1: Contact-detail settings
+
+- [x] UpdateContactDetailDto with phone number validation
+- [x] `updateContactDetail(userId, dto)` service method
+- [x] PATCH `/clients/me/contact-detail` endpoint
 
 ## M3-T2: Guided preferences questionnaire
 
@@ -39,3 +45,11 @@ Updated: 12 December 2026
 **Caching:**
 - Results cached for 60 seconds using Redis
 - Cache key includes all filter parameters
+
+## M3-T11.1: Notification preferences
+
+- [x] BatchUpdateNotificationPreferencesDto with type and channel validation
+- [x] `getNotificationPreferences(userId)` service method
+- [x] `updateNotificationPreferences(userId, dto)` service method
+- [x] GET `/clients/me/notification-preferences` endpoint
+- [x] PATCH `/clients/me/notification-preferences` endpoint

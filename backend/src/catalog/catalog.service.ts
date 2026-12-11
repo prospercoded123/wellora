@@ -35,6 +35,9 @@ import {
 } from './dto/availability.dto';
 import { UpdateClientPreferenceDto } from './dto/client-preference.dto';
 import { PractitionerFilterDto } from './dto/practitioner-filter.dto';
+import { UpdateContactDetailDto } from './dto/contact-detail.dto';
+import { BatchUpdateNotificationPreferencesDto } from './dto/notification-preference.dto';
+import { notificationSchema } from '../notifications/notification.schema';
 import { CacheService } from './services/cache.service';
 import { RankingService } from './services/ranking.service';
 import { AvailabilitySlotCalculatorService } from './services/availability-slot-calculator.service';
@@ -70,6 +73,9 @@ export const {
   recurringScheduleEvent,
   paymentMethod,
 } = bookingSchema;
+
+// Re-export notification schema
+export const { notificationPreference, notification } = notificationSchema;
 
 const PRACTITIONER_INVITATION_EXPIRY_HOURS = 72;
 
@@ -2115,5 +2121,143 @@ export class CatalogService {
 
   async invalidatePractitionerCache(): Promise<void> {
     await this.cacheService.delPattern('wellora:catalog:practitioners:*');
+  }
+
+  // ========================================
+  // M3-T1: Contact Detail Settings
+  // ========================================
+
+  async updateContactDetail(
+    userId: string,
+    dto: UpdateContactDetailDto,
+  ): Promise<{ contactPhone: string | null }> {
+    // Verify user exists
+    const [user] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Get or create client profile
+    const profile = await this.getOrCreateClientProfile(userId);
+
+    const [updated] = await this.db
+      .update(clientProfile)
+      .set({
+        contactPhone: dto.contactPhone ?? null,
+        updatedAt: new Date(),
+      })
+      .where(eq(clientProfile.id, profile.id))
+      .returning();
+
+    if (!updated) {
+      throw new Error('Failed to update contact detail');
+    }
+
+    return { contactPhone: updated.contactPhone };
+  }
+
+  // ========================================
+  // M3-T11.1: Notification Preferences
+  // ========================================
+
+  async getNotificationPreferences(userId: string): Promise<
+    Array<{
+      type: string;
+      channel: string;
+      enabled: boolean;
+    }>
+  > {
+    // Verify user exists
+    const [user] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const preferences = await this.db
+      .select()
+      .from(notificationPreference)
+      .where(eq(notificationPreference.userId, userId))
+      .orderBy(notificationPreference.type, notificationPreference.channel);
+
+    return preferences.map((pref) => ({
+      type: pref.type,
+      channel: pref.channel,
+      enabled: pref.enabled,
+    }));
+  }
+
+  async updateNotificationPreferences(
+    userId: string,
+    dto: BatchUpdateNotificationPreferencesDto,
+  ): Promise<
+    Array<{
+      type: string;
+      channel: string;
+      enabled: boolean;
+    }>
+  > {
+    // Verify user exists
+    const [user] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Use transaction for atomic update
+    await this.db.transaction(async (tx) => {
+      for (const pref of dto.preferences) {
+        const [existing] = await tx
+          .select()
+          .from(notificationPreference)
+          .where(
+            and(
+              eq(notificationPreference.userId, userId),
+              eq(notificationPreference.type, pref.type),
+              eq(notificationPreference.channel, pref.channel),
+            ),
+          )
+          .limit(1);
+
+        if (existing) {
+          await tx
+            .update(notificationPreference)
+            .set({
+              enabled: pref.enabled,
+              updatedAt: new Date(),
+            })
+            .where(
+              and(
+                eq(notificationPreference.userId, userId),
+                eq(notificationPreference.type, pref.type),
+                eq(notificationPreference.channel, pref.channel),
+              ),
+            );
+        } else {
+          await tx.insert(notificationPreference).values({
+            id: randomUUID(),
+            userId,
+            type: pref.type,
+            channel: pref.channel,
+            enabled: pref.enabled,
+          });
+        }
+      }
+    });
+
+    return this.getNotificationPreferences(userId);
   }
 }
