@@ -139,6 +139,17 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* The tile turns blue itself once the circle has covered it, so no white fringe shows at the
+     rounded edges. Snaps back to white straight away when the circle starts to shrink. */
+  background-color: var(--on-ink);
+  transition: background-color 0s;
+}
+.pill-fill:hover,
+.pill-fill:focus-visible {
+  background-image: none;
+  background-color: var(--brand);
+  box-shadow: var(--raised-highlight), var(--raised-shadow);
+  transition: background-color 0s linear 420ms;
 }
 .pill-fill::before {
   content: "";
@@ -418,4 +429,9 @@
   .timeline-stop { opacity: 1; }
   .is-drawn .timeline-line,
   .is-drawn .timeline-stop { animation: none; }
+}
+
+/* In-page links (nav, footer) glide to their section, unless the reader prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }

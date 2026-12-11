@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react'
 import wordmark from '@/assets/logo/wordmark-white-large.webp'
 import { ROUTES } from '@/lib/routes'
+import { SECTIONS, sectionHref } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/11-footer.md
 
@@ -19,16 +20,16 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Explore',
     links: [
-      { label: 'How it works', href: '#how-it-works' },
-      { label: 'Verification', href: '#verification' },
-      { label: 'Pricing', href: '#pricing' },
-      { label: 'For practitioners', href: '#for-practitioners' },
+      { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
+      { label: 'Verification', href: sectionHref(SECTIONS.verification) },
+      { label: 'Pricing', href: sectionHref(SECTIONS.pricing) },
+      { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
     ],
   },
   {
     title: 'Support',
     links: [
-      { label: 'Help and support', href: '#help' },
+      { label: 'Help and support', href: sectionHref(SECTIONS.faq) },
       { label: 'Crisis help', href: '#crisis' },
     ],
   },
@@ -110,11 +111,11 @@ export default function Footer({ base = '' }: { base?: string }) {
 
         {/* Wordmark, copyright */}
         <div className="mt-16 flex flex-col gap-8 border-t border-on-ink-line pt-10 md:mt-24 md:flex-row md:items-end md:justify-between">
-          <a href={resolve('#top')} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
+          <a href={resolve(sectionHref(SECTIONS.top))} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
             <img src={wordmark} alt="" width={1123} height={241} loading="lazy" className="w-full" />
           </a>
           <div className="flex flex-col items-start gap-3 md:items-end">
-            <a href={resolve('#top')} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
+            <a href={resolve(sectionHref(SECTIONS.top))} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
               Back to top
               <ArrowUpIcon size={14} weight="bold" aria-hidden className="transition-transform duration-[180ms] ease-out group-hover:-translate-y-0.5" />
             </a>

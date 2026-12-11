@@ -3,6 +3,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from './RaisedButton'
 import { ROUTES } from '@/lib/routes'
 import { useInViewOnce } from '@/lib/useInViewOnce'
+import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/06-pricing.md
 
@@ -146,7 +147,7 @@ export default function Pricing() {
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.4)
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id={SECTIONS.pricing} aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[640px]">

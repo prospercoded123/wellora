@@ -10,10 +10,11 @@ import TopicTiles from './TopicTiles'
 import heroIllustration from '@/assets/illustrations/hero-dark.webp'
 import practitionerPhoto from '@/assets/photos/practitioner-call.webp'
 import videoIllustration from '@/assets/illustrations/video-session-dark.webp'
+import { SECTIONS } from '@/lib/sections'
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-ink px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
+    <section id={SECTIONS.top} className="relative overflow-hidden bg-ink px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
       {/* Named effect: Sliced waves. Two ribbons of light run above and below the heading. */}
       <div className="pointer-events-none absolute inset-x-0 top-[80px] h-[560px] md:top-[102px] md:h-[600px]" aria-hidden="true">
         <BrandWaves />

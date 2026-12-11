@@ -3,20 +3,22 @@ import { PhoneIcon } from '@phosphor-icons/react'
 import NotchNav, { type NavItem } from './NotchNav'
 import MobileMenu, { MenuToggle } from './MobileMenu'
 import wordmark from '@/assets/logo/wordmark-white.png'
+import { SECTIONS, sectionHref } from '@/lib/sections'
 
 // Labels from docs/design/copy/public/01-header.md
+// No directory page yet: "Find a practitioner" goes to Meet some practitioners; "Help" goes to the FAQ.
 const items: NavItem[] = [
-  { label: 'Home', href: '#top' },
-  { label: 'Find a practitioner', href: '#find' },
-  { label: 'How it works', href: '#how-it-works' },
-  { label: 'Pricing', href: '#pricing' },
-  { label: 'For practitioners', href: '#for-practitioners' },
-  { label: 'Help', href: '#help' },
+  { label: 'Home', href: sectionHref(SECTIONS.top) },
+  { label: 'Find a practitioner', href: sectionHref(SECTIONS.practitioners) },
+  { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
+  { label: 'Pricing', href: sectionHref(SECTIONS.pricing) },
+  { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
+  { label: 'Help', href: sectionHref(SECTIONS.faq) },
 ]
 
 function Logo({ base }: { base: string }) {
   return (
-    <a href={`${base}#top`} className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
+    <a href={`${base}${sectionHref(SECTIONS.top)}`} className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
       <img src={wordmark} alt="" className="h-[26px] w-auto" width={326} height={72} />
     </a>
   )

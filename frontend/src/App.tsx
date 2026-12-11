@@ -1,6 +1,7 @@
 import ClosingCta from '@/components/ClosingCta'
 import Faq from '@/components/faq/Faq'
 import Footer from '@/components/Footer'
+import ForPractitioners from '@/components/ForPractitioners'
 import Hero from '@/components/Hero'
 import HowItWorks from '@/components/how-it-works/HowItWorks'
 import MeetPractitioners from '@/components/MeetPractitioners'
@@ -31,6 +32,7 @@ export default function App() {
         <WhoYouCanSee />
         <Pricing />
         <Faq />
+        <ForPractitioners />
         <ClosingCta />
       </main>
       <Footer />
