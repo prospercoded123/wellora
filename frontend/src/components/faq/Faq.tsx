@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRightIcon, ChatCircleTextIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import FaqList from './FaqList'
 import GlowCard from '../glow/GlowCard'
 import RaisedButton from '../RaisedButton'
@@ -61,10 +61,7 @@ export default function Faq() {
 function HelpCard({ help }: { help: FaqGroup['help'] }) {
   return (
     <div className="flex flex-col p-6 md:p-8">
-      <span className="grid size-11 place-items-center rounded-input bg-aqua/10 text-aqua">
-        <ChatCircleTextIcon size={22} aria-hidden />
-      </span>
-      <h3 className="mt-5 text-h3 font-normal text-on-ink">{help.title}</h3>
+      <h3 className="text-h3 font-normal text-on-ink">{help.title}</h3>
       <p className="mt-2 max-w-[380px] text-body text-on-ink-muted">{help.body}</p>
       <RaisedButton href={help.href} className="mt-6 self-start" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
         {help.action}

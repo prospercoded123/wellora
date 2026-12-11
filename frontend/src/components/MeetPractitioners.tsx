@@ -37,7 +37,11 @@ function useRowPosition(count: number) {
 
   const scrollToCard = (i: number) => {
     const card = rowRef.current?.children[i] as HTMLElement | undefined
-    card?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' })
+    card?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'start',
+    })
   }
 
   return { rowRef, index, atEnd, stops, scrollToCard }
@@ -48,14 +52,43 @@ export default function MeetPractitioners() {
   const arrow = <ArrowRightIcon size={16} weight="bold" aria-hidden />
   const verifiedIcon = <IdentificationCardIcon size={16} weight="fill" className="text-mint" aria-hidden />
 
+  // One dash per scroll stop; the current one is long. Top right on desktop, under the row on phones.
+  const dashes = (
+    <div className="flex items-center gap-1">
+      {samplePractitioners.slice(0, stops).map((p, i) => (
+        <button
+          key={p.name}
+          type="button"
+          onClick={() => scrollToCard(i)}
+          aria-label={`Show ${p.name}`}
+          aria-current={i === index}
+          className="group py-3"
+        >
+          <span
+            className={`block h-1 rounded-btn transition-all duration-300 ease-out ${
+              i === index ? 'w-8 bg-on-ink' : 'w-4 bg-on-ink-line group-hover:bg-on-ink-muted'
+            }`}
+          />
+        </button>
+      ))}
+    </div>
+  )
+
   return (
-    <section id="practitioners" aria-labelledby="practitioners-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section
+      id="practitioners"
+      aria-labelledby="practitioners-title"
+      className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24"
+    >
       <div className="mx-auto max-w-[1180px]">
-        <div className="max-w-[620px]">
-          <h2 id="practitioners-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
-            Meet some of our practitioners
-          </h2>
-          <p className="mt-3 text-body text-on-ink-muted">Every one of them is verified.</p>
+        <div className="flex items-end justify-between gap-6">
+          <div className="max-w-[620px]">
+            <h2 id="practitioners-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+              Meet some of our practitioners
+            </h2>
+            <p className="mt-3 text-body text-on-ink-muted">Every one of them is verified.</p>
+          </div>
+          <div className="hidden shrink-0 md:block">{dashes}</div>
         </div>
 
         <ul
@@ -63,7 +96,10 @@ export default function MeetPractitioners() {
           className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:mt-12 md:scroll-px-0 md:gap-6 md:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {samplePractitioners.map(p => (
-            <li key={p.name} className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]">
+            <li
+              key={p.name}
+              className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-20px)/2)] lg:w-[calc((100%-48px)/3)]"
+            >
               <ProfileCard
                 avatarUrl={p.photo}
                 name={p.name}
@@ -83,27 +119,9 @@ export default function MeetPractitioners() {
           ))}
         </ul>
 
-        {/* Controls under the row: position dashes left, More right */}
-        <div className="mt-8 flex items-center justify-between gap-6">
-          {/* One dash per scroll stop; the current one is long */}
-          <div className="flex items-center gap-1">
-            {samplePractitioners.slice(0, stops).map((p, i) => (
-              <button
-                key={p.name}
-                type="button"
-                onClick={() => scrollToCard(i)}
-                aria-label={`Show ${p.name}`}
-                aria-current={i === index}
-                className="group py-3"
-              >
-                <span
-                  className={`block h-1 rounded-btn transition-all duration-300 ease-out ${
-                    i === index ? 'w-8 bg-on-ink' : 'w-4 bg-on-ink-line group-hover:bg-on-ink-muted'
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
+        {/* Controls under the row: dashes left on phones, More right */}
+        <div className="mt-8 flex items-center justify-between gap-6 md:justify-end">
+          <div className="md:hidden">{dashes}</div>
 
           {/* More steps the row on; at the end it becomes See all and opens the directory */}
           {atEnd ? (
