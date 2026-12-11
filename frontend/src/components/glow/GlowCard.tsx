@@ -15,7 +15,11 @@ const MESH = ['var(--block-sky)', 'var(--block-aqua)', 'var(--block-lime)']
 
 // "ink": an opaque --ink-card surface. "glass": see-through, for wrapping a <Glass> panel.
 type Surface = 'ink' | 'glass'
-const surfaces: Record<Surface, string> = { ink: 'var(--ink-card)', glass: 'transparent' }
+// fill: strength of the colour wash inside the lit edge. On glass nothing solid softens it, so it runs lower.
+const surfaces: Record<Surface, { background: string; fill: number }> = {
+  ink: { background: 'var(--ink-card)', fill: 0.5 },
+  glass: { background: 'transparent', fill: 0.15 },
+}
 
 type GlowCardProps = {
   children: ReactNode
@@ -30,7 +34,8 @@ export default function GlowCard({ children, className = '', surface = 'ink' }: 
     <div ref={ref} className={className}>
       <BorderGlow
         className="h-full"
-        backgroundColor={surfaces[surface]}
+        backgroundColor={surfaces[surface].background}
+        fillOpacity={surfaces[surface].fill}
         borderRadius={20}
         glowColor={SKY_HSL}
         colors={MESH}
