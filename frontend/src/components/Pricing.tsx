@@ -3,6 +3,7 @@ import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from './RaisedButton'
 import { ROUTES } from '@/lib/routes'
 import { useInViewOnce } from '@/lib/useInViewOnce'
+import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/06-pricing.md
 
@@ -16,27 +17,27 @@ const plans: Plan[] = [
     id: 'single',
     label: 'One session',
     stops: [
-      { when: 'You book', text: 'Pick a time. You see the total in naira before you pay.' },
-      { when: 'You pay', text: 'The price you see is the total you pay.' },
-      { when: '24 hours before', text: 'The last point to cancel for a full refund.' },
-      { when: 'Your session', text: 'Meet on video at the time you booked.' },
+      { when: 'You book', text: 'Pick a person and a time.' },
+      { when: 'You pay', text: 'Pay to lock in your spot.' },
+      { when: '24 hours before', text: 'Last chance to cancel and get your money back.' },
+      { when: 'Your session', text: 'Join the video call.' },
     ],
     segments: [
       { tone: 'quiet' },
-      { tone: 'open', label: 'Cancel: full refund' },
-      { tone: 'closed', label: 'Cancel: no refund' },
+      { tone: 'open', label: 'Cancel: money back' },
+      { tone: 'closed', label: 'Cancel: no money back' },
     ],
   },
   {
     id: 'regular',
-    label: 'Regular sessions',
+    label: 'Weekly',
     stops: [
-      { when: 'You agree', text: "You see the monthly amount and the date before you agree." },
-      { when: '3 days before', text: 'We charge your saved card for the month.' },
-      { when: 'First session', text: 'Your first session of the month.' },
-      { when: 'Every week', text: 'The same practitioner, no rebooking.' },
+      { when: 'You agree', text: 'See the monthly cost first, then say yes.' },
+      { when: '3 days before', text: "We take the month's payment from your card." },
+      { when: 'First session', text: 'Your month of sessions starts.' },
+      { when: 'Every week', text: 'Same time, same person. No need to book again.' },
     ],
-    segments: [{ tone: 'quiet' }, { tone: 'open', label: 'Charged monthly' }, { tone: 'open' }],
+    segments: [{ tone: 'quiet' }, { tone: 'open', label: 'Paid once a month' }, { tone: 'open' }],
   },
 ]
 
@@ -146,15 +147,15 @@ export default function Pricing() {
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.4)
 
   return (
-    <section id="pricing" aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id={SECTIONS.pricing} aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[640px]">
             <h2 id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
-              Prices you can see before you book
+              See the price before you book
             </h2>
             <p className="mt-3 text-body text-on-ink-muted">
-              Each practitioner sets their own rate. You'll see the total in naira before you pay.
+              Each practitioner sets their own price. You see the full cost before you pay.
             </p>
           </div>
 
@@ -194,17 +195,17 @@ export default function Pricing() {
 
         <div className="mt-12 flex flex-col gap-6 border-t border-on-ink-line pt-8 md:mt-16 lg:flex-row lg:items-center lg:justify-between">
           <p className="max-w-[56ch] text-small text-on-ink-muted">
-            Practitioner didn't show, or a technical fault ended your session? You get a full refund or a free rebooking.
+            Practitioner didn't show up, or the call broke? You get your money back or a free new session.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
-              See practitioner rates
+              See prices
             </RaisedButton>
             <a
               href={ROUTES.refunds}
               className="inline-flex h-12 items-center rounded-btn border border-on-ink-line px-5 text-[15px] font-medium text-on-ink transition-colors duration-200 hover:border-on-ink-muted"
             >
-              Read the full refund policy
+              Read the refund policy
             </a>
           </div>
         </div>

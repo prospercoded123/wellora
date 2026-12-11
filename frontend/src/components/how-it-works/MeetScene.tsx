@@ -1,4 +1,4 @@
-import { ChatCircleDotsIcon, MicrophoneIcon, MicrophoneSlashIcon, VideoCameraSlashIcon } from '@phosphor-icons/react'
+import { ChatCircleDotsIcon, CircleNotchIcon, MicrophoneIcon, MicrophoneSlashIcon, VideoCameraSlashIcon } from '@phosphor-icons/react'
 import CallScreen from '../call/CallScreen'
 import DemoScene from '../demo/DemoScene'
 import { useDemo } from '../demo/useDemo'
@@ -99,11 +99,12 @@ export default function MeetScene({ active, className }: { active: boolean; clas
           </div>
           <span
             data-cursor="join"
-            className={`raised flex h-10 items-center rounded-btn px-5 text-[13px] font-medium text-brand-foreground transition-[filter] duration-100 ${
+            className={`flex h-10 items-center gap-1.5 rounded-btn bg-brand px-5 text-[13px] font-medium text-brand-foreground transition-[filter] duration-100 ${
               state.pressed ? 'brightness-90' : ''
             }`}
           >
-            Join session
+            {state.join === 'connecting' && <CircleNotchIcon size={15} className="animate-spin" />}
+            {state.join === 'connecting' ? 'Joining' : 'Join session'}
           </span>
         </div>
       )}

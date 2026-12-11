@@ -1,4 +1,7 @@
+import ClosingCta from '@/components/ClosingCta'
 import Faq from '@/components/faq/Faq'
+import Footer from '@/components/Footer'
+import ForPractitioners from '@/components/ForPractitioners'
 import Hero from '@/components/Hero'
 import HowItWorks from '@/components/how-it-works/HowItWorks'
 import MeetPractitioners from '@/components/MeetPractitioners'
@@ -20,14 +23,19 @@ export default function App() {
   if (policy) return <PolicyPage policy={policy} />
 
   return (
-    <main>
-      <Hero />
-      <Verification />
-      <MeetPractitioners />
-      <HowItWorks />
-      <WhoYouCanSee />
-      <Pricing />
-      <Faq />
-    </main>
+    <>
+      <main>
+        <Hero />
+        <Verification />
+        <MeetPractitioners />
+        <HowItWorks />
+        <WhoYouCanSee />
+        <Pricing />
+        <Faq />
+        <ForPractitioners />
+        <ClosingCta />
+      </main>
+      <Footer />
+    </>
   )
 }

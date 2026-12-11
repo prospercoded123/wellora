@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { ArrowRightIcon, CheckCircleIcon, InfoIcon, MinusCircleIcon } from '@phosphor-icons/react'
+import Footer from '../Footer'
 import Header from '../Header'
 import RaisedButton from '../RaisedButton'
 import type { Policy, PolicyBlock } from '@/data/policies/types'
@@ -170,6 +171,7 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
           </div>
         </div>
       </main>
+      <Footer base={ROUTES.home} />
     </div>
   )
 }

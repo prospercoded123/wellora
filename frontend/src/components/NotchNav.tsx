@@ -165,10 +165,7 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
                 }}
                 href={item.href}
                 aria-current={i === active ? 'page' : undefined}
-                onClick={e => {
-                  if (item.href.startsWith('#')) e.preventDefault()
-                  select(i)
-                }}
+                onClick={() => select(i)}
                 className={[
                   'flex items-center self-center whitespace-nowrap rounded-full px-3 text-[15px] font-medium min-[1150px]:px-4',
                   'transition-[transform,color] duration-[380ms] ease-out',

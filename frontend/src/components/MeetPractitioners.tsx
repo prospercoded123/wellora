@@ -3,6 +3,7 @@ import { ArrowRightIcon, IdentificationCardIcon } from '@phosphor-icons/react'
 import ProfileCard from './profile/ProfileCard'
 import RaisedButton from './RaisedButton'
 import { samplePractitioners } from '@/data/samplePractitioners'
+import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/14-meet-practitioners.md
 
@@ -76,7 +77,7 @@ export default function MeetPractitioners() {
 
   return (
     <section
-      id="practitioners"
+      id={SECTIONS.practitioners}
       aria-labelledby="practitioners-title"
       className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24"
     >

@@ -103,7 +103,8 @@
  */
 :root {
   --raised-fill: linear-gradient(180deg, var(--brand-highlight) -40%, var(--brand) 60%);
-  --raised-fill-light: linear-gradient(180deg, var(--on-ink) 0%, var(--muted) 100%);
+  /* White mirrors the blue: lit top, shading toward a cool grey-blue tint at the bottom. */
+  --raised-fill-light: linear-gradient(180deg, var(--on-ink) 10%, var(--on-ink-muted) 115%);
   --raised-highlight: inset 0 1px 0 rgb(255 255 255 / 0.22);
   --raised-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
 }
@@ -113,7 +114,7 @@
 }
 .raised-light {
   background: var(--raised-fill-light);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), var(--raised-shadow);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(20 32 46 / 0.18), var(--raised-shadow);
 }
 
 /* Raised button: blue pill for actions. */
@@ -138,6 +139,17 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* The tile turns blue itself once the circle has covered it, so no white fringe shows at the
+     rounded edges. Snaps back to white straight away when the circle starts to shrink. */
+  background-color: var(--on-ink);
+  transition: background-color 0s;
+}
+.pill-fill:hover,
+.pill-fill:focus-visible {
+  background-image: none;
+  background-color: var(--brand);
+  box-shadow: var(--raised-highlight), var(--raised-shadow);
+  transition: background-color 0s linear 420ms;
 }
 .pill-fill::before {
   content: "";
@@ -417,4 +429,20 @@
   .timeline-stop { opacity: 1; }
   .is-drawn .timeline-line,
   .is-drawn .timeline-stop { animation: none; }
+}
+
+/* In-page links (nav, footer) glide to their section, unless the reader prefers less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* Quick bar (Header.tsx): slides down from above the viewport when shown. */
+.quick-bar {
+  transform: translateY(calc(-100% - 16px));
+  opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease-out;
+}
+.quick-bar[data-shown] {
+  transform: none;
+  opacity: 1;
 }

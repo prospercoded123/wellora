@@ -250,7 +250,7 @@ Acceptance: event schema review shows no sensitive properties.
 **Goal:** clients book and pay for single sessions and tests; money is always correct.
 **Definition of done:** end-to-end booking with Paystack test cards, commission and practitioner share recorded, confirmations sent, cancellations and refunds working, daily reconciliation clean.
 **Depends on:** M1, M2 (payout recipients, availability); Paystack test keys; refund policy text ([GW-9](01-overview.md#groundwork)).
-**Covers:** [FR-12](03-requirements.md#fr-12)–[FR-18](03-requirements.md#fr-18), [FR-23](03-requirements.md#fr-23), [FR-44](03-requirements.md#fr-44), [FR-50](03-requirements.md#fr-50), [UP-1](04-architecture.md#up-1)–[UP-5](04-architecture.md#up-5), [UP-14](04-architecture.md#up-14)
+**Covers:** [FR-12](03-requirements.md#fr-12)–[FR-18](03-requirements.md#fr-18), [FR-90](03-requirements.md#fr-90), [FR-23](03-requirements.md#fr-23), [FR-44](03-requirements.md#fr-44), [FR-50](03-requirements.md#fr-50), [UP-1](04-architecture.md#up-1)–[UP-5](04-architecture.md#up-5), [UP-14](04-architecture.md#up-14)
 
 <a id="m4-t1"></a>
 ### M4-T1 Slot hold and booking creation (M)
@@ -258,6 +258,7 @@ Acceptance: event schema review shows no sensitive properties.
 - [ ] M4-T1.2 Database constraint preventing two active bookings for one practitioner slot
 - [ ] M4-T1.3 Review screen: time in client timezone with label, total price, refund policy, consent ([FR-13](03-requirements.md#fr-13))
 - [ ] M4-T1.4 Hold expiry job
+- [ ] M4-T1.5 Clash check: warn the client on the review screen when the slot overlaps one of their own confirmed or held sessions, with "Pick another time" and "Book anyway" ([FR-90](03-requirements.md#fr-90)); the same check runs when setting up a recurring schedule
 Acceptance: [FR-12](03-requirements.md#fr-12) and [FR-13](03-requirements.md#fr-13) criteria pass; a concurrent test with 20 parallel requests yields exactly one hold.
 
 <a id="m4-t2"></a>

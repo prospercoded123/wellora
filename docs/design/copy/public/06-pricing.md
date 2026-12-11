@@ -2,40 +2,48 @@
 
 ## On the page
 
+Plain words, every line 2 lines at most (owner, 2026-12-11). Not word-for-word legal; the refund policy page holds the exact terms.
+
 ### Heading
 
-Prices you can see before you book
+See the price before you book
 
 ### Subtitle
 
-Each practitioner sets their own rate. You'll see the total in naira before you pay.
+Each practitioner sets their own price. You see the full cost before you pay.
 
-### Body
+### Switch
 
-Sessions from {lowest_price} to {highest_price}.
+One session / Weekly
 
-The price you see is the total you pay.
+### Timeline: One session
 
-**If you cancel**
+- You book: Pick a person and a time.
+- You pay: Pay to lock in your spot.
+- 24 hours before: Last chance to cancel and get your money back.
+- Your session: Join the video call.
+- Line labels: Cancel: money back / Cancel: no money back
 
-- 24 hours or more before your session: full refund.
-- Less than 24 hours before: no refund.
-- If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking.
+### Timeline: Weekly
 
-**Regular sessions** are charged monthly to your saved card, 3 days before the first session of the month. You'll see the amount and the date before you agree.
+- You agree: See the monthly cost first, then say yes.
+- 3 days before: We take the month's payment from your card.
+- First session: Your month of sessions starts.
+- Every week: Same time, same person. No need to book again.
+- Line label: Paid once a month
+
+### Under the timeline
+
+Practitioner didn't show up, or the call broke? You get your money back or a free new session.
 
 ### Buttons
 
-- Primary: See practitioner rates
-- Secondary: Read the full refund policy (links to /refunds)
+- Primary: See prices
+- Secondary: Read the refund policy (links to /refunds)
 
 ## Notes (not shown)
 
-- Built 2026-12-11 as a timeline (needs approval). Switch "One session" / "Regular sessions".
-  - One session stops: You book (Pick a time. You see the total in naira before you pay.), You pay (The price you see is the total you pay.), 24 hours before (The last point to cancel for a full refund.), Your session (Meet on video at the time you booked.). Line labels: "Cancel: full refund", "Cancel: no refund".
-  - Regular stops: You agree (You see the monthly amount and the date before you agree.), 3 days before (We charge your saved card for the month.), First session (Your first session of the month.), Every week (The same practitioner, no rebooking.). Line label: "Charged monthly".
-  - The price range line is left out until real rates exist.
-
+- Built 2026-12-11 as a timeline (needs approval). The price range line is left out until real rates exist. "Weekly" also covers every two weeks; the setup screen says so.
 - Job: Remove the money fear early.
 - Line budget: heading 1 line, subtitle 2, body 8 short lines
 - Shows when: pricing page and home page teaser

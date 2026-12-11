@@ -23,7 +23,7 @@ We invite and verify every practitioner on Wellora.
 
 - Job: Point practitioners to a contact route without suggesting open sign-up.
 - Line budget: heading 1 line, body 1 line
-- Shows when: always, home page, one white row above the footer
+- Shows when: always, home page, one quiet row on ink between the FAQ and the closing section (built 2026-12-11)
 - Visual: none
 - Proof: only admins can invite practitioners; there is no public practitioner sign-up (FR-45). "Get in touch" needs a real contact route (email or form) before launch; it is not decided.
 

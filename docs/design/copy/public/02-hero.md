@@ -8,7 +8,7 @@ Talk to someone qualified. Privately.
 
 ### Subtitle
 
-Every Wellora practitioner is verified. Book, pay and meet on video, all in one place.
+Someone who listens, and knows how to help.
 
 ### Body
 
@@ -43,6 +43,8 @@ Link under the tiles: Or browse every practitioner
 - Screen reader label: Example of a private chat on Wellora between a client and a verified psychologist, with their video session booked for Thursday.
 
 ## Notes (not shown)
+
+- Subtitle changed 2026-12-11 (owner: no feature lists, it should sound like a person). Was "Every Wellora practitioner is verified. Book, pay and meet on video, all in one place." Verification and video are covered by their own sections. Needs approval.
 
 - Job: Say what Wellora is and get a first-time visitor moving with one question.
 - Line budget: heading 2 lines, subtitle 3, question 1, each tile 1

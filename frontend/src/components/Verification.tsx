@@ -3,6 +3,7 @@ import type { Icon } from '@phosphor-icons/react'
 import GlowCard from './glow/GlowCard'
 import RaisedButton from './RaisedButton'
 import verificationIllustration from '@/assets/illustrations/verification-dark.webp'
+import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/04-verification.md
 const profileItems: { icon: Icon; title: string; detail?: string }[] = [
@@ -13,7 +14,7 @@ const profileItems: { icon: Icon; title: string; detail?: string }[] = [
 
 export default function Verification() {
   return (
-    <section id="verification" aria-labelledby="verification-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id={SECTIONS.verification} aria-labelledby="verification-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px]">
         <div className="max-w-[620px]">
           <h2 id="verification-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
