@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { AuditModule } from './audit/audit.module';
 import { DatabaseModule } from './database/database.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { SessionsModule } from './sessions/sessions.module';
 import { LOG_REDACTION } from './observability/logging';
 import { SentryExceptionFilter } from './observability/sentry-exception.filter';
 
@@ -27,6 +28,7 @@ type RequestSerializer = (request: { method: string }) => { method: string };
     AuthModule,
     AuditModule,
     NotificationsModule,
+    SessionsModule,
   ],
   controllers: [AppController],
   providers: [

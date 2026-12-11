@@ -1,0 +1,381 @@
+import {
+  ConflictException,
+  Injectable,
+  Inject,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { and, desc, eq, sql } from 'drizzle-orm';
+import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { randomUUID } from 'node:crypto';
+import { DRIZZLE_DATABASE } from '../database/database.constants';
+import type { databaseSchema } from '../database/database.schema';
+import { authSchema } from '../auth/auth.schema';
+import {
+  clientProfile,
+  practitionerProfile,
+  practitionerService,
+  service,
+} from '../catalog/catalog.schema';
+import { booking, bookingEvent } from '../bookings/booking.schema';
+import { NotificationsService } from '../notifications/notifications.service';
+import { CreateSessionDto } from './dto/create-session.dto';
+import { CancelSessionDto } from './dto/cancel-session.dto';
+import type { BookingStatus } from '../bookings/booking.schema';
+
+export type NotificationType =
+  | 'account_update'
+  | 'verification_update'
+  | 'invitation_sent'
+  | 'booking_update'
+  | 'booking_reminder'
+  | 'payment_update'
+  | 'refund_update'
+  | 'recurring_payment_failed'
+  | 'new_message'
+  | 'licence_expiry'
+  | 'test_completion'
+  | 'review_prompt';
+
+@Injectable()
+export class SessionsService {
+  constructor(
+    @Inject(DRIZZLE_DATABASE)
+    private readonly db: NodePgDatabase<typeof databaseSchema>,
+    private readonly notificationsService: NotificationsService,
+  ) {}
+
+  async createSession(
+    clientId: string,
+    dto: CreateSessionDto,
+  ): Promise<{
+    id: string;
+    status: BookingStatus;
+    startsAt: Date;
+    endsAt: Date;
+    practitionerId: string;
+    serviceId: string;
+    feeKobo: number;
+  }> {
+    // Verify client exists and is active
+    const [client] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, clientId))
+      .limit(1);
+
+    if (!client || client.status !== 'active') {
+      throw new UnauthorizedException('Client not found or not active');
+    }
+
+    // Get client profile
+    const [clientProfileRecord] = await this.db
+      .select()
+      .from(clientProfile)
+      .where(eq(clientProfile.userId, clientId))
+      .limit(1);
+
+    if (!clientProfileRecord) {
+      throw new NotFoundException('Client profile not found');
+    }
+
+    // Verify practitioner exists and is approved
+    const [practitioner] = await this.db
+      .select()
+      .from(practitionerProfile)
+      .where(eq(practitionerProfile.id, dto.practitionerId))
+      .limit(1);
+
+    if (!practitioner || practitioner.status !== 'approved') {
+      throw new NotFoundException('Practitioner not found or not approved');
+    }
+
+    // Get the practitioner service with fee info
+    const [practitionerSvc] = await this.db
+      .select()
+      .from(practitionerService)
+      .where(
+        and(
+          eq(practitionerService.practitionerId, dto.practitionerId),
+          eq(practitionerService.serviceId, dto.serviceId),
+          eq(practitionerService.active, true),
+        ),
+      )
+      .limit(1);
+
+    if (!practitionerSvc) {
+      throw new NotFoundException(
+        'Service not found or not active for this practitioner',
+      );
+    }
+
+    // Get service details
+    const [svc] = await this.db
+      .select()
+      .from(service)
+      .where(eq(service.id, dto.serviceId))
+      .limit(1);
+
+    if (!svc) {
+      throw new NotFoundException('Service not found');
+    }
+
+    const startsAt = new Date(dto.startsAt);
+    const endsAt = new Date(
+      startsAt.getTime() + practitionerSvc.durationMinutes * 60 * 1000,
+    );
+
+    // Check for booking conflicts
+    const existingBooking = await this.db
+      .select()
+      .from(booking)
+      .where(
+        and(
+          eq(booking.practitionerId, dto.practitionerId),
+          sql`${booking.status} = 'confirmed' AND ${endsAt} > ${booking.startsAt} AND ${startsAt} < ${booking.endsAt}`,
+        ),
+      )
+      .limit(1);
+
+    if (existingBooking.length > 0) {
+      throw new ConflictException({
+        error: {
+          code: 'TIME_CONFLICT',
+          message: 'Session time conflicts with an existing booking',
+        },
+      });
+    }
+
+    // Create booking
+    const timezoneSnapshot = practitioner.timezone ?? 'Africa/Lagos';
+    const priceKobo = practitionerSvc.feeKobo;
+
+    const bookingRecord = await this.db.transaction(async (tx) => {
+      const [newBooking] = await tx
+        .insert(booking)
+        .values({
+          id: randomUUID(),
+          clientId,
+          practitionerId: dto.practitionerId,
+          practitionerServiceId: practitionerSvc.id,
+          status: 'held' as BookingStatus,
+          startsAt,
+          endsAt,
+          timezoneSnapshot,
+          priceKobo,
+          currency: 'NGN',
+          holdExpiresAt: new Date(Date.now() + 15 * 60 * 1000), // 15 minute hold
+        })
+        .returning();
+
+      if (!newBooking) {
+        throw new Error('Failed to create booking');
+      }
+
+      // Create booking event for audit
+      await tx.insert(bookingEvent).values({
+        id: randomUUID(),
+        bookingId: newBooking.id,
+        eventType: 'created',
+        fromStatus: null,
+        toStatus: 'held',
+        metadata: {
+          serviceId: dto.serviceId,
+          clientNotes: dto.clientNotes ?? null,
+        } as Record<string, unknown>,
+      });
+
+      return newBooking;
+    });
+
+    // Queue notification to practitioner
+    await this.notificationsService.send({
+      userId: practitioner.userId,
+      type: 'booking_update',
+      resourceType: 'booking',
+      resourceId: bookingRecord.id,
+    });
+
+    return {
+      id: bookingRecord.id,
+      status: bookingRecord.status,
+      startsAt: bookingRecord.startsAt,
+      endsAt: bookingRecord.endsAt,
+      practitionerId: dto.practitionerId,
+      serviceId: dto.serviceId,
+      feeKobo: priceKobo,
+    };
+  }
+
+  async listClientSessions(
+    clientId: string,
+    options: { status?: string; limit?: number; offset?: number },
+  ): Promise<{
+    data: Array<{
+      id: string;
+      status: string;
+      startsAt: Date;
+      endsAt: Date;
+      practitionerName: string | null;
+      serviceName: string | null;
+      feeKobo: number;
+      timezone: string;
+    }>;
+    meta: {
+      page: number;
+      limit: number;
+      total: number;
+    };
+  }> {
+    // Verify client exists
+    const [client] = await this.db
+      .select()
+      .from(authSchema.user)
+      .where(eq(authSchema.user.id, clientId))
+      .limit(1);
+
+    if (!client) {
+      throw new NotFoundException('Client not found');
+    }
+
+    const limit = options.limit ?? 20;
+    const offset = options.offset ?? 0;
+
+    const results = await this.db
+      .select({
+        id: booking.id,
+        status: booking.status,
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        feeKobo: booking.priceKobo,
+        timezone: booking.timezoneSnapshot,
+        practitionerName: practitionerProfile.profession,
+        serviceName: service.name,
+      })
+      .from(booking)
+      .leftJoin(
+        practitionerProfile,
+        eq(practitionerProfile.id, booking.practitionerId),
+      )
+      .leftJoin(
+        practitionerService,
+        eq(practitionerService.id, booking.practitionerServiceId),
+      )
+      .leftJoin(service, eq(service.id, practitionerService.serviceId))
+      .where(
+        and(
+          eq(booking.clientId, clientId),
+          options.status
+            ? sql`${booking.status} = ${options.status}`
+            : undefined,
+        ),
+      )
+      .orderBy(desc(booking.startsAt))
+      .limit(limit + offset)
+      .offset(offset);
+
+    const total = results.length;
+    const data = results.slice(offset);
+
+    return {
+      data,
+      meta: {
+        page: Math.ceil(offset / limit) + 1,
+        limit,
+        total,
+      },
+    };
+  }
+
+  async cancelSession(
+    clientId: string,
+    bookingId: string,
+    dto: CancelSessionDto,
+  ): Promise<{
+    id: string;
+    status: BookingStatus;
+    cancelledAt: Date | null;
+    cancelReasonCode: string | null;
+  }> {
+    // Verify client owns this booking
+    const existingBookings = await this.db
+      .select()
+      .from(booking)
+      .where(
+        and(
+          eq(booking.id, bookingId),
+          eq(booking.clientId, clientId),
+          sql`${booking.status} = 'held'`,
+        ),
+      )
+      .limit(1);
+
+    const existingBooking = existingBookings[0];
+    if (!existingBooking) {
+      throw new NotFoundException('Booking not found or already processed');
+    }
+
+    // Check if session has started
+    if (existingBooking.startsAt <= new Date()) {
+      throw new ConflictException({
+        error: {
+          code: 'SESSION_STARTED',
+          message: 'Cannot cancel a session that has already started',
+        },
+      });
+    }
+
+    const updatedResult = await this.db.transaction(async (tx) => {
+      const [updatedBooking] = await tx
+        .update(booking)
+        .set({
+          status: 'cancelled',
+          cancelledAt: new Date(),
+          cancelReasonCode: dto.reasonCode,
+          updatedAt: new Date(),
+        })
+        .where(eq(booking.id, bookingId))
+        .returning();
+
+      if (!updatedBooking) {
+        throw new Error('Failed to cancel booking');
+      }
+
+      // Create booking event for audit
+      await tx.insert(bookingEvent).values({
+        id: randomUUID(),
+        bookingId: bookingId,
+        actorId: clientId,
+        eventType: 'cancelled',
+        fromStatus: existingBooking.status,
+        toStatus: 'cancelled',
+        reasonCode: dto.reasonCode,
+      });
+
+      return updatedBooking;
+    });
+
+    // Queue notification to practitioner
+    const [practitionerProfileRecord] = await this.db
+      .select()
+      .from(practitionerProfile)
+      .where(eq(practitionerProfile.id, existingBooking.practitionerId))
+      .limit(1);
+
+    if (practitionerProfileRecord) {
+      await this.notificationsService.send({
+        userId: practitionerProfileRecord.userId,
+        type: 'booking_update',
+        resourceType: 'booking',
+        resourceId: bookingId,
+      });
+    }
+
+    return {
+      id: updatedResult.id,
+      status: updatedResult.status,
+      cancelledAt: updatedResult.cancelledAt,
+      cancelReasonCode: updatedResult.cancelReasonCode,
+    };
+  }
+}
