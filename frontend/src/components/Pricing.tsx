@@ -16,9 +16,9 @@ const plans: Plan[] = [
     id: 'single',
     label: 'One session',
     stops: [
-      { when: 'You book', text: 'Pick a time. You see the total in naira before you pay.' },
-      { when: 'You pay', text: 'The price you see is the total you pay.' },
-      { when: '24 hours before', text: 'The last point to cancel for a full refund.' },
+      { when: 'You book', text: 'Pick a practitioner and a time that suits you.' },
+      { when: 'You pay', text: 'Your session is booked once your payment goes through.' },
+      { when: '24 hours before', text: 'Your cut-off for cancelling with a refund.' },
       { when: 'Your session', text: 'Meet on video at the time you booked.' },
     ],
     segments: [
@@ -34,7 +34,7 @@ const plans: Plan[] = [
       { when: 'You agree', text: "You see the monthly amount and the date before you agree." },
       { when: '3 days before', text: 'We charge your saved card for the month.' },
       { when: 'First session', text: 'Your first session of the month.' },
-      { when: 'Every week', text: 'The same practitioner, no rebooking.' },
+      { when: 'Every week', text: 'Same time, same person. No need to book again.' },
     ],
     segments: [{ tone: 'quiet' }, { tone: 'open', label: 'Charged monthly' }, { tone: 'open' }],
   },

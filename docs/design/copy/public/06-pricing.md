@@ -32,8 +32,8 @@ The price you see is the total you pay.
 ## Notes (not shown)
 
 - Built 2026-12-11 as a timeline (needs approval). Switch "One session" / "Regular sessions".
-  - One session stops: You book (Pick a time. You see the total in naira before you pay.), You pay (The price you see is the total you pay.), 24 hours before (The last point to cancel for a full refund.), Your session (Meet on video at the time you booked.). Line labels: "Cancel: full refund", "Cancel: no refund".
-  - Regular stops: You agree (You see the monthly amount and the date before you agree.), 3 days before (We charge your saved card for the month.), First session (Your first session of the month.), Every week (The same practitioner, no rebooking.). Line label: "Charged monthly".
+  - One session stops: You book (Pick a practitioner and a time that suits you.), You pay (Your session is booked once your payment goes through.), 24 hours before (Your cut-off for cancelling with a refund.), Your session (Meet on video at the time you booked.). Line labels: "Cancel: full refund", "Cancel: no refund".
+  - Regular stops: You agree (You see the monthly amount and the date before you agree.), 3 days before (We charge your saved card for the month.), First session (Your first session of the month.), Every week (Same time, same person. No need to book again.). Owner, 2026-12-11: no lines that repeat the subtitle or the line labels. Line label: "Charged monthly".
   - The price range line is left out until real rates exist.
 
 - Job: Remove the money fear early.

@@ -49,6 +49,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
 | <a id="fr-12"></a>FR-12 | A client can book a single session or test in an open slot; the slot is held for 10 minutes during checkout | M | Two clients can never both confirm the same slot; an abandoned hold frees the slot after 10 minutes |
+| <a id="fr-90"></a>FR-90 | When a client books a session or test, or sets up a recurring schedule ([FR-19](03-requirements.md#fr-19)), at a time that overlaps one of their own confirmed or held sessions with any practitioner, they are warned before paying and shown the clashing session. They can pick another time or continue anyway | S | The warning appears for any overlap, including partial ones and recurring dates; it never blocks the booking; no warning when there is no overlap |
 | <a id="fr-13"></a>FR-13 | Before paying, the client sees time (in their timezone, labelled), total price, refund policy and consent | M | Booking can't proceed without consent ticked |
 | <a id="fr-14"></a>FR-14 | Payments go through Paystack into Wellora's balance; at payment, Wellora's commission and the practitioner's share are recorded, and the share is held until it becomes available ([FR-79](03-requirements.md#fr-79)) | M | Every successful payment has a matching internal record with commission and practitioner share |
 | <a id="fr-15"></a>FR-15 | A booking is confirmed only after payment is verified server-side; client and practitioner both get a confirmation | M | No booking ever shows "confirmed" without a verified payment |
@@ -210,7 +211,7 @@ flowchart LR
   subgraph Wellora["Wellora system"]
     UC1(("Manage account FR-1 to FR-6"))
     UC2(("Browse and match FR-7 to FR-11, FR-78"))
-    UC3(("Book and pay FR-12 to FR-18"))
+    UC3(("Book and pay FR-12 to FR-18, FR-90"))
     UC4(("Recurring schedule and billing FR-19 to FR-22, FR-70 to FR-77"))
     UC5(("Attend video session FR-24 to FR-28"))
     UC6(("Chat FR-29 to FR-33, FR-87, FR-88"))
@@ -258,6 +259,6 @@ flowchart LR
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-89 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-90 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)
