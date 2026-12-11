@@ -1,4 +1,5 @@
 import Hero from '@/components/Hero'
+import MeetPractitioners from '@/components/MeetPractitioners'
 import Verification from '@/components/Verification'
 
 export default function App() {
@@ -6,6 +7,7 @@ export default function App() {
     <main>
       <Hero />
       <Verification />
+      <MeetPractitioners />
     </main>
   )
 }
