@@ -12,7 +12,7 @@ You shouldn't have to wonder who's on the other side of the screen.
 
 ### Body
 
-Before anyone appears on Wellora, we invite them and check their licence on NAMMS. We check again each year when licences renew.
+Before anyone appears on Wellora, we invite them and check their licence on NAMMS.
 
 On every profile you'll see:
 
@@ -20,14 +20,21 @@ On every profile you'll see:
 - the licence we checked on NAMMS
 - when we last checked
 
-If a licence lapses, they can't be booked until it's renewed.
+You can only book someone whose licence is current. (Shown in the right card.)
 
 ### Buttons
 
 - Primary: See how we verify
 - Secondary: Find a practitioner
 
+### Right card subheading (new, needs approval)
+
+Always up to date
+
 ## Notes (not shown)
+
+- Owner, 2026-12-11: keep it reassuring, not procedural. Yearly re-checks and lapse rules belong on the How we verify page, not here.
+- Layout (2026-12-11): the left card takes the NAMMS line, the profile list and the primary button; the right card takes the illustration, the subheading and the yearly re-check line with the lapse rule. The secondary button is left off: one main button per section.
 
 - Job: Turn the main differentiator into something a sceptical reader can believe.
 - Line budget: heading 2 lines, subtitle 2, body 5 short lines
