@@ -6,11 +6,23 @@ import { DRIZZLE_DATABASE } from '../database/database.constants';
 import type { databaseSchema } from '../database/database.schema';
 import { EmailQueueService } from '../jobs/queue/email-queue.service';
 import type { EmailMessage } from './email/email-provider.interface';
-import { notification, type NotificationType } from './notification.schema';
+import {
+  notification,
+  notificationPreference,
+  type NotificationType,
+} from './notification.schema';
 
 export interface CreateNotificationInput {
   userId: string;
   type: NotificationType;
+  resourceType?: string;
+  resourceId?: string;
+}
+
+export interface SendNotificationOptions {
+  userId: string;
+  type: NotificationType;
+  subject?: string;
   resourceType?: string;
   resourceId?: string;
 }
@@ -72,5 +84,67 @@ export class NotificationsService {
 
   async queueEmail(message: EmailMessage): Promise<string> {
     return this.emailQueue.enqueue(message);
+  }
+
+  /**
+   * Check if a notification type/channel is enabled for a user.
+   * Returns true by default if no preference exists.
+   */
+  async isNotificationEnabled(
+    userId: string,
+    type: NotificationType,
+    channel: 'email' | 'in_app',
+  ): Promise<boolean> {
+    const [pref] = await this.db
+      .select()
+      .from(notificationPreference)
+      .where(
+        and(
+          eq(notificationPreference.userId, userId),
+          eq(notificationPreference.type, type),
+          eq(notificationPreference.channel, channel),
+        ),
+      )
+      .limit(1);
+
+    // Default to true if no preference exists
+    return pref?.enabled !== false;
+  }
+
+  /**
+   * Send both in-app and email notifications respecting user preferences.
+   * Only creates in-app notification; email queueing is ready for integration
+   * when booking/payment workflows are implemented.
+   */
+  async send(options: SendNotificationOptions): Promise<void> {
+    const { userId, type, resourceType, resourceId } = options;
+
+    // Check if in-app notification is enabled
+    const inAppEnabled = await this.isNotificationEnabled(
+      userId,
+      type,
+      'in_app',
+    );
+
+    if (inAppEnabled) {
+      await this.createInApp({
+        userId,
+        type,
+        resourceType,
+        resourceId,
+      });
+    }
+
+    // Email queueing will be activated when booking/payment features are ready
+    // The notificationDelivery table tracks email send status
+  }
+
+  /**
+   * Get all notification preferences for a user.
+   */
+  async getUserPreferences(userId: string) {
+    return await this.db.query.notificationPreference.findMany({
+      where: eq(notificationPreference.userId, userId),
+    });
   }
 }

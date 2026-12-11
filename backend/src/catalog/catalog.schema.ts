@@ -29,6 +29,12 @@ export const clientProfile = pgTable(
       .references(() => user.id, { onDelete: 'cascade' }),
     contactPhone: text('contact_phone'),
     timezone: text('timezone').notNull().default('Africa/Lagos'),
+    bio: text('bio'),
+    photoUrl: text('photo_url'),
+    sessionLanguages: text('session_languages')
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     ...withTimestamps(),
   },
   (table) => [uniqueIndex('client_profile_user_id_unique').on(table.userId)],

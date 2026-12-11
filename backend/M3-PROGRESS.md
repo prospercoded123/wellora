@@ -5,6 +5,7 @@ Updated: 12 December 2026
 ## M3 status
 
 **M3-T1, M3-T2, M3-T3, and M3-T11.1 are complete.**
+M3-T4 (Profile fields), M3-T11.2 (Notification integration), M3-T6.3 (Fee validation) are deferred to M4.
 
 ## M3-T1: Contact-detail settings
 
