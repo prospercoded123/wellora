@@ -59,7 +59,7 @@ M4 focuses on completing the booking workflow infrastructure and notification sy
 ### M4-T2: Session management ✅
 
 - [x] GET `/clients/me/sessions` (upcoming/past sessions)
-- [ ] GET `/practitioners/me/sessions` (practitioner's sessions)
+- [x] GET `/practitioners/me/sessions` (practitioner's sessions)
 - [x] PATCH `/clients/me/sessions/:id/cancel`
 - [ ] Session cancellation policy enforcement
 - [ ] Refund calculation for cancellations

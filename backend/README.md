@@ -112,6 +112,7 @@ npm run db:studio
 - `POST /v1/clients/me/sessions` - Creates a new session booking.
 - `GET /v1/clients/me/sessions` - Lists the authenticated client's sessions (paginated, optional status filter).
 - `PATCH /v1/clients/me/sessions/:id/cancel` - Cancels a client's session booking.
+- `GET /v1/practitioners/me/sessions` - Lists the authenticated practitioner's sessions with client details (paginated, optional status filter).
 
 ### Notifications
 

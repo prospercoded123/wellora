@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
@@ -125,23 +125,27 @@ export class SessionsService {
       startsAt.getTime() + practitionerSvc.durationMinutes * 60 * 1000,
     );
 
-    // Check for booking conflicts
-    const existingBooking = await this.db
+    // Check for booking conflicts with confirmed bookings
+    // A conflict occurs when: same practitioner, confirmed status, and time ranges overlap
+    // Time ranges overlap when: newStart < existingEnd AND newEnd > existingStart
+    const conflictingBooking = await this.db
       .select()
       .from(booking)
       .where(
         and(
           eq(booking.practitionerId, dto.practitionerId),
-          sql`${booking.status} = 'confirmed' AND ${endsAt} > ${booking.startsAt} AND ${startsAt} < ${booking.endsAt}`,
+          eq(booking.status, 'confirmed'),
+          lt(booking.startsAt, endsAt),
+          gt(booking.endsAt, startsAt),
         ),
       )
       .limit(1);
 
-    if (existingBooking.length > 0) {
+    if (conflictingBooking.length > 0) {
       throw new ConflictException({
         error: {
           code: 'TIME_CONFLICT',
-          message: 'Session time conflicts with an existing booking',
+          message: 'Session time conflicts with an existing confirmed booking',
         },
       });
     }
@@ -376,6 +380,100 @@ export class SessionsService {
       status: updatedResult.status,
       cancelledAt: updatedResult.cancelledAt,
       cancelReasonCode: updatedResult.cancelReasonCode,
+    };
+  }
+
+  async listPractitionerSessions(
+    practitionerId: string,
+    options: {
+      status?: BookingStatus;
+      limit?: number;
+      offset?: number;
+    },
+  ): Promise<{
+    data: Array<{
+      id: string;
+      clientId: string;
+      clientName: string | null;
+      clientEmail: string | null;
+      status: BookingStatus;
+      startsAt: Date;
+      endsAt: Date;
+      serviceName: string | null;
+      feeKobo: number;
+      timezone: string;
+    }>;
+    meta: {
+      page: number;
+      limit: number;
+      total: number;
+    };
+  }> {
+    // Verify practitioner exists and is approved
+    const [practitioner] = await this.db
+      .select()
+      .from(practitionerProfile)
+      .where(eq(practitionerProfile.id, practitionerId))
+      .limit(1);
+
+    if (!practitioner || practitioner.status !== 'approved') {
+      throw new NotFoundException('Practitioner not found or not approved');
+    }
+
+    const limit = options.limit ?? 20;
+    const offset = options.offset ?? 0;
+
+    const results = await this.db
+      .select({
+        id: booking.id,
+        clientId: booking.clientId,
+        clientName: authSchema.user.name,
+        clientEmail: authSchema.user.email,
+        status: booking.status,
+        startsAt: booking.startsAt,
+        endsAt: booking.endsAt,
+        serviceName: service.name,
+        feeKobo: booking.priceKobo,
+        timezone: booking.timezoneSnapshot,
+      })
+      .from(booking)
+      .leftJoin(authSchema.user, eq(authSchema.user.id, booking.clientId))
+      .leftJoin(
+        practitionerService,
+        eq(practitionerService.id, booking.practitionerServiceId),
+      )
+      .leftJoin(service, eq(service.id, practitionerService.serviceId))
+      .where(
+        and(
+          eq(booking.practitionerId, practitionerId),
+          options.status ? eq(booking.status, options.status) : undefined,
+        ),
+      )
+      .orderBy(desc(booking.startsAt))
+      .limit(limit + offset)
+      .offset(offset);
+
+    const total = results.length;
+    const paginatedData = results.slice(offset);
+
+    return {
+      data: paginatedData.map((row) => ({
+        id: row.id,
+        clientId: row.clientId ?? '',
+        clientName: row.clientName,
+        clientEmail: row.clientEmail,
+        status: row.status ?? 'held',
+        startsAt: row.startsAt,
+        endsAt: row.endsAt,
+        serviceName: row.serviceName,
+        feeKobo: Number(row.feeKobo),
+        timezone: row.timezone,
+      })),
+      meta: {
+        page: Math.ceil(offset / limit) + 1,
+        limit,
+        total,
+      },
     };
   }
 }
