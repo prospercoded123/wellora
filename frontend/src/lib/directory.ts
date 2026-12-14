@@ -1,4 +1,5 @@
-import { addDays, dayKey } from './dates'
+import { addDays, dayKey, TIME_ZONE } from './dates'
+import { openSlots } from './slots'
 import type { SupportType } from '@/data/preferences'
 
 /*
@@ -13,6 +14,7 @@ export type Practitioner = {
   id: string
   name: string
   profession: string
+  bio: string
   photo: string
   languages: string[]
   specialties: string[]
@@ -36,15 +38,13 @@ export const SORTS = { match: 'match', rating: 'rating', soonest: 'soonest', fee
 export type Sort = (typeof SORTS)[keyof typeof SORTS]
 export const SORT_LABELS: Record<Sort, string> = { match: 'Best match', rating: 'Top rated', soonest: 'Soonest', fee: 'Lowest fee' }
 
-/** Fee bands in naira; `max` of null means no upper limit. */
-export const FEE_BANDS = [
-  { id: 'any', label: 'Any fee', min: 0, max: null },
-  { id: 'under-12', label: 'Up to ₦12,000', min: 0, max: 12000 },
-  { id: '12-16', label: '₦12,000 - ₦16,000', min: 12000, max: 16000 },
-  { id: 'over-16', label: '₦16,000 and up', min: 16000, max: null },
-]
+/** The ends of the two sliders. At an end, that side is open. */
+export const FEE_RANGE: [number, number] = [5000, 30000]
+export const FEE_STEP = 500
+export const HOUR_RANGE: [number, number] = [8, 20]
 
-export const MIN_STARS = [0, 3, 4, 4.5]
+/** 0 is Monday. */
+export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 
 export type Filters = {
   query: string
@@ -52,9 +52,13 @@ export type Filters = {
   professions: string[]
   specialties: string[]
   languages: string[]
-  times: string[]
+  /** Weekdays the reader can make, 0 being Monday; none picked means any. */
+  days: number[]
+  /** Earliest and latest start, as hours of the day. */
+  hours: [number, number]
   availability: Availability
-  feeBand: string
+  /** Lowest and highest fee in naira. */
+  fee: [number, number]
   minRating: number
   sort: Sort
 }
@@ -65,15 +69,27 @@ export const NO_FILTERS: Filters = {
   professions: [],
   specialties: [],
   languages: [],
-  times: [],
+  days: [],
+  hours: HOUR_RANGE,
   availability: AVAILABILITY.any,
-  feeBand: FEE_BANDS[0].id,
+  fee: FEE_RANGE,
   minRating: 0,
   sort: SORTS.match,
 }
 
 export const lowestFee = (p: Practitioner) => Math.min(...p.services.map(s => s.feeKobo))
 export const hasRating = (p: Practitioner) => p.rating !== undefined && p.ratingCount >= MIN_RATINGS
+
+const weekdayOf = (date: Date) => (new Date(`${dayKey(date)}T12:00:00Z`).getUTCDay() + 6) % 7
+const hourOf = (date: Date) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: TIME_ZONE, hour: 'numeric', hourCycle: 'h23' }).format(date))
+
+/** Whether they are free when the reader wants: any open slot on a picked day, hour and date. */
+function freeWhenWanted(p: Practitioner, f: Filters, now: Date) {
+  const until = f.availability === AVAILABILITY.any ? null : addDays(dayKey(now), AVAILABILITY_DAYS[f.availability])
+  const narrowed = f.days.length > 0 || f.hours[0] > HOUR_RANGE[0] || f.hours[1] < HOUR_RANGE[1]
+  const free = narrowed ? openSlots(p, now).flatMap(d => d.times).filter(t => (!f.days.length || f.days.includes(weekdayOf(t))) && hourOf(t) >= f.hours[0] && hourOf(t) <= f.hours[1]) : [p.nextAvailableAt]
+  return free.some(t => !until || dayKey(t) <= until)
+}
 
 /** Nothing picked in a list means everything passes. */
 const anyOf = (picked: string[], has: string[]) => !picked.length || picked.some(p => has.includes(p))
@@ -96,8 +112,6 @@ const ORDER: Record<Sort, (a: Practitioner, b: Practitioner) => number> = {
  */
 export function searchPractitioners(list: Practitioner[], f: Filters, words: (p: Practitioner) => string, now = new Date()) {
   const terms = f.query.toLowerCase().split(/\s+/).filter(Boolean)
-  const band = FEE_BANDS.find(b => b.id === f.feeBand) ?? FEE_BANDS[0]
-  const until = f.availability === AVAILABILITY.any ? null : addDays(dayKey(now), AVAILABILITY_DAYS[f.availability])
 
   return list
     .filter(p => {
@@ -109,10 +123,9 @@ export function searchPractitioners(list: Practitioner[], f: Filters, words: (p:
         anyOf(f.professions, [p.profession]) &&
         anyOf(f.specialties, p.specialties) &&
         anyOf(f.languages, p.languages) &&
-        anyOf(f.times, p.times) &&
-        (!until || dayKey(p.nextAvailableAt) <= until) &&
-        fee >= band.min &&
-        (band.max === null || fee <= band.max) &&
+        freeWhenWanted(p, f, now) &&
+        (f.fee[0] <= FEE_RANGE[0] || fee >= f.fee[0]) &&
+        (f.fee[1] >= FEE_RANGE[1] || fee <= f.fee[1]) &&
         (!f.minRating || (hasRating(p) && p.rating! >= f.minRating))
       )
     })

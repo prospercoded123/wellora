@@ -644,3 +644,40 @@
   opacity: 0;
   animation: star-spark 520ms ease-out;
 }
+
+/* Range slider handles (find filters): two inputs share a track, so only the handles take the pointer. */
+.range-handle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.range-handle::-webkit-slider-thumb {
+  appearance: none;
+  pointer-events: auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--on-ink);
+  border: 4px solid var(--brand);
+  box-shadow: var(--raised-shadow);
+  cursor: grab;
+}
+.range-handle::-moz-range-thumb {
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--on-ink);
+  border: 4px solid var(--brand);
+  cursor: grab;
+}
+.range-handle:focus-visible {
+  outline: none;
+}
+.range-handle:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}

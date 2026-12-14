@@ -2,7 +2,7 @@ import { ArrowCounterClockwiseIcon, ArrowUUpLeftIcon, CalendarDotsIcon, ReceiptI
 import { MAX_STARS } from './StarRating'
 import type { PastHandlers } from './useSessionDialogs'
 import { REFUND_WINDOW_DAYS } from '@/data/policies/refundPolicy'
-import { BOOK_HREF } from '@/data/samplePractitioners'
+import { bookByName } from '@/lib/booking-routes'
 import { smallOutline } from '@/lib/styles'
 import { BOOKING_STATUS, canAskRefund, REFUND_STATUS, wasCharged, type Session } from '@/lib/booking'
 
@@ -24,7 +24,7 @@ export default function PastActions({ session, onRate, onRefund, onReceipt, clas
       {session.status === BOOKING_STATUS.completed && <Action icon={StarIcon} label={session.rating ? `Rated ${session.rating} of ${MAX_STARS}` : 'Rate'} onClick={() => onRate(session)} />}
       {canAskRefund(session, REFUND_WINDOW_DAYS) && <Action icon={ArrowCounterClockwiseIcon} label="Ask for a refund" onClick={() => onRefund(session)} />}
       {wasCharged(session) && <Action icon={ReceiptIcon} label="Receipt" onClick={() => onReceipt(session)} />}
-      <a href={BOOK_HREF} className={smallOutline}>
+      <a href={bookByName(session.practitionerName)} className={smallOutline}>
         {session.status === BOOKING_STATUS.cancelled ? <CalendarDotsIcon size={16} aria-hidden /> : <ArrowUUpLeftIcon size={16} aria-hidden />}
         Book again
       </a>

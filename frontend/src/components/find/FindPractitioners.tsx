@@ -4,18 +4,22 @@ import AllFilters from './AllFilters'
 import FilterChips, { toggled } from './FilterChips'
 import FilterMenu from './FilterMenu'
 import PractitionerCard from './PractitionerCard'
-import { AVAILABILITY_CHOICES, labelsOf, LANGUAGE_CHOICES, SERVICE_CHOICES, SPECIALTY_CHOICES } from './options'
+import RangeSlider from './RangeSlider'
+import { AVAILABILITY_CHOICES, formatFee, labelsOf, LANGUAGE_CHOICES, SERVICE_CHOICES, SPECIALTY_CHOICES } from './options'
 import AskDialog from '../app/AskDialog'
 import EmptyArt from '../app/EmptyArt'
 import OutlineButton from '../OutlineButton'
 import RaisedButton from '../RaisedButton'
 import { ASSISTANT } from '@/data/appNav'
 import { directory } from '@/data/directory'
-import { AVAILABILITY, AVAILABILITY_LABELS, FEE_BANDS, NO_FILTERS, searchPractitioners, SORTS, type Filters, type Practitioner } from '@/lib/directory'
+import { naira } from '@/lib/format'
+import { AVAILABILITY, AVAILABILITY_LABELS, FEE_RANGE, FEE_STEP, NO_FILTERS, searchPractitioners, SORTS, type Filters, type Practitioner } from '@/lib/directory'
 
 // Copy: docs/design/copy/client/03-directory-profile.md
 
 const PAGE = 6
+
+const sameRange = (a: number[], b: number[]) => a[0] === b[0] && a[1] === b[1]
 
 /** What the search box matches: name, profession, what they help with and the languages they speak. */
 const words = (p: Practitioner) => [p.name, p.profession, ...labelsOf(SPECIALTY_CHOICES, p.specialties), ...labelsOf(LANGUAGE_CHOICES, p.languages)].join(' ')
@@ -39,7 +43,7 @@ export default function FindPractitioners({ title }: { title: string }) {
   const results = useMemo(() => searchPractitioners(directory, filters, words), [filters])
 
   // Filters only the dialog holds, counted on its button.
-  const extra = [filters.professions.length, filters.specialties.length, filters.times.length, filters.minRating, filters.sort !== SORTS.match].filter(Boolean).length
+  const extra = [filters.professions.length, filters.specialties.length, filters.days.length, !sameRange(filters.hours, NO_FILTERS.hours), filters.minRating, filters.sort !== SORTS.match].filter(Boolean).length
   const filtered = JSON.stringify({ ...filters, sort: SORTS.match }) !== JSON.stringify(NO_FILTERS)
 
   return (
@@ -54,7 +58,7 @@ export default function FindPractitioners({ title }: { title: string }) {
           value={filters.query}
           onChange={e => change({ query: e.target.value })}
           aria-label="Search practitioners"
-          placeholder="Search by name, topic or language"
+          placeholder="Name or topic"
           className="h-full min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-subtle"
         />
         <RaisedButton onClick={() => setAsking(true)} className="!h-11 shrink-0 !gap-1.5 !px-4" icon={<StarFourIcon size={16} weight="fill" aria-hidden />}>
@@ -72,8 +76,8 @@ export default function FindPractitioners({ title }: { title: string }) {
         <FilterMenu label="Available" value={filters.availability === AVAILABILITY.any ? null : AVAILABILITY_LABELS[filters.availability]}>
           <FilterChips label="Available" hideLabel options={AVAILABILITY_CHOICES} picked={[filters.availability]} onPick={availability => change({ availability })} />
         </FilterMenu>
-        <FilterMenu label="Fee" value={filters.feeBand === NO_FILTERS.feeBand ? null : (FEE_BANDS.find(b => b.id === filters.feeBand)?.label ?? null)}>
-          <FilterChips label="Fee per session" hideLabel options={FEE_BANDS} picked={[filters.feeBand]} onPick={feeBand => change({ feeBand })} />
+        <FilterMenu label="Fee" value={sameRange(filters.fee, NO_FILTERS.fee) ? null : `${naira(filters.fee[0])} - ${formatFee(filters.fee[1])}`}>
+          <RangeSlider label="Fee per session" min={FEE_RANGE[0]} max={FEE_RANGE[1]} step={FEE_STEP} value={filters.fee} onChange={fee => change({ fee })} format={formatFee} />
         </FilterMenu>
         <button
           type="button"

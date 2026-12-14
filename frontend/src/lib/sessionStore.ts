@@ -12,6 +12,7 @@ const store = createStore<Session[]>('wellora-sessions', () => sampleSessions, (
 const update = (id: string, patch: Partial<Session>) => store.set(store.get().map(s => (s.id === id ? { ...s, ...patch } : s)))
 
 export const useSessions = store.use
+export const addSession = (session: Session) => store.set([...store.get(), session])
 
 export const nextSession = (sessions: Session[]) => sessions.filter(s => isUpcoming(s)).sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0]
 

@@ -25,5 +25,3 @@ export const samplePractitioners: SamplePractitioner[] = [
   { name: 'Tunde Okonkwo', profession: 'Occupational therapist', languages: ['English', 'Pidgin'], photo: tunde, fee: 10000 },
 ]
 
-// TODO: booking isn't built yet. It will live at /app/find/:id/book (docs/design/app-pages.md).
-export const BOOK_HREF = '#book'

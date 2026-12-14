@@ -1,12 +1,10 @@
 import { useEffect } from 'react'
 import { ArrowLeftIcon, ArrowRightIcon, SealCheckIcon } from '@phosphor-icons/react'
 import RaisedButton from '../../RaisedButton'
-import { BOOK_HREF, samplePractitioners } from '@/data/samplePractitioners'
+import { samplePractitioners } from '@/data/samplePractitioners'
+import { bookHref, profileHref } from '@/lib/booking-routes'
 import { slug, type Conversation } from '@/lib/chat'
 import { naira } from '@/lib/format'
-
-// TODO: the practitioner details page isn't built yet. It will live at /app/find/:id.
-const DETAILS_HREF = '#details'
 
 /**
  * The practitioner beside the chat. A third column on wide screens, a sheet over the chat on
@@ -59,10 +57,10 @@ export default function ProfilePanel({ chat, onClose }: { chat: Conversation; on
       </dl>
 
       <div className="mt-auto flex flex-col gap-2 p-5">
-        <RaisedButton href={DETAILS_HREF} className="!h-10 justify-center !text-small" iconEnd={<ArrowRightIcon size={14} weight="bold" aria-hidden />}>
+        <RaisedButton href={profileHref(chat.id)} className="!h-10 justify-center !text-small" iconEnd={<ArrowRightIcon size={14} weight="bold" aria-hidden />}>
           View details
         </RaisedButton>
-        <a href={BOOK_HREF} className="tile-action flex h-10 items-center justify-center rounded-btn text-small font-medium">
+        <a href={bookHref(chat.id)} className="tile-action flex h-10 items-center justify-center rounded-btn text-small font-medium">
           Book a session
         </a>
       </div>

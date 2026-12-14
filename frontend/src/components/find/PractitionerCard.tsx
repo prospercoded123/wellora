@@ -1,15 +1,12 @@
 import { useState } from 'react'
 import { BookmarkSimpleIcon, CheckIcon, SealCheckIcon, ShareNetworkIcon, StarIcon } from '@phosphor-icons/react'
 import RaisedButton from '../RaisedButton'
-import { BOOK_HREF } from '@/data/samplePractitioners'
+import { bookHref, profileHref } from '@/lib/booking-routes'
 import { relativeDay } from '@/lib/dates'
 import { hasRating, lowestFee, type Practitioner } from '@/lib/directory'
 import { naira } from '@/lib/format'
 import { toggleSaved, useSaved } from '@/lib/savedStore'
 import { ROUTES } from '@/lib/routes'
-
-// TODO: the profile page isn't built yet. It will live at /app/find/:id.
-const profileHref = (id: string) => `#profile-${id}`
 
 const corner = 'grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground'
 
@@ -19,7 +16,7 @@ export default function PractitionerCard({ person, tags }: { person: Practitione
   const [copied, setCopied] = useState(false)
 
   const share = async () => {
-    const url = `${window.location.origin}${ROUTES.practitioners}${profileHref(person.id)}`
+    const url = `${window.location.origin}${ROUTES.practitioners}/${person.id}`
     try {
       if (navigator.share) await navigator.share({ title: `${person.name} on Wellora`, url })
       else {
@@ -83,7 +80,7 @@ export default function PractitionerCard({ person, tags }: { person: Practitione
       </dl>
 
       <div className="mt-4 flex gap-2">
-        <RaisedButton href={BOOK_HREF} tone="light" className="!h-11 flex-1 justify-center">
+        <RaisedButton href={bookHref(person.id)} tone="light" className="!h-11 flex-1 justify-center">
           Book session
         </RaisedButton>
         <button

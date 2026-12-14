@@ -45,3 +45,6 @@ export const sampleTests: OnlineTest[] = [
   test('t2', 'Sleep check-in', ibrahim.name, 'submitted', 'How your sleep has been lately.'),
   test('t3', 'Mood check-in', adaeze.name, 'reviewed', 'How your mood has been lately.'),
 ]
+
+/** A test just booked, ready to take. */
+export const newTest = (psychologist: string) => test(`t${Date.now().toString(36)}`, 'Stress check-in', psychologist, 'open', 'A picture of how the last two weeks have felt.')

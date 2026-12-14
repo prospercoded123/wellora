@@ -44,7 +44,7 @@ Buttons: Book a session, Message (shown only after you've booked), Report this p
 
 ### Directory as built (2026-12-14, needs approval)
 
-Title: Welcome, {first_name} (signed in) / Find a practitioner (public). Search by name, topic or language. Ask Ora. Filters: Support, Language, Available, Fee, More filters. All filters: Sort by, Support, Profession, Helps with, Languages, Available, Times, Fee per session, Rating. Clear all. Show {n} practitioners. Best for you / Results. Clear filters. Card: Rating, {n} ratings, New, Next free, Per session, Book session, Share, Save. No one matches all of that. Try removing a filter. Show more.
+Title: Welcome, {first_name} (signed in) / Find a practitioner (public). Search placeholder: Name or topic. Ask Ora. Filters: Support, Language, Available, Fee, More filters. All filters: Sort by, Support, Profession, Helps with, Languages, Available, Days that suit you, Start time (slider), Fee per session (slider), Rating, at least (five stars). Clear all. Show {n} practitioners. Best for you / Results. Clear filters. Card: Rating, {n} ratings, New, Next free, Per session, Book session, Share, Save. No one matches all of that. Try removing a filter. Show more.
 
 ## Notes (not shown)
 

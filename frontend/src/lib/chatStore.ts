@@ -39,6 +39,11 @@ export function retryMessage(chatId: string, messageId: string) {
   void transmit(chatId, messageId)
 }
 
+/** Chat opens once a booking is paid (FR-29). */
+export function startChat(person: Pick<Conversation, 'id' | 'name' | 'profession' | 'photo'>) {
+  if (!store.get().some(c => c.id === person.id)) store.set([...store.get(), { ...person, closed: false, unread: 0, messages: [] }])
+}
+
 export function markRead(chatId: string) {
   if (store.get().some(c => c.id === chatId && c.unread > 0)) update(chatId, c => ({ ...c, unread: 0 }))
 }

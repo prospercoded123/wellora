@@ -48,6 +48,9 @@ Not checked in light:
 - [ ] Directory is sample data (`src/data/directory.ts`). The search API has no rating, session-times filter, sort or text search, and needs a client login, so the public page needs a public endpoint.
 - [ ] Saving a practitioner (bookmark) is not in the PRD and lasts for the tab only.
 
+- [ ] Booking is front end only: open times are made from usual hours (`src/lib/slots.ts`), the hold is a timer on the page, and payment is a stand-in (`src/lib/payment.ts`; `?pay=failed|pending|closed|taken` previews each result). Wire booking, Paystack redirect and server verification.
+- [ ] Profile bios and reviews are made up. The email-not-verified state on booking waits for sign-in.
+
 ## Home page
 
 - [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.

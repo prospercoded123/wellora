@@ -1,7 +1,8 @@
 import { SealCheckIcon } from '@phosphor-icons/react'
 import RowDashes from '../../row/RowDashes'
 import { useRowPosition } from '../../row/useRowPosition'
-import { BOOK_HREF, samplePractitioners } from '@/data/samplePractitioners'
+import { bookByName } from '@/lib/booking-routes'
+import { samplePractitioners } from '@/data/samplePractitioners'
 
 const suggested = samplePractitioners.slice(0, 3)
 
@@ -23,7 +24,7 @@ export default function PractitionerRow() {
               <SealCheckIcon size={12} weight="fill" className="ml-1 inline align-[-2px] text-positive" aria-label="Verified" />
             </p>
             <p className="whitespace-nowrap text-[10px] text-muted-foreground">{person.profession}</p>
-            <a href={BOOK_HREF} aria-label={`Book ${person.name}`} className="tile-action mt-3 flex h-8 w-full items-center justify-center rounded-input text-caption font-medium">
+            <a href={bookByName(person.name)} aria-label={`Book ${person.name}`} className="tile-action mt-3 flex h-8 w-full items-center justify-center rounded-input text-caption font-medium">
               Book
             </a>
           </li>
