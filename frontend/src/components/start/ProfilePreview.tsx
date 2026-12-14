@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { ArrowsOutSimpleIcon, LockSimpleIcon, MinusIcon, MoonIcon, SunIcon, UserIcon, XIcon } from '@phosphor-icons/react'
+import { LockSimpleIcon, MoonIcon, SunIcon, UserIcon } from '@phosphor-icons/react'
 import Logo from '../Logo'
 import PanelScanner from '../PanelScanner'
 import { LANGUAGE_OPTIONS, PREVIEW_SECTIONS, SUPPORT_TYPES, TIME_IDS, TOPICS, type Answers, type Option, type PreviewSection } from '@/data/preferences'
@@ -43,11 +43,8 @@ function useShift(active: PreviewSection | undefined, answers: Answers) {
   return [frame, shift] as const
 }
 
-const WINDOW_BUTTONS = [
-  { color: 'bg-mac-close', icon: XIcon },
-  { color: 'bg-mac-minimise', icon: MinusIcon },
-  { color: 'bg-mac-zoom', icon: ArrowsOutSimpleIcon },
-]
+/** macOS close, minimise and zoom: the colours alone say it. */
+const WINDOW_BUTTONS = ['bg-mac-close', 'bg-mac-minimise', 'bg-mac-zoom']
 
 const DAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const isWeekend = (day: number) => day >= 5
@@ -124,10 +121,8 @@ export default function ProfilePreview({ answers, active }: { answers: Answers; 
 
       <div className="absolute -bottom-6 -right-6 left-10 top-28 flex flex-col overflow-hidden rounded-tl-block border border-mock-line bg-mock-surface shadow-[0_24px_60px_var(--device-shadow)]">
         <div className="relative z-10 flex items-center gap-2 border-b border-mock-line bg-mock-surface px-5 py-3">
-          {WINDOW_BUTTONS.map(({ color, icon: ButtonIcon }) => (
-            <span key={color} className={`grid size-3.5 place-items-center rounded-full text-ink/70 ${color}`}>
-              <ButtonIcon size={9} weight="bold" />
-            </span>
+          {WINDOW_BUTTONS.map(color => (
+            <span key={color} className={`size-3.5 rounded-full ${color}`} />
           ))}
           <span className="ml-3 flex items-center gap-1.5 rounded-btn bg-mock-fill px-4 py-1 text-small text-mock-muted">
             <LockSimpleIcon size={12} />
