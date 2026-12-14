@@ -21,12 +21,12 @@ M4 focuses on completing the booking workflow infrastructure and notification sy
 - [x] `PATCH /clients/me/profile` endpoint - updates bio, photoUrl, sessionLanguages
 - [ ] Session languages UI is frontend-owned; backend API complete
 
-### M2-T6.2: Services fee validation
+### M2-T6.2: Services fee validation ✅ COMPLETE
 
-- [ ] Admin fee range configuration (admin settings endpoint)
-- [ ] Backend validation of practitioner service fees against admin range
-- [ ] Error response when fee is outside allowed range
-- [ ] Fee validation middleware or service helper
+- [x] Admin fee range configuration (admin settings endpoint)
+- [x] Backend validation of practitioner service fees against admin range
+- [x] Error response when fee is outside allowed range
+- [x] Fee validation middleware or service helper
 
 ### M3-T11.2: Notification system integration
 

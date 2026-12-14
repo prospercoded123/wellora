@@ -12,6 +12,7 @@ import { DRIZZLE_DATABASE } from '../database/database.constants';
 import type { databaseSchema } from '../database/database.schema';
 import { payment, paymentAllocation, paymentEvent, refund, refundRequest } from './payment.schema';
 import { booking, bookingEvent } from '../bookings/booking.schema';
+import { SettingsService } from '../settings/settings.service';
 
 export type CreatePaymentResult = {
   paymentId: string;
@@ -22,6 +23,7 @@ export type RefundCalculation = {
   amountKobo: number;
   refundablePercentage: number;
   merchantFeeRefundedKobo: number;
+  platformFeeRefundedKobo: number;
 };
 
 @Injectable()
@@ -29,10 +31,13 @@ export class PaymentsService {
   private readonly paystackPublicKey = process.env.PAYSTACK_PUBLIC_KEY;
   private readonly paystackSecretKey = process.env.PAYSTACK_SECRET_KEY;
   private readonly paystackIntegrationUrl = 'https://api.paystack.co';
+  // Default platform fee: 15% (1500 basis points)
+  private readonly DEFAULT_PLATFORM_FEE_BPS = 1500;
 
   constructor(
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
+    private readonly settingsService: SettingsService,
   ) {}
 
   async createPaymentIntent(
@@ -82,9 +87,13 @@ export class PaymentsService {
       }
     }
 
-    // Calculate amounts: 1.5% + ₦100 merchant fee
+    // Get platform fee from settings (in basis points)
+    const platformFeeBps = await this.settingsService.getCurrentPlatformFeeBps();
+
+    // Calculate amounts with platform fee and merchant fee
+    const platformFeeKobo = Math.floor(amountKobo * (platformFeeBps / 10000));
     const merchantFeeKobo = Math.floor(amountKobo * 0.015) + 100;
-    const practitionerShareKobo = amountKobo - merchantFeeKobo;
+    const practitionerShareKobo = amountKobo - platformFeeKobo - merchantFeeKobo;
 
     // Create payment record in database first (pending status)
     const paymentRecord = await this.db.transaction(async (tx) => {
@@ -116,7 +125,8 @@ export class PaymentsService {
         paymentId: newPayment.id,
         bookingId,
         amountKobo,
-        commissionKobo: merchantFeeKobo,
+        platformFeeKobo,
+        merchantFeeKobo,
         practitionerShareKobo,
       });
 
@@ -450,7 +460,8 @@ export class PaymentsService {
     const calculation = this.calculateRefund(
       bookingRecord.startsAt,
       allocation.amountKobo,
-      allocation.commissionKobo,
+      allocation.platformFeeKobo ?? 0,
+      allocation.merchantFeeKobo ?? 0,
     );
 
     // Create refund request
@@ -484,6 +495,7 @@ export class PaymentsService {
   calculateRefund(
     sessionStart: Date,
     amountKobo: number,
+    platformFeeKobo: number,
     merchantFeeKobo: number,
   ): RefundCalculation {
     const now = new Date();
@@ -499,11 +511,13 @@ export class PaymentsService {
     }
 
     const refundAmountKobo = Math.floor((amountKobo * refundablePercentage) / 100);
+    const platformFeeRefundedKobo = Math.floor((platformFeeKobo * refundablePercentage) / 100);
     const merchantFeeRefundedKobo = Math.floor((merchantFeeKobo * refundablePercentage) / 100);
 
     return {
       amountKobo: refundAmountKobo,
       refundablePercentage,
+      platformFeeRefundedKobo,
       merchantFeeRefundedKobo,
     };
   }
@@ -553,7 +567,8 @@ export class PaymentsService {
     const calculation = this.calculateRefund(
       bookingRecord.startsAt,
       allocation.amountKobo,
-      allocation.commissionKobo,
+      allocation.platformFeeKobo ?? 0,
+      allocation.merchantFeeKobo ?? 0,
     );
 
     if (calculation.amountKobo <= 0) {

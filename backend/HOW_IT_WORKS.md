@@ -26,7 +26,10 @@ SessionsService.createSession()
        ├── Create bookingEvent audit record
        ├── Create payment intent (transitions to 'awaiting_payment')
        │   ├── Create payment record (status: 'pending')
-       │   ├── Create paymentAllocation (commission: 1.5% + ₦100)
+       │   ├── Calculate paymentAllocation:
+       │   │   ├── platformFeeKobo = amount × (platformFeeBps ÷ 10000)
+       │   │   ├── merchantFeeKobo = amount × 0.015 + 100 (Paystack)
+       │   │   └── practitionerShareKobo = amount - platformFeeKobo - merchantFeeKobo
        │   ├── Update booking status to 'awaiting_payment'
        │   └── Create paymentEvent audit record
        ├── Queue notification to practitioner
@@ -109,10 +112,22 @@ SessionsService.cancelSession()
 
 **Payment Tables** (`payments/payment.schema.ts`)
 - `payment` - Payment records with status (pending, succeeded, failed, refunded)
-- `paymentAllocation` - Links payment to booking with commission/practitioner share
+- `paymentAllocation` - Links payment to booking with fee breakdown:
+  - `platformFeeKobo` - Admin-configurable platform fee (Fiverr-style)
+  - `merchantFeeKobo` - Paystack processing fee (1.5% + ₦100)
+  - `practitionerShareKobo` - Amount practitioner receives
 - `paymentEvent` - Audit trail of payment status changes
 - `refundRequest` - Refund requests with calculated amounts
 - `refund` - Processed refunds with provider references
+
+**Settings Tables** (`settings/settings.schema.ts`) - NEW (M2-T6.2)
+- `platformFeeConfig` - Singleton table storing current active platform fee percentage
+- `platformFeeSetting` - Audit trail of all fee changes (effective_from/until, reason, updated_by)
+
+**Other Tables**
+- `notifications` - In-app notification records
+- `notificationPreference` - Per-user notification preferences
+- `review` - Booking reviews and ratings
 
 ### Relationship Diagram
 

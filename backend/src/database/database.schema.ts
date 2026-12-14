@@ -9,15 +9,17 @@ import { payoutSchema } from '../payouts/payout.schema';
 import { recommendationSchema } from '../recommendations/recommendation.schema';
 import { reviewSchema } from '../reviews/review.schema';
 import { sessionSchema } from '../sessions/session.schema';
+import { settingsSchema } from '../settings/settings.schema';
 import { testingSchema } from '../testing/testing.schema';
 
 export const databaseSchema = {
   ...authSchema,
   ...auditSchema,
-  ...catalogSchema,
   ...bookingSchema,
+  ...catalogSchema,
   ...paymentSchema,
   ...sessionSchema,
+  ...settingsSchema,
   ...testingSchema,
   ...reviewSchema,
   ...recommendationSchema,
