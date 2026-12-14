@@ -21,7 +21,7 @@ export default function Bubble({ message, photo, onRetry, onReport }: BubbleProp
   return (
     <li className={`group flex items-end gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
       {!mine && <img src={photo} alt="" className="mb-5 size-7 shrink-0 rounded-full object-cover object-top" />}
-      <div className={`flex max-w-[78%] flex-col ${mine ? 'items-end' : 'items-start'}`}>
+      <div className={`flex max-w-[85%] flex-col ${mine ? 'items-end' : 'items-start'}`}>
         <div
           className={`pop-in whitespace-pre-wrap break-words rounded-tile px-3.5 py-2 text-[15px] leading-snug ${
             mine ? 'rounded-br-[6px] bg-brand text-brand-foreground' : 'rounded-bl-[6px] bg-foreground/[0.08]'
@@ -29,7 +29,7 @@ export default function Bubble({ message, photo, onRetry, onReport }: BubbleProp
         >
           {message.kind === MESSAGE_KIND.voice ? <VoiceNote url={message.audioUrl} seconds={message.audioSeconds} /> : message.body}
         </div>
-        <span className="mt-1 flex items-center gap-1 text-caption text-subtle">
+        <span className="mt-0.5 flex items-center gap-1 text-caption text-subtle">
           {time(new Date(message.sentAt))}
           {tick && !failed && <tick.icon size={14} role="img" aria-label={tick.label} />}
           {failed && (

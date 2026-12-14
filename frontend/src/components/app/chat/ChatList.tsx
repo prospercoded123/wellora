@@ -17,9 +17,9 @@ export default function ChatList({ chats, activeId, onOpen, className = '' }: Ch
 
   return (
     <div className={`min-h-0 flex-col ${className}`}>
-      <div className="px-4 pt-4">
-        <h1 className="text-[24px] font-normal leading-tight">Messages</h1>
-        <label className="mt-3 flex h-10 items-center gap-2 rounded-input bg-foreground/[0.06] px-3">
+      <div className="px-3 pt-3">
+        <h1 className="text-[20px] font-normal leading-tight">Messages</h1>
+        <label className="mt-2 flex h-9 items-center gap-2 rounded-input bg-foreground/[0.06] px-3">
           <MagnifyingGlassIcon size={16} className="shrink-0 text-muted-foreground" aria-hidden />
           <input
             type="search"
@@ -30,7 +30,7 @@ export default function ChatList({ chats, activeId, onOpen, className = '' }: Ch
             className="w-full bg-transparent text-small outline-none placeholder:text-subtle"
           />
         </label>
-        <div role="group" aria-label="Show" className="mt-3 flex gap-5 border-b border-border">
+        <div role="group" aria-label="Show" className="mt-2 flex gap-5 border-b border-border">
           {Object.values(FILTERS).map(name => (
             <button
               key={name}
@@ -46,7 +46,7 @@ export default function ChatList({ chats, activeId, onOpen, className = '' }: Ch
       </div>
 
       {shown.length ? (
-        <ul className="min-h-0 flex-1 overflow-y-auto p-2">
+        <ul className="min-h-0 flex-1 overflow-y-auto p-1.5">
           {shown.map(chat => (
             <li key={chat.id}>
               <ChatRow chat={chat} active={chat.id === activeId} onOpen={onOpen} />

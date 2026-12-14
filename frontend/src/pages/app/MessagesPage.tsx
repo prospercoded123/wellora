@@ -44,9 +44,9 @@ export default function MessagesPage() {
   const inChat = !desktop && Boolean(chat)
 
   return (
-    <AppShell immersive={inChat}>
+    <AppShell immersive={inChat} fill>
       <div
-        className={`relative overflow-hidden bg-card lg:grid lg:h-[calc(100dvh-84px)] lg:min-h-[480px] lg:grid-cols-[320px_minmax(0,1fr)] ${profileOpen ? 'xl:grid-cols-[300px_minmax(0,1fr)_260px]' : ''} lg:rounded-card lg:ring-1 lg:ring-foreground/10 ${
+        className={`relative overflow-hidden bg-card lg:grid lg:h-full lg:grid-cols-[280px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] ${profileOpen ? 'xl:grid-cols-[280px_minmax(0,1fr)_260px]' : ''} lg:rounded-card lg:ring-1 lg:ring-foreground/10 ${
           inChat ? 'grid h-dvh' : 'rounded-card ring-1 ring-foreground/10'
         }`}
       >

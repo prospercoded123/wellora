@@ -30,7 +30,7 @@ export default function Composer({ onSend }: { onSend: (content: MessageContent)
   }
 
   return (
-    <div className="p-3">
+    <div className="p-2">
       {error && (
         <p role="alert" className="mb-2 text-small text-danger">
           {error}

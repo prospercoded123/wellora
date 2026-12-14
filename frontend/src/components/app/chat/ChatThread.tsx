@@ -41,7 +41,7 @@ export default function ChatThread({ chat, onBack, onProfile }: { chat: Conversa
 
   return (
     <section aria-label={`Chat with ${chat.name}`} className="flex min-h-0 min-w-0 flex-col bg-background/40">
-      <header className="flex items-center gap-2 border-b border-border px-3 py-2">
+      <header className="flex items-center gap-2 border-b border-border px-2 py-1">
         <button type="button" onClick={onBack} aria-label="Back to messages" className={`${icon} lg:hidden`}>
           <ArrowLeftIcon size={18} aria-hidden />
         </button>
@@ -60,7 +60,7 @@ export default function ChatThread({ chat, onBack, onProfile }: { chat: Conversa
       </header>
 
       {/* Stays on every conversation (FR-31) */}
-      <p className="flex items-center justify-center gap-2 border-b border-border px-3 py-1.5 text-center text-caption text-muted-foreground">
+      <p className="flex items-center justify-center gap-2 border-b border-border px-3 py-1 text-center text-caption text-muted-foreground">
         <PhoneIcon size={12} className="shrink-0" aria-hidden />
         <span>
           Not for emergencies. If you're in danger, see{' '}
@@ -71,12 +71,12 @@ export default function ChatThread({ chat, onBack, onProfile }: { chat: Conversa
         </span>
       </p>
 
-      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+      <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-3 py-2">
         <p className="mx-auto flex max-w-[420px] items-start gap-2 text-center text-caption text-subtle">
           <LockSimpleIcon size={14} className="mt-0.5 shrink-0" aria-hidden />
           Only you and {firstName} can read this chat. Our team can see it if we need to keep people safe or look into a report, and we log each time.
         </p>
-        <ol className="mt-3 flex flex-col gap-2">
+        <ol className="mt-2 flex flex-col gap-1.5">
           {chat.messages.map((message, i) => {
             const sent = new Date(message.sentAt)
             const newDay = i === 0 || dayKey(sent) !== dayKey(new Date(chat.messages[i - 1].sentAt))

@@ -40,8 +40,11 @@ function NavRow({ link: { label, href, icon: LinkIcon } }: { link: AppLink }) {
  * the date, notifications and account. Phones: a top bar and bottom tabs. Crisis help is one tap on both.
  * Ctrl K or Cmd K opens search from anywhere.
  */
-/** `immersive` gives the whole phone screen to the page (an open chat): no top bar, tabs or padding. */
-export default function AppShell({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
+/**
+ * `immersive` gives the whole phone screen to the page (an open chat): no top bar, tabs or padding.
+ * `fill` gives the desktop window to the page: full width and height, thin margins (Messages).
+ */
+export default function AppShell({ children, immersive = false, fill = false }: { children: ReactNode; immersive?: boolean; fill?: boolean }) {
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const close = () => setDialog(null)
 
@@ -57,7 +60,7 @@ export default function AppShell({ children, immersive = false }: { children: Re
   }, [])
 
   return (
-    <div className="min-h-dvh bg-background lg:pl-[264px]">
+    <div className={`min-h-dvh bg-background lg:pl-[264px] ${fill ? 'lg:flex lg:h-dvh lg:flex-col' : ''}`}>
       <aside className="fixed inset-y-3 left-3 hidden w-[240px] flex-col overflow-y-auto rounded-card bg-card p-4 ring-1 ring-foreground/10 lg:flex">
         <Logo />
         <button type="button" onClick={() => setDialog(DIALOGS.search)} className="mt-6 flex h-10 items-center gap-2 rounded-input border border-border bg-background/50 px-3 text-small text-muted-foreground hover:border-foreground/30">
@@ -91,7 +94,7 @@ export default function AppShell({ children, immersive = false }: { children: Re
         </div>
       </aside>
 
-      <header className={`${immersive ? 'hidden' : 'flex'} sticky top-0 z-20 items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:flex lg:justify-end lg:gap-2 lg:border-0 lg:px-6 lg:pt-3`}>
+      <header className={`${immersive ? 'hidden' : 'flex'} sticky top-0 z-20 items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:flex lg:justify-end lg:gap-2 lg:border-0 ${fill ? 'lg:px-3 lg:py-1' : 'lg:px-6 lg:pt-3'}`}>
         <span className="mr-auto lg:hidden">
           <Logo />
         </span>
@@ -104,8 +107,8 @@ export default function AppShell({ children, immersive = false }: { children: Re
         <AccountMenu onAsk={() => setDialog(DIALOGS.ask)} />
       </header>
 
-      <main className={`lg:px-6 lg:pb-6 lg:pt-0 ${immersive ? '' : 'px-4 pb-24 pt-3'}`}>
-        <div className="mx-auto max-w-[1100px]">{children}</div>
+      <main className={`lg:pt-0 ${fill ? 'lg:min-h-0 lg:flex-1 lg:px-3 lg:pb-3' : 'lg:px-6 lg:pb-6'} ${immersive ? '' : 'px-4 pb-24 pt-3'}`}>
+        <div className={fill ? 'lg:h-full' : 'mx-auto max-w-[1100px]'}>{children}</div>
       </main>
 
       <TabBar items={SECTIONS_NAV} current={SECTIONS_NAV.findIndex(link => isCurrent(link.href))} className={`${immersive ? 'hidden' : ''} z-20 lg:hidden`} />
