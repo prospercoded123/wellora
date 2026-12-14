@@ -1,8 +1,9 @@
+import { TOPIC_PARAM, TOPICS } from '@/data/preferences'
+import { ROUTES } from '@/lib/routes'
 import { findPractitionerHref } from '@/lib/sections'
-// Question and tiles from docs/design/copy/public/02-hero.md
-const topics = ['Stress', 'Low mood', 'Worry or anxiety', 'Relationships', 'Work or study', 'Not sure yet']
 
-const slug = (t: string) => t.toLowerCase().replace(/\s+/g, '-')
+// Question and tiles from docs/design/copy/public/02-hero.md
+const topics = TOPICS.filter(t => t.onHome)
 
 /*
  * Desktop and tablet: a grid of tiles.
@@ -19,17 +20,17 @@ function TileList({ copy = false }: { copy?: boolean }) {
       ].join(' ')}
     >
       {topics.map(topic => (
-        <li key={topic}>
+        <li key={topic.id}>
           {/* Each tile opens the guided questions with this answer picked. */}
           <a
-            href={`#start?topic=${slug(topic)}`}
+            href={`${ROUTES.start}?${TOPIC_PARAM}=${topic.id}`}
             tabIndex={copy ? -1 : undefined}
-            data-label={topic}
+            data-label={topic.label}
             className="raised-secondary pill-fill flex h-14 items-center justify-center whitespace-nowrap rounded-tile px-5 text-center text-[16px] font-medium sm:px-4"
           >
             {/* The rolling labels are absolute; this hidden copy gives the tile its width. */}
-            <span className="invisible">{topic}</span>
-            <span className="pill-label">{topic}</span>
+            <span className="invisible">{topic.label}</span>
+            <span className="pill-label">{topic.label}</span>
           </a>
         </li>
       ))}

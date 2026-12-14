@@ -23,6 +23,7 @@ import HelpPage from '@/pages/HelpPage'
 import PractitionersPage from '@/pages/PractitionersPage'
 import PricingPage from '@/pages/PricingPage'
 import RankPage from '@/pages/RankPage'
+import StartPage from '@/pages/start/StartPage'
 import VerifyPage from '@/pages/VerifyPage'
 
 function HomePage() {
@@ -57,6 +58,7 @@ const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.privacy]: { title: 'Privacy policy | Wellora', element: <PolicyPage policy={privacyPolicy} /> },
   [ROUTES.terms]: { title: 'Terms of service | Wellora', element: <PolicyPage policy={terms} /> },
   [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
+  [ROUTES.start]: { title: 'Find your fit | Wellora', element: <StartPage /> },
   [ROUTES.signUp]: { title: 'Sign up | Wellora', element: <SignUpPage /> },
   [ROUTES.logIn]: { title: 'Log in | Wellora', element: <LogInPage /> },
   [ROUTES.resetPassword]: { title: 'Reset your password | Wellora', element: <ResetPasswordPage /> },

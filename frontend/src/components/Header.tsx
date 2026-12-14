@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
-import { PhoneIcon } from '@phosphor-icons/react'
+import CrisisButton from './CrisisButton'
 import NotchNav, { type NavItem } from './NotchNav'
 import MobileMenu, { MenuToggle } from './MobileMenu'
 import ThemeToggle from './ThemeToggle'
@@ -18,25 +18,6 @@ const items: NavItem[] = [
   { label: 'Pricing', href: ROUTES.pricing },
   { label: 'For practitioners', href: ROUTES.forPractitioners },
 ]
-
-const crisisTones = {
-  dark: 'border-foreground/60 text-foreground hover:border-foreground hover:bg-foreground/10',
-  light: 'border-ink/30 text-ink hover:border-ink/60 hover:bg-ink/5',
-}
-
-/** `onLight` for white surfaces (the quick bar). */
-function CrisisButton({ compact = false, onLight = false }: { compact?: boolean; onLight?: boolean }) {
-  return (
-    <a
-      href={ROUTES.crisis}
-      className={`inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-btn border px-2.5 text-[13.5px] font-medium transition-colors ${crisisTones[onLight ? 'light' : 'dark']}`}
-      aria-label={compact ? 'Need help now?' : undefined}
-    >
-      <PhoneIcon size={13} aria-hidden="true" />
-      {!compact && <span>Need help now?</span>}
-    </a>
-  )
-}
 
 /*
  * Named effect: Quick bar. Once the reader is past the hero, scrolling up brings down a slim white raised pill

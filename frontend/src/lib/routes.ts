@@ -12,6 +12,7 @@ export const ROUTES = {
   refunds: '/refunds',
   signUp: '/signup',
   logIn: '/login',
+  start: '/start',
   resetPassword: '/reset',
 } as const
 

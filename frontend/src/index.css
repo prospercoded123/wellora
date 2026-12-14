@@ -25,6 +25,10 @@
   --ink-raised: #34485F;
   /* Raised button (2026-12-10): lighter blue for the top of the bevel gradient. */
   --brand-highlight: #2A7AD0;
+  /* macOS window buttons on the profile preview (2026-12-14). Same in both themes. */
+  --mac-close: #FF5F57;
+  --mac-minimise: #FEBC2E;
+  --mac-zoom: #28C840;
 }
 
 /*
@@ -132,6 +136,9 @@
   --color-on-ink-muted: var(--on-ink-muted);
   --color-on-ink-line: var(--on-ink-line);
   --color-ink-card: var(--ink-card);
+  --color-mac-close: var(--mac-close);
+  --color-mac-minimise: var(--mac-minimise);
+  --color-mac-zoom: var(--mac-zoom);
   --color-mock-surface: var(--mock-surface);
   --color-mock-card: var(--mock-card);
   --color-mock-text: var(--mock-text);
@@ -548,4 +555,16 @@
 .quick-bar[data-shown] {
   transform: none;
   opacity: 1;
+}
+
+/*
+ * Named effect: Settle in (start pages profile preview). A new answer eases in from the question's
+ * side and comes to rest. Reduced motion shows it at once (global rule above).
+ */
+@keyframes settle-in {
+  from { opacity: 0; transform: translateX(28px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.settle-in {
+  animation: settle-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
