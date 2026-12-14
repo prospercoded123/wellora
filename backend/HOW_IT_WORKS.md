@@ -24,8 +24,63 @@ SessionsService.createSession()
        ├── Check for booking conflicts (time overlap)
        ├── Create booking record (status: 'held')
        ├── Create bookingEvent audit record
+       ├── Create payment intent (transitions to 'awaiting_payment')
+       │   ├── Create payment record (status: 'pending')
+       │   ├── Create paymentAllocation (commission: 1.5% + ₦100)
+       │   ├── Update booking status to 'awaiting_payment'
+       │   └── Create paymentEvent audit record
        ├── Queue notification to practitioner
-       └── Return booking data
+       └── Return booking data with payment details
+```
+
+### Payment Confirmation Flow (Webhook)
+
+```
+Paystack → POST /v1/payments/webhook
+       ↓
+PaymentsController.handlePaystackWebhook()
+       ├── Verify webhook signature
+       ├── Parse charge event
+       └── Process event type:
+           
+           charge.success:
+               ├── Get payment by bookingId from metadata
+               ├── Update payment to 'succeeded'
+               ├── Update booking to 'confirmed'
+               └── Create paymentEvent 'succeeded'
+
+           charge.failed:
+               ├── Get payment by bookingId from metadata
+               ├── Update payment to 'failed'
+               ├── Update booking back to 'held'
+               └── Create paymentEvent 'failed'
+```
+
+### Session Cancellation Flow
+
+```
+Client PATCH /v1/clients/me/sessions/:id/cancel
+       ↓
+SessionsService.cancelSession()
+       ├── Verify booking belongs to client
+       ├── Check session hasn't started yet
+       ├── Create bookingEvent (type: 'cancelled')
+       ├── Check payment status:
+       │
+       │   succeeded:
+       │       ├── Calculate refund (100% if >24h, 0% if <24h)
+       │       ├── Create refundRequest (status: 'requested')
+       │       └── Queue refund processing
+       │
+       │   pending:
+       │       └── Mark payment as failed (no refund)
+       │
+       │   no payment:
+       │       └── No action needed
+       │
+       ├── Update booking to 'cancelled'
+       ├── Queue notification to practitioner
+       └── Return cancellation result with refund info
 ```
 
 ## Database Architecture
@@ -51,6 +106,13 @@ SessionsService.createSession()
 - `conversation` - Direct messaging between client & practitioner
 - `message` - Messages within conversations
 - `sessionOutcome` - Session completion/resolution states
+
+**Payment Tables** (`payments/payment.schema.ts`)
+- `payment` - Payment records with status (pending, succeeded, failed, refunded)
+- `paymentAllocation` - Links payment to booking with commission/practitioner share
+- `paymentEvent` - Audit trail of payment status changes
+- `refundRequest` - Refund requests with calculated amounts
+- `refund` - Processed refunds with provider references
 
 ### Relationship Diagram
 
@@ -138,6 +200,8 @@ Access via `/v1/*` paths (set via `apiVersionHeader` in main.ts).
 | `FIREBASE_PRIVATE_KEY` | Admin SDK auth |
 | `SENTRY_DSN` | Error tracking (optional) |
 | `LOG_LEVEL` | Pino logging verbosity |
+| `PAYSTACK_PUBLIC_KEY` | Paystack public key for frontend |
+| `PAYSTACK_SECRET_KEY` | Paystack secret key for API |
 
 ## Key Patterns
 

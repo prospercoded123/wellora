@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { and, desc, eq, gt, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, or, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
@@ -19,6 +19,7 @@ import {
 } from '../catalog/catalog.schema';
 import { booking, bookingEvent } from '../bookings/booking.schema';
 import { NotificationsService } from '../notifications/notifications.service';
+import { PaymentsService } from '../payments/payments.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { CancelSessionDto } from './dto/cancel-session.dto';
 import type { BookingStatus } from '../bookings/booking.schema';
@@ -43,6 +44,7 @@ export class SessionsService {
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly notificationsService: NotificationsService,
+    private readonly paymentsService: PaymentsService,
   ) {}
 
   async createSession(
@@ -56,6 +58,12 @@ export class SessionsService {
     practitionerId: string;
     serviceId: string;
     feeKobo: number;
+    payment: {
+      paymentId: string;
+      clientSecret: string;
+      authorizationUrl?: string;
+      accessCode?: string;
+    };
   }> {
     // Verify client exists and is active
     const [client] = await this.db
@@ -150,10 +158,11 @@ export class SessionsService {
       });
     }
 
-    // Create booking
+    // Create booking with awaiting_payment status (payment created in advance)
     const timezoneSnapshot = practitioner.timezone ?? 'Africa/Lagos';
     const priceKobo = practitionerSvc.feeKobo;
 
+    // Create booking first with held status (requires payment confirmation)
     const bookingRecord = await this.db.transaction(async (tx) => {
       const [newBooking] = await tx
         .insert(booking)
@@ -192,6 +201,13 @@ export class SessionsService {
       return newBooking;
     });
 
+    // Create payment intent (transitions booking from held to awaiting_payment)
+    const paymentIntent = await this.paymentsService.createPaymentIntent(
+      bookingRecord.id,
+      clientId,
+      priceKobo,
+    );
+
     // Queue notification to practitioner
     await this.notificationsService.send({
       userId: practitioner.userId,
@@ -200,14 +216,26 @@ export class SessionsService {
       resourceId: bookingRecord.id,
     });
 
+    // Return the updated booking status (awaiting_payment after payment creation)
+    const updatedBooking = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingRecord.id))
+      .limit(1);
+
     return {
       id: bookingRecord.id,
-      status: bookingRecord.status,
+      status: updatedBooking[0]?.status ?? 'awaiting_payment',
       startsAt: bookingRecord.startsAt,
       endsAt: bookingRecord.endsAt,
       practitionerId: dto.practitionerId,
       serviceId: dto.serviceId,
       feeKobo: priceKobo,
+      payment: {
+        paymentId: paymentIntent.paymentId,
+        clientSecret: paymentIntent.clientSecret,
+        authorizationUrl: `https://paystack.com/pay/${paymentIntent.paymentId}`,
+      },
     };
   }
 
@@ -300,21 +328,28 @@ export class SessionsService {
     status: BookingStatus;
     cancelledAt: Date | null;
     cancelReasonCode: string | null;
+    refund?: {
+      refundRequestID: string;
+      refundablePercentage: number;
+      amountKobo: number;
+    };
   }> {
-    // Verify client owns this booking
-    const existingBookings = await this.db
+    // Verify client owns this booking (held or awaiting_payment status)
+    const [existingBooking] = await this.db
       .select()
       .from(booking)
       .where(
         and(
           eq(booking.id, bookingId),
           eq(booking.clientId, clientId),
-          sql`${booking.status} = 'held'`,
+          or(
+            eq(booking.status, 'held'),
+            eq(booking.status, 'awaiting_payment'),
+          ),
         ),
       )
       .limit(1);
 
-    const existingBooking = existingBookings[0];
     if (!existingBooking) {
       throw new NotFoundException('Booking not found or already processed');
     }
@@ -329,35 +364,67 @@ export class SessionsService {
       });
     }
 
-    const updatedResult = await this.db.transaction(async (tx) => {
-      const [updatedBooking] = await tx
-        .update(booking)
-        .set({
-          status: 'cancelled',
-          cancelledAt: new Date(),
-          cancelReasonCode: dto.reasonCode,
-          updatedAt: new Date(),
-        })
-        .where(eq(booking.id, bookingId))
-        .returning();
-
-      if (!updatedBooking) {
-        throw new Error('Failed to cancel booking');
-      }
-
-      // Create booking event for audit
-      await tx.insert(bookingEvent).values({
-        id: randomUUID(),
-        bookingId: bookingId,
-        actorId: clientId,
-        eventType: 'cancelled',
-        fromStatus: existingBooking.status,
-        toStatus: 'cancelled',
-        reasonCode: dto.reasonCode,
-      });
-
-      return updatedBooking;
+    // Create booking event for audit before updating status
+    await this.db.insert(bookingEvent).values({
+      id: randomUUID(),
+      bookingId: bookingId,
+      actorId: clientId,
+      eventType: 'cancelled',
+      fromStatus: existingBooking.status,
+      toStatus: 'cancelled',
+      reasonCode: dto.reasonCode,
     });
+
+    // Check if there's a payment to refund
+    const payment = await this.paymentsService.getPaymentByBookingId(bookingId);
+
+    let refundInfo: {
+      refundRequestID: string;
+      refundablePercentage: number;
+      amountKobo: number;
+    } | undefined;
+
+    // Process refund if payment exists and was successful
+    // Only refund if payment has actually been completed
+    if (payment && payment.status === 'succeeded') {
+      try {
+        const refundResult = await this.paymentsService.createRefundRequest(
+          bookingId,
+          clientId,
+          dto.reasonCode ?? 'client_requested',
+          dto.reasonText ?? undefined,
+        );
+
+        refundInfo = {
+          refundRequestID: refundResult.refundRequestId,
+          refundablePercentage: refundResult.calculation.refundablePercentage,
+          amountKobo: refundResult.calculation.amountKobo,
+        };
+      } catch (error) {
+        // Log error but don't fail the cancellation
+        console.error('Refund request failed:', error);
+      }
+    } else if (payment && payment.status === 'pending') {
+      // If payment was created but not confirmed, just cancel the booking
+      // No refund needed since payment was never completed
+      await this.paymentsService.updatePaymentFailureForCancelledBooking(
+        payment.id,
+        'booking_cancelled',
+      );
+    }
+
+    // Update booking status to cancelled
+    const [updatedBooking] = await this.db
+      .update(booking)
+      .set({
+        status: 'cancelled',
+        cancelledAt: new Date(),
+        cancelReasonCode: dto.reasonCode,
+        cancelReasonText: dto.reasonText,
+        updatedAt: new Date(),
+      })
+      .where(eq(booking.id, bookingId))
+      .returning();
 
     // Queue notification to practitioner
     const [practitionerProfileRecord] = await this.db
@@ -376,10 +443,11 @@ export class SessionsService {
     }
 
     return {
-      id: updatedResult.id,
-      status: updatedResult.status,
-      cancelledAt: updatedResult.cancelledAt,
-      cancelReasonCode: updatedResult.cancelReasonCode,
+      id: updatedBooking.id,
+      status: updatedBooking.status,
+      cancelledAt: updatedBooking.cancelledAt,
+      cancelReasonCode: updatedBooking.cancelReasonCode,
+      refund: refundInfo,
     };
   }
 
