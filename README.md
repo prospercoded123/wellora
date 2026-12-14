@@ -5,8 +5,7 @@ Wellora connects adults in Nigeria with verified psychologists and occupational 
 ## Repository structure
 
 ```text
-backend/       NestJS API, PostgreSQL schema, migrations, and Firebase Admin authentication
-neon.ts        Neon project configuration
+backend/       NestJS API, PostgreSQL schema, migrations, Firebase Admin authentication, and Neon project configuration (neon.ts)
 prd/           Product requirements and delivery documentation
 docs/          Architecture and supporting documentation
 ```
@@ -85,7 +84,7 @@ npm run test:e2e
 
 ## Neon configuration
 
-The root `neon.ts` file defines the Wellora Neon project configuration:
+The `backend/neon.ts` file defines the Wellora Neon project configuration:
 
 - Object storage bucket `uploads` is private.
 - New non-default branches expire after seven days.
