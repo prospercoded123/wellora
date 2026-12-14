@@ -23,6 +23,8 @@
   --ink-card: #1A2939;
   /* Top of the ink raised gradient (2026-12-14): lifts ink buttons so they carry the same tint as white ones. */
   --ink-raised: #34485F;
+  /* The dark inside of the 404 page's "0". Same in both themes. */
+  --hole: color-mix(in srgb, var(--block-ink), black 45%);
   /* Raised button (2026-12-10): lighter blue for the top of the bevel gradient. */
   --brand-highlight: #2A7AD0;
   /* macOS window buttons on the profile preview (2026-12-14). Same in both themes. */
@@ -49,6 +51,7 @@
   --brand-tint: #16314F;
   --accent-tint: #15352B;
   --status-danger-tint: #3A2226;
+  --danger: #F2827A; /* missed sessions, cancel buttons */
   --positive: #C4F7CA; /* "checked" icons */
   --info: #92EEFF;
   /* Secondary button: white on dark pages, ink on light ones. */
@@ -86,6 +89,7 @@
   --brand-tint: #EAF1FA;
   --accent-tint: #EAF6EC;
   --status-danger-tint: #FCEEEC;
+  --danger: var(--status-danger);
   --positive: #00742A;
   --info: #0055AA;
   --secondary-fill: linear-gradient(180deg, var(--ink-raised) -20%, var(--block-ink) 80%);
@@ -139,6 +143,7 @@
   --color-mac-close: var(--mac-close);
   --color-mac-minimise: var(--mac-minimise);
   --color-mac-zoom: var(--mac-zoom);
+  --color-danger: var(--danger);
   --color-mock-surface: var(--mock-surface);
   --color-mock-card: var(--mock-card);
   --color-mock-text: var(--mock-text);
@@ -539,6 +544,29 @@
   .timeline-stop { opacity: 1; }
   .is-drawn .timeline-line,
   .is-drawn .timeline-stop { animation: none; }
+}
+
+/*
+ * Named effect: Meet in the middle (404). The two 4s slide in from the sides, the 0 grows between
+ * them, then the words rise. Reduced motion shows it all at once.
+ */
+@keyframes meet-side {
+  from { opacity: 0; transform: translateX(var(--from)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes meet-middle {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+.meet-left { --from: -50vw; }
+.meet-right { --from: 50vw; }
+.meet-left,
+.meet-right { animation: meet-side 800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.meet-middle { animation: meet-middle 520ms cubic-bezier(0.34, 1.4, 0.64, 1) 380ms both; }
+.meet-after { animation: step-swap 420ms cubic-bezier(0.22, 1, 0.36, 1) 720ms both; }
+@media (prefers-reduced-motion: reduce) {
+  .meet-middle,
+  .meet-after { animation-delay: 0ms; }
 }
 
 /* In-page links (nav, footer) glide to their section, unless the reader prefers less motion. */

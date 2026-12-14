@@ -15,11 +15,14 @@ import { privacyPolicy } from '@/data/policies/privacyPolicy'
 import { refundPolicy } from '@/data/policies/refundPolicy'
 import { terms } from '@/data/policies/terms'
 import { currentPath, ROUTES, type Route } from '@/lib/routes'
+import AppHomePage from '@/pages/app/AppHomePage'
+import AppSectionPage from '@/pages/app/AppSectionPage'
 import LogInPage from '@/pages/auth/LogInPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import SignUpPage from '@/pages/auth/SignUpPage'
 import CrisisPage from '@/pages/CrisisPage'
 import HelpPage from '@/pages/HelpPage'
+import NotFoundPage from '@/pages/NotFoundPage'
 import PractitionersPage from '@/pages/PractitionersPage'
 import PricingPage from '@/pages/PricingPage'
 import RankPage from '@/pages/RankPage'
@@ -46,7 +49,7 @@ function HomePage() {
   )
 }
 
-// Pages by path, with their tab titles. No router yet; an unknown path shows the home page.
+// Pages by path, with their tab titles. No router yet; an unknown path shows the 404 page.
 const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.home]: { title: 'Wellora', element: <HomePage /> },
   [ROUTES.crisis]: { title: 'Crisis help | Wellora', element: <CrisisPage /> },
@@ -58,17 +61,24 @@ const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.privacy]: { title: 'Privacy policy | Wellora', element: <PolicyPage policy={privacyPolicy} /> },
   [ROUTES.terms]: { title: 'Terms of service | Wellora', element: <PolicyPage policy={terms} /> },
   [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
+  [ROUTES.app]: { title: 'Home | Wellora', element: <AppHomePage /> },
+  [ROUTES.find]: { title: 'Find | Wellora', element: <AppSectionPage title="Find a practitioner" /> },
+  [ROUTES.sessions]: { title: 'Sessions | Wellora', element: <AppSectionPage title="Your sessions" /> },
+  [ROUTES.messages]: { title: 'Messages | Wellora', element: <AppSectionPage title="Messages" /> },
+  [ROUTES.settings]: { title: 'Settings | Wellora', element: <AppSectionPage title="Settings" /> },
   [ROUTES.start]: { title: 'Find your fit | Wellora', element: <StartPage /> },
   [ROUTES.signUp]: { title: 'Sign up | Wellora', element: <SignUpPage /> },
   [ROUTES.logIn]: { title: 'Log in | Wellora', element: <LogInPage /> },
   [ROUTES.resetPassword]: { title: 'Reset your password | Wellora', element: <ResetPasswordPage /> },
 }
 
+const notFound = { title: 'Page not found | Wellora', element: <NotFoundPage /> }
+
 const isRoute = (path: string): path is Route => path in pages
 
 export default function App() {
   const path = currentPath()
-  const page = pages[isRoute(path) ? path : ROUTES.home]
+  const page = isRoute(path) ? pages[path] : notFound
 
   useEffect(() => {
     document.title = page.title

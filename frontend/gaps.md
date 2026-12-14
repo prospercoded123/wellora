@@ -29,6 +29,12 @@ Not checked in light:
 - [ ] Auth screens are not connected: wire Firebase in `src/lib/auth.ts`, enable Google and Apple there (Apple needs a developer account).
 - [ ] "10+ practitioners" and its faces on the auth pages are placeholders.
 
+## Dashboard
+
+- [ ] Sessions, messages and notifications are made up (`src/data/sampleDashboard.ts`).
+- [ ] Backend cancel only handles held and unpaid bookings, not confirmed ones; there is no reschedule route.
+- [ ] `GET clients/me/sessions` returns the profession as `practitionerName`, and no photo.
+
 ## Home page
 
 - [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.

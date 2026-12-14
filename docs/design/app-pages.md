@@ -1,6 +1,6 @@
 # App pages: client, practitioner, admin
 
-One place to see every signed-in screen, its words, its requirements and what the backend offers today. Only the client sign up, log in, reset and preferences (`/start`) screens are built (UI only, not connected). Suggested paths are proposals.
+One place to see every signed-in screen, its words, its requirements and what the backend offers today. Client sign up, log in, reset, preferences (`/start`), the dashboard shell and Home are built (UI only, not connected). Suggested paths are proposals.
 
 "API" lists route decorators found in `backend/src/**/*.controller.ts` on 2026-12-14, all under `/v1`. Their behaviour wasn't checked. "None" means no controller route exists.
 
@@ -41,7 +41,7 @@ Signed out (proposed, not confirmed): visitors can browse Find, with Home, Sessi
 |---|---|---|---|---|
 | Sign up, verify, log in, reset | `/signup`, `/login`, `/reset` | 01-account | FR-1 to FR-3 | `POST auth/profile`, `GET auth/session` (sign-in itself is Firebase) |
 | Preferences (first time) | `/start` | 02-preferences | FR-8, FR-78 | `GET, PATCH clients/me/preferences` |
-| Home | `/app` | Not written | None of its own | `GET clients/me/sessions`, `GET practitioners`. None for messages |
+| Home | `/app` | 12-dashboard | None of its own | `GET clients/me/sessions`, `GET practitioners`. None for messages |
 | Directory | `/app/find` | 03-directory-profile | FR-9, FR-11, FR-78 | `GET practitioners` |
 | Practitioner profile | `/app/find/:id` | 03-directory-profile | FR-10, FR-59 | None for a single profile |
 | Booking and payment | `/app/find/:id/book` | 04-booking-payment | FR-12 to FR-15, FR-90 | `POST clients/me/sessions`, `POST payments/callback` |
@@ -84,7 +84,7 @@ All words are in `copy/admin/01-admin-console.md`.
 ## Still missing
 
 - Layout drawings for individual screens.
-- Copy for the client Home section, and labels for the dashboard bar.
+- Find, Sessions, Messages and Settings screens: their routes show "Nothing here yet".
 - Shared components: inputs, selects, tables, status labels, dialogs, app shells.
 - Approval of the app copy.
 - A router. Public pages are picked by path in `frontend/src/App.tsx`; signed-in screens need real routing and route guards.

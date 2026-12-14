@@ -14,6 +14,11 @@ export const ROUTES = {
   logIn: '/login',
   start: '/start',
   resetPassword: '/reset',
+  app: '/app',
+  find: '/app/find',
+  sessions: '/app/sessions',
+  messages: '/app/messages',
+  settings: '/app/settings',
 } as const
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
@@ -26,3 +31,6 @@ export const currentPath = () => window.location.pathname.replace(/\/$/, '') || 
 /** A home page anchor (`#pricing`) stays as is on the home page and points home from anywhere else. */
 export const homeHref = (href: string) =>
   href.startsWith('#') && currentPath() !== ROUTES.home ? `${ROUTES.home}${href}` : href
+
+/** True inside the signed-in dashboard. */
+export const isAppPath = (path: string) => path === ROUTES.app || path.startsWith(`${ROUTES.app}/`)
