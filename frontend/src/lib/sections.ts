@@ -1,4 +1,4 @@
-import { homeHref } from './routes'
+import { ROUTES } from './routes'
 
 /** Home page section ids, for in-page links. Each must match the `id` on its section. */
 export const SECTIONS = {
@@ -17,5 +17,5 @@ export type SectionId = (typeof SECTIONS)[keyof typeof SECTIONS]
 /** In-page link to a home section, e.g. `#pricing`. */
 export const sectionHref = (id: SectionId) => `#${id}`
 
-/** "Find a practitioner" goes to Meet some practitioners until the directory exists. */
-export const findPractitionerHref = () => homeHref(sectionHref(SECTIONS.practitioners))
+/** Where every public "Find a practitioner" goes. */
+export const findPractitionerHref = () => ROUTES.practitioners

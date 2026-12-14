@@ -18,6 +18,8 @@ export const TOPICS: Option[] = [
   { id: 'not-sure', label: 'Not sure yet', exclusive: true, onHome: true },
 ]
 
+export type SupportType = 'psychology' | 'occupational_therapy' | 'online_test'
+
 export const SUPPORT_TYPES: Option[] = [
   { id: 'psychology', label: 'Talk therapy with a psychologist', short: 'Psychologist' },
   { id: 'occupational_therapy', label: 'Occupational therapy', short: 'Occupational' },

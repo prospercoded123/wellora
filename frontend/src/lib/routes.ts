@@ -6,6 +6,7 @@ export const ROUTES = {
   howWeRank: '/how-we-rank',
   pricing: '/pricing',
   forPractitioners: '/for-practitioners',
+  practitioners: '/practitioners',
   help: '/help',
   privacy: '/privacy',
   terms: '/terms',

@@ -22,6 +22,8 @@ import SessionsPage from '@/pages/app/SessionsPage'
 import LogInPage from '@/pages/auth/LogInPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import SignUpPage from '@/pages/auth/SignUpPage'
+import DirectoryPage from '@/pages/DirectoryPage'
+import FindPage from '@/pages/app/FindPage'
 import CrisisPage from '@/pages/CrisisPage'
 import HelpPage from '@/pages/HelpPage'
 import NotFoundPage from '@/pages/NotFoundPage'
@@ -58,13 +60,14 @@ const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.howWeVerify]: { title: 'How we verify | Wellora', element: <VerifyPage /> },
   [ROUTES.howWeRank]: { title: 'How we rank | Wellora', element: <RankPage /> },
   [ROUTES.pricing]: { title: 'Pricing | Wellora', element: <PricingPage /> },
+  [ROUTES.practitioners]: { title: 'Find a practitioner | Wellora', element: <DirectoryPage /> },
   [ROUTES.forPractitioners]: { title: 'For practitioners | Wellora', element: <PractitionersPage /> },
   [ROUTES.help]: { title: 'Help and support | Wellora', element: <HelpPage /> },
   [ROUTES.privacy]: { title: 'Privacy policy | Wellora', element: <PolicyPage policy={privacyPolicy} /> },
   [ROUTES.terms]: { title: 'Terms of service | Wellora', element: <PolicyPage policy={terms} /> },
   [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
   [ROUTES.app]: { title: 'Home | Wellora', element: <AppHomePage /> },
-  [ROUTES.find]: { title: 'Find | Wellora', element: <AppSectionPage title="Find a practitioner" /> },
+  [ROUTES.find]: { title: 'Find | Wellora', element: <FindPage /> },
   [ROUTES.sessions]: { title: 'Sessions | Wellora', element: <SessionsPage /> },
   [ROUTES.messages]: { title: 'Messages | Wellora', element: <MessagesPage /> },
   [ROUTES.settings]: { title: 'Settings | Wellora', element: <AppSectionPage title="Settings" /> },

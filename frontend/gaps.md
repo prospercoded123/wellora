@@ -45,6 +45,9 @@ Not checked in light:
 
 - [ ] Regular sessions now allow several days, each with its own time (PRD FR-19, `recurring_schedule_slot`). The backend table still holds one weekday and time: add the slot table with a generated migration. Practitioner free times on that dialog are sample data.
 
+- [ ] Directory is sample data (`src/data/directory.ts`). The search API has no rating, session-times filter, sort or text search, and needs a client login, so the public page needs a public endpoint.
+- [ ] Saving a practitioner (bookmark) is not in the PRD and lasts for the tab only.
+
 ## Home page
 
 - [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.

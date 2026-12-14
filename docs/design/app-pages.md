@@ -1,6 +1,6 @@
 # App pages: client, practitioner, admin
 
-One place to see every signed-in screen, its words, its requirements and what the backend offers today. Client sign up, log in, reset, preferences (`/start`), the dashboard shell, Home, Messages and Sessions are built (UI only, not connected). Suggested paths are proposals.
+One place to see every signed-in screen, its words, its requirements and what the backend offers today. Client sign up, log in, reset, preferences (`/start`), the dashboard shell, Home, Find, Messages and Sessions are built (UI only, not connected). Suggested paths are proposals.
 
 "API" lists route decorators found in `backend/src/**/*.controller.ts` on 2026-12-14, all under `/v1`. Their behaviour wasn't checked. "None" means no controller route exists.
 
@@ -42,7 +42,7 @@ Signed out (proposed, not confirmed): visitors can browse Find, with Home, Sessi
 | Sign up, verify, log in, reset | `/signup`, `/login`, `/reset` | 01-account | FR-1 to FR-3 | `POST auth/profile`, `GET auth/session` (sign-in itself is Firebase) |
 | Preferences (first time) | `/start` | 02-preferences | FR-8, FR-78 | `GET, PATCH clients/me/preferences` |
 | Home | `/app` | 12-dashboard | None of its own | `GET clients/me/sessions`, `GET practitioners`. None for messages |
-| Directory | `/app/find` | 03-directory-profile | FR-9, FR-11, FR-78 | `GET practitioners` |
+| Directory | `/app/find`, public at `/practitioners` | 03-directory-profile | FR-9, FR-11, FR-78 | `GET practitioners` |
 | Practitioner profile | `/app/find/:id` | 03-directory-profile | FR-10, FR-59 | None for a single profile |
 | Booking and payment | `/app/find/:id/book` | 04-booking-payment | FR-12 to FR-15, FR-90 | `POST clients/me/sessions`, `POST payments/callback` |
 | My sessions, cancel, refunds | `/app/sessions` | 05-sessions | FR-16 to FR-18, FR-27 | `GET clients/me/sessions`, `PATCH .../:id/cancel`. None for reschedule or refunds |

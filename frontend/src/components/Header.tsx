@@ -10,10 +10,9 @@ import { findPractitionerHref, SECTIONS, sectionHref } from '@/lib/sections'
 import { useScrollUpReveal } from '@/lib/useScrollUpReveal'
 
 // Labels from docs/design/copy/public/01-header.md
-// No directory page yet: "Find a practitioner" goes to Meet some practitioners.
 const items: NavItem[] = [
   { label: 'Home', href: sectionHref(SECTIONS.top) },
-  { label: 'Find a practitioner', href: sectionHref(SECTIONS.practitioners) },
+  { label: 'Find a practitioner', href: ROUTES.practitioners },
   { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
   { label: 'Pricing', href: ROUTES.pricing },
   { label: 'For practitioners', href: ROUTES.forPractitioners },

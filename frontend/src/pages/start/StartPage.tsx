@@ -196,7 +196,6 @@ export default function StartPage() {
                   <ArrowLeftIcon size={16} aria-hidden />
                   Back
                 </OutlineButton>
-                {/* Goes to the home page row until the practitioners table (/app/find) is built. */}
                 <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
                   See more
                 </RaisedButton>

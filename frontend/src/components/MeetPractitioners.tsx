@@ -5,11 +5,12 @@ import RowDashes from './row/RowDashes'
 import { useRowPosition } from './row/useRowPosition'
 import { useTheme } from '@/lib/theme'
 import { samplePractitioners } from '@/data/samplePractitioners'
+import { ROUTES } from '@/lib/routes'
 import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/14-meet-practitioners.md
 
-const DIRECTORY_HREF = '#find'
+const DIRECTORY_HREF = ROUTES.practitioners
 
 export default function MeetPractitioners() {
   const { theme } = useTheme()
