@@ -15,7 +15,8 @@ const ID = 'faq'
  * questions on the right. Phones: heading, tabs, questions, then the help card.
  * The help card follows the tab: support for clients, joining for practitioners.
  */
-export default function Faq() {
+/** `showHelp` hides the help card on pages that have their own contact block. */
+export default function Faq({ showHelp = true }: { showHelp?: boolean }) {
   const [audience, setAudience] = useState<FaqAudience>(FAQ_AUDIENCE.clients)
   const group = faqGroups[audience]
 
@@ -35,9 +36,11 @@ export default function Faq() {
             className="mt-6 self-start"
           />
 
-          <GlowCard className="mt-10 hidden lg:mt-auto lg:block lg:pt-10">
-            <HelpCard help={group.help} />
-          </GlowCard>
+          {showHelp && (
+            <GlowCard className="mt-10 hidden lg:mt-auto lg:block lg:pt-10">
+              <HelpCard help={group.help} />
+            </GlowCard>
+          )}
         </div>
 
         <div
@@ -50,9 +53,11 @@ export default function Faq() {
           <FaqList items={group.items} />
         </div>
 
-        <GlowCard className="lg:hidden">
-          <HelpCard help={group.help} />
-        </GlowCard>
+        {showHelp && (
+          <GlowCard className="lg:hidden">
+            <HelpCard help={group.help} />
+          </GlowCard>
+        )}
       </div>
     </section>
   )

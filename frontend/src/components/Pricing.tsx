@@ -1,9 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from './RaisedButton'
+import OutlineButton from './OutlineButton'
 import { ROUTES } from '@/lib/routes'
 import { useInViewOnce } from '@/lib/useInViewOnce'
-import { SECTIONS } from '@/lib/sections'
+import { findPractitionerHref, SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/06-pricing.md
 
@@ -141,7 +142,9 @@ function TimelineColumn({ plan }: { plan: Plan }) {
   )
 }
 
-export default function Pricing() {
+/** `pageTitle` makes the heading the page's h1 (the Pricing page). */
+export default function Pricing({ pageTitle = false }: { pageTitle?: boolean }) {
+  const Title = pageTitle ? 'h1' : 'h2'
   const [planIndex, setPlanIndex] = useState(0)
   const plan = plans[planIndex]
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.4)
@@ -151,9 +154,9 @@ export default function Pricing() {
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[640px]">
-            <h2 id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
+            <Title id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
               See the price before you book
-            </h2>
+            </Title>
             <p className="mt-3 text-body text-muted-foreground">
               Each practitioner sets their own price. You see the full cost before you pay.
             </p>
@@ -198,15 +201,10 @@ export default function Pricing() {
             Practitioner didn't show up, or the call broke? You get your money back or a free new session.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
-              See prices
+            <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+              Find a practitioner
             </RaisedButton>
-            <a
-              href={ROUTES.refunds}
-              className="inline-flex h-12 items-center rounded-btn border border-border px-5 text-[15px] font-medium text-foreground transition-colors duration-200 hover:border-on-ink-muted"
-            >
-              Read the refund policy
-            </a>
+            <OutlineButton href={ROUTES.refunds}>Read the refund policy</OutlineButton>
           </div>
         </div>
       </div>

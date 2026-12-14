@@ -1,7 +1,24 @@
 /** Page paths. No router yet: App picks the page from the path. */
 export const ROUTES = {
   home: '/',
+  crisis: '/crisis',
+  howWeVerify: '/how-we-verify',
+  howWeRank: '/how-we-rank',
+  pricing: '/pricing',
+  forPractitioners: '/for-practitioners',
+  help: '/help',
+  privacy: '/privacy',
+  terms: '/terms',
   refunds: '/refunds',
 } as const
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
+
+/** Id of the contact block on pages that have one, for links such as `/help#contact`. */
+export const CONTACT_ID = 'contact'
+
+export const currentPath = () => window.location.pathname.replace(/\/$/, '') || ROUTES.home
+
+/** A home page anchor (`#pricing`) stays as is on the home page and points home from anywhere else. */
+export const homeHref = (href: string) =>
+  href.startsWith('#') && currentPath() !== ROUTES.home ? `${ROUTES.home}${href}` : href

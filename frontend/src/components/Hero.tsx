@@ -13,7 +13,7 @@ import heroLight from '@/assets/illustrations/hero.webp'
 import practitionerPhoto from '@/assets/photos/practitioner-call.webp'
 import videoDark from '@/assets/illustrations/video-session-dark.webp'
 import videoLight from '@/assets/illustrations/video-session.webp'
-import { SECTIONS } from '@/lib/sections'
+import { findPractitionerHref, SECTIONS } from '@/lib/sections'
 
 export default function Hero() {
   return (
@@ -65,7 +65,7 @@ export default function Hero() {
                       Join from your laptop or phone at the time you booked. Wellora doesn't record sessions.
                     </p>
                   </div>
-                  <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
+                  <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
                     Find a practitioner
                   </RaisedButton>
                   {/* A live session on a laptop, with a small illustration on each side */}

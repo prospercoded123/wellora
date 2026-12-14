@@ -1,3 +1,4 @@
+import { findPractitionerHref } from '@/lib/sections'
 // Question and tiles from docs/design/copy/public/02-hero.md
 const topics = ['Stress', 'Low mood', 'Worry or anxiety', 'Relationships', 'Work or study', 'Not sure yet']
 
@@ -49,7 +50,7 @@ export default function TopicTiles() {
         </div>
       </div>
       <a
-        href="#find"
+        href={findPractitionerHref()}
         className="mt-5 inline-block font-medium text-foreground underline decoration-foreground/60 underline-offset-4 hover:decoration-foreground"
       >
         Or browse every practitioner

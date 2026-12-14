@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
 import { ArrowRightIcon, CheckCircleIcon, InfoIcon, MinusCircleIcon } from '@phosphor-icons/react'
-import Footer from '../Footer'
-import Header from '../Header'
+import PageShell from '../page/PageShell'
 import RaisedButton from '../RaisedButton'
 import type { Policy, PolicyBlock } from '@/data/policies/types'
-import { ROUTES } from '@/lib/routes'
+import { CONTACT_ID, ROUTES } from '@/lib/routes'
 import { useActiveSection } from '@/lib/useActiveSection'
 
 /*
@@ -13,7 +12,7 @@ import { useActiveSection } from '@/lib/useActiveSection'
  * Reading width stays near 68 characters.
  */
 
-const HELP_HREF = `${ROUTES.home}#help`
+const HELP_HREF = `${ROUTES.help}#${CONTACT_ID}`
 
 function Block({ block }: { block: PolicyBlock }) {
   if (typeof block === 'string') return <p>{block}</p>
@@ -58,20 +57,19 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
   const active = useActiveSection(ids)
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="px-5 pt-5 md:px-10 md:pt-6">
-        <div className="mx-auto max-w-[1120px]">
-          <Header base={ROUTES.home} />
-        </div>
-      </div>
-
-      <main className="px-5 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
+    <PageShell>
+      <div className="px-5 pb-20 pt-14 md:px-10 md:pb-28 md:pt-20">
         <div className="mx-auto max-w-[1120px]">
           {/* Title */}
           <div className="max-w-[720px]">
             <p className="text-small font-medium uppercase tracking-[0.12em] text-muted-foreground">Policies</p>
             <h1 className="mt-3 text-[36px] font-normal leading-[1.1] text-foreground md:text-[48px]">{policy.title}</h1>
             <p className="mt-4 text-small text-muted-foreground">Last updated {policy.updated}</p>
+            {policy.draft && (
+              <p className="mt-4 rounded-input border border-border px-4 py-3 text-small text-foreground">
+                This is a draft. A lawyer hasn't reviewed it yet.
+              </p>
+            )}
           </div>
 
           {/* In short */}
@@ -170,8 +168,7 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
             </div>
           </div>
         </div>
-      </main>
-      <Footer base={ROUTES.home} />
-    </div>
+      </div>
+    </PageShell>
   )
 }

@@ -9,35 +9,39 @@ import {
 } from '@phosphor-icons/react'
 import wordmark from '@/assets/logo/wordmark-white-large.webp'
 import Wordmark from '@/components/Wordmark'
-import { ROUTES } from '@/lib/routes'
+import { homeHref, ROUTES } from '@/lib/routes'
 import { SECTIONS, sectionHref } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/11-footer.md
 
 type FooterLink = { label: string; href: string }
 
-// In-page links are written as hashes; `base` points them home from other pages (as in Header).
+// Home anchors are written as hashes; homeHref points them home from other pages (as in Header).
 const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Explore',
     links: [
       { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
-      { label: 'Verification', href: sectionHref(SECTIONS.verification) },
-      { label: 'Pricing', href: sectionHref(SECTIONS.pricing) },
-      { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
+      { label: 'Verification', href: ROUTES.howWeVerify },
+      { label: 'How we rank', href: ROUTES.howWeRank },
+      { label: 'Pricing', href: ROUTES.pricing },
+      { label: 'For practitioners', href: ROUTES.forPractitioners },
     ],
   },
   {
     title: 'Support',
     links: [
-      { label: 'Help and support', href: sectionHref(SECTIONS.faq) },
-      { label: 'Crisis help', href: '#crisis' },
+      { label: 'Help and support', href: ROUTES.help },
+      { label: 'Crisis help', href: ROUTES.crisis },
     ],
   },
   {
-    // Privacy policy and Terms of service join this list once their pages exist (copy notes).
     title: 'Policies',
-    links: [{ label: 'Refund policy', href: ROUTES.refunds }],
+    links: [
+      { label: 'Privacy policy', href: ROUTES.privacy },
+      { label: 'Terms of service', href: ROUTES.terms },
+      { label: 'Refund policy', href: ROUTES.refunds },
+    ],
   },
 ]
 
@@ -61,9 +65,7 @@ const link = 'rounded-[4px] text-[15px] text-muted-foreground transition-colors 
  * social icons under it, then link columns. Bottom: the large wordmark on the left; Back to top, copyright
  * and the SRHIN credit on the right.
  */
-export default function Footer({ base = '' }: { base?: string }) {
-  const resolve = (href: string) => (href.startsWith('#') ? `${base}${href}` : href)
-
+export default function Footer() {
   return (
     <footer className="bg-background px-3 pb-3 md:px-5 md:pb-5">
       <div className="mx-auto max-w-[1400px] rounded-block bg-card px-6 pb-8 pt-12 ring-1 ring-foreground/10 md:px-12 md:pb-10 md:pt-16">
@@ -99,7 +101,7 @@ export default function Footer({ base = '' }: { base?: string }) {
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(l => (
                     <li key={l.label}>
-                      <a href={resolve(l.href)} className={link}>
+                      <a href={homeHref(l.href)} className={link}>
                         {l.label}
                       </a>
                     </li>
@@ -112,11 +114,11 @@ export default function Footer({ base = '' }: { base?: string }) {
 
         {/* Wordmark, copyright */}
         <div className="mt-16 flex flex-col gap-8 border-t border-border pt-10 md:mt-24 md:flex-row md:items-end md:justify-between">
-          <a href={resolve(sectionHref(SECTIONS.top))} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
+          <a href={homeHref(sectionHref(SECTIONS.top))} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
             <Wordmark src={wordmark} width={1123} height={241} lazy className="w-full" />
           </a>
           <div className="flex flex-col items-start gap-3 md:items-end">
-            <a href={resolve(sectionHref(SECTIONS.top))} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
+            <a href={homeHref(sectionHref(SECTIONS.top))} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
               Back to top
               <ArrowUpIcon size={14} weight="bold" aria-hidden className="transition-transform duration-[180ms] ease-out group-hover:-translate-y-0.5" />
             </a>

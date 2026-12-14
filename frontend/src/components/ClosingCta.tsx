@@ -4,6 +4,7 @@ import BrandWaves from './waves/BrandWaves'
 import ThemedIllustration from './ThemedIllustration'
 import darkIllustration from '@/assets/illustrations/closing-welcome-dark.webp'
 import lightIllustration from '@/assets/illustrations/closing-welcome.webp'
+import { findPractitionerHref } from '@/lib/sections'
 import { THEMES, useTheme } from '@/lib/theme'
 
 // Copy: docs/design/copy/public/10-final-cta.md
@@ -39,7 +40,7 @@ export default function ClosingCta() {
             Ready when you are
           </h2>
           <p className="mt-4 text-[18px] leading-relaxed text-muted-foreground md:text-[20px]">No need to carry it alone.</p>
-          <RaisedButton href="#find" className="mt-8" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+          <RaisedButton href={findPractitionerHref()} className="mt-8" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
             Find a practitioner
           </RaisedButton>
         </div>

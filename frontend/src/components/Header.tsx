@@ -6,7 +6,8 @@ import MobileMenu, { MenuToggle } from './MobileMenu'
 import ThemeToggle from './ThemeToggle'
 import Wordmark from './Wordmark'
 import wordmark from '@/assets/logo/wordmark-white.png'
-import { SECTIONS, sectionHref } from '@/lib/sections'
+import { currentPath, homeHref, ROUTES } from '@/lib/routes'
+import { findPractitionerHref, SECTIONS, sectionHref } from '@/lib/sections'
 import { useScrollUpReveal } from '@/lib/useScrollUpReveal'
 
 // Labels from docs/design/copy/public/01-header.md
@@ -15,13 +16,13 @@ const items: NavItem[] = [
   { label: 'Home', href: sectionHref(SECTIONS.top) },
   { label: 'Find a practitioner', href: sectionHref(SECTIONS.practitioners) },
   { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
-  { label: 'Pricing', href: sectionHref(SECTIONS.pricing) },
-  { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
+  { label: 'Pricing', href: ROUTES.pricing },
+  { label: 'For practitioners', href: ROUTES.forPractitioners },
 ]
 
-function Logo({ base, small = false, onLight = false }: { base: string; small?: boolean; onLight?: boolean }) {
+function Logo({ small = false, onLight = false }: { small?: boolean; onLight?: boolean }) {
   return (
-    <a href={`${base}${sectionHref(SECTIONS.top)}`} className="flex w-fit shrink-0 items-center rounded-btn" aria-label="Wellora home">
+    <a href={homeHref(sectionHref(SECTIONS.top))} className="flex w-fit shrink-0 items-center rounded-btn" aria-label="Wellora home">
       <Wordmark src={wordmark} width={326} height={72} onLight={onLight} className={`w-auto ${small ? 'h-5' : 'h-[26px]'}`} />
     </a>
   )
@@ -36,7 +37,7 @@ const crisisTones = {
 function CrisisButton({ compact = false, onLight = false }: { compact?: boolean; onLight?: boolean }) {
   return (
     <a
-      href="#crisis"
+      href={ROUTES.crisis}
       className={`inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-btn border px-2.5 text-[13.5px] font-medium transition-colors ${crisisTones[onLight ? 'light' : 'dark']}`}
       aria-label={compact ? 'Need help now?' : undefined}
     >
@@ -52,15 +53,11 @@ function CrisisButton({ compact = false, onLight = false }: { compact?: boolean;
  * menu (phones). Scrolling down tucks it away. Keeps crisis help one tap away on the whole page.
  */
 function QuickBar({
-  base,
   shown,
-  findHref,
   menuOpen,
   onMenu,
 }: {
-  base: string
   shown: boolean
-  findHref: string
   menuOpen: boolean
   onMenu: () => void
 }) {
@@ -73,12 +70,11 @@ function QuickBar({
     >
       <div className="raised-light flex h-14 items-center justify-between gap-3 rounded-btn pl-5 pr-2">
         <div className="flex w-full items-center justify-between gap-3">
-          <Logo base={base} small onLight />
+          <Logo small onLight />
           <div className="hidden items-center gap-2 lg:flex">
-            <ThemeToggle onLight />
             <CrisisButton onLight />
             <a
-              href={findHref}
+              href={findPractitionerHref()}
               className="raised raised-btn group inline-flex h-10 items-center gap-1.5 px-4 text-[13.5px] font-medium text-brand-foreground"
             >
               Find a practitioner
@@ -86,7 +82,6 @@ function QuickBar({
             </a>
           </div>
           <div className="flex items-center gap-1 lg:hidden">
-            <ThemeToggle onLight />
             <CrisisButton compact onLight />
             <MenuToggle open={menuOpen} controls="mobile-menu" onClick={onMenu} onLight />
           </div>
@@ -98,12 +93,13 @@ function QuickBar({
 
 type MenuFrom = 'header' | 'bar' | null
 
-/** `base` prefixes the in-page links: empty on the home page, the home path on other pages. */
-export default function Header({ base = '' }: { base?: string }) {
-  const links = base ? items.map(item => ({ ...item, href: `${base}${item.href}` })) : items
+export default function Header() {
+  const links = items.map(item => ({ ...item, href: homeHref(item.href) }))
+  // -1 on pages that aren't in the nav: nothing is marked as current there.
+  const current = currentPath() === ROUTES.home ? 0 : links.findIndex(item => item.href === currentPath())
   // Which control opened the mobile menu, so the quick bar stays put while its menu is open.
   const [menuFrom, setMenuFrom] = useState<MenuFrom>(null)
-  const [active, setActive] = useState(0)
+  const [active, setActive] = useState(current)
   const close = useCallback(() => setMenuFrom(null), [])
   const revealed = useScrollUpReveal(SECTIONS.top)
   const toggleFrom = (from: Exclude<MenuFrom, null>) => setMenuFrom(current => (current ? null : from))
@@ -112,10 +108,10 @@ export default function Header({ base = '' }: { base?: string }) {
     <header className="relative z-10">
       {/* Sits above the mobile menu sheet so logo, crisis button and close stay in reach */}
       <div className="relative z-20 grid grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
-        <Logo base={base} />
+        <Logo />
 
         <div className="hidden lg:block">
-          <NotchNav items={links} />
+          <NotchNav items={links} initial={current} />
         </div>
 
         <div className="hidden items-center justify-end gap-3 lg:flex min-[1150px]:gap-4">
@@ -136,9 +132,7 @@ export default function Header({ base = '' }: { base?: string }) {
       </div>
 
       <QuickBar
-        base={base}
         shown={revealed || menuFrom === 'bar'}
-        findHref={`${base}${sectionHref(SECTIONS.practitioners)}`}
         menuOpen={menuFrom === 'bar'}
         onMenu={() => toggleFrom('bar')}
       />

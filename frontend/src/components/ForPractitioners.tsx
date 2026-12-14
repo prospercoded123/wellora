@@ -1,11 +1,11 @@
 import { ArrowRightIcon } from '@phosphor-icons/react'
+import { CONTACT_ID, ROUTES } from '@/lib/routes'
 import { SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/13-for-practitioners.md
 // One quiet row for practitioners. There is no public sign-up (FR-45): Wellora invites them.
 
-// TODO: no contact route decided yet (email or form); see the copy file notes.
-const CONTACT_HREF = '#contact'
+const CONTACT_HREF = `${ROUTES.forPractitioners}#${CONTACT_ID}`
 
 export default function ForPractitioners() {
   return (

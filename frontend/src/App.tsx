@@ -1,3 +1,4 @@
+import { useEffect, type ReactNode } from 'react'
 import ClosingCta from '@/components/ClosingCta'
 import Faq from '@/components/faq/Faq'
 import Footer from '@/components/Footer'
@@ -5,23 +6,23 @@ import ForPractitioners from '@/components/ForPractitioners'
 import Hero from '@/components/Hero'
 import HowItWorks from '@/components/how-it-works/HowItWorks'
 import MeetPractitioners from '@/components/MeetPractitioners'
+import PolicyPage from '@/components/policy/PolicyPage'
 import Pricing from '@/components/Pricing'
+import PrivacyPromise from '@/components/PrivacyPromise'
 import Verification from '@/components/Verification'
 import WhoYouCanSee from '@/components/WhoYouCanSee'
-import PolicyPage from '@/components/policy/PolicyPage'
+import { privacyPolicy } from '@/data/policies/privacyPolicy'
 import { refundPolicy } from '@/data/policies/refundPolicy'
-import type { Policy } from '@/data/policies/types'
-import { ROUTES } from '@/lib/routes'
+import { terms } from '@/data/policies/terms'
+import { currentPath, ROUTES, type Route } from '@/lib/routes'
+import CrisisPage from '@/pages/CrisisPage'
+import HelpPage from '@/pages/HelpPage'
+import PractitionersPage from '@/pages/PractitionersPage'
+import PricingPage from '@/pages/PricingPage'
+import RankPage from '@/pages/RankPage'
+import VerifyPage from '@/pages/VerifyPage'
 
-// Policy pages by path. No router yet; any other path shows the home page.
-const policyPages: Partial<Record<string, Policy>> = {
-  [ROUTES.refunds]: refundPolicy,
-}
-
-export default function App() {
-  const policy = policyPages[window.location.pathname.replace(/\/$/, '') || ROUTES.home]
-  if (policy) return <PolicyPage policy={policy} />
-
+function HomePage() {
   return (
     <>
       <main>
@@ -30,6 +31,7 @@ export default function App() {
         <MeetPractitioners />
         <HowItWorks />
         <WhoYouCanSee />
+        <PrivacyPromise />
         <Pricing />
         <Faq />
         <ForPractitioners />
@@ -38,4 +40,34 @@ export default function App() {
       <Footer />
     </>
   )
+}
+
+// Pages by path, with their tab titles. No router yet; an unknown path shows the home page.
+const pages: Record<Route, { title: string; element: ReactNode }> = {
+  [ROUTES.home]: { title: 'Wellora', element: <HomePage /> },
+  [ROUTES.crisis]: { title: 'Crisis help | Wellora', element: <CrisisPage /> },
+  [ROUTES.howWeVerify]: { title: 'How we verify | Wellora', element: <VerifyPage /> },
+  [ROUTES.howWeRank]: { title: 'How we rank | Wellora', element: <RankPage /> },
+  [ROUTES.pricing]: { title: 'Pricing | Wellora', element: <PricingPage /> },
+  [ROUTES.forPractitioners]: { title: 'For practitioners | Wellora', element: <PractitionersPage /> },
+  [ROUTES.help]: { title: 'Help and support | Wellora', element: <HelpPage /> },
+  [ROUTES.privacy]: { title: 'Privacy policy | Wellora', element: <PolicyPage policy={privacyPolicy} /> },
+  [ROUTES.terms]: { title: 'Terms of service | Wellora', element: <PolicyPage policy={terms} /> },
+  [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
+}
+
+const isRoute = (path: string): path is Route => path in pages
+
+export default function App() {
+  const path = currentPath()
+  const page = pages[isRoute(path) ? path : ROUTES.home]
+
+  useEffect(() => {
+    document.title = page.title
+    // The page renders after the browser has looked for the #anchor, so go there now.
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [page])
+
+  return page.element
 }

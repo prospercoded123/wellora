@@ -17,21 +17,25 @@ Not checked in light:
 - [ ] Phone widths below the verification section.
 - [ ] Contrast of every colour pair with the check script.
 
+## Before launch
+
+- [ ] Crisis contacts: none yet, so the crisis page shows no call buttons. Add verified ones in `src/lib/contact.ts` (GW-4). Most urgent.
+- [ ] Support email: not set. Help and For practitioners say contact details are coming soon (`src/lib/contact.ts`).
+- [ ] Privacy, terms and refund pages are drafts and say so. Legal review needed (GW-1, GW-9).
+- [ ] New page copy needs approval (copy/public/15 to 18, copy/legal/03 and 04).
+- [ ] How we rank leaves out the weights until the formula is final.
+- [ ] Sample practitioners are made up but shown as verified. Replace.
+- [ ] Social links are placeholders.
+
 ## Home page
 
-- [ ] "Need help now?" and "Crisis help" go nowhere. Most urgent.
-- [ ] Sign up, Log in, Find a practitioner, See how we verify and See prices are placeholders.
-- [ ] Sample practitioners are made up but shown as verified. Replace before launch.
+- [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.
 - [ ] Dr Bello is a woman in the chat and video, and Ibrahim Bello in the booking demo.
 - [ ] The fourth practitioner card is cut off at 1440px.
-- [ ] Social links are placeholders. Privacy and Terms pages are missing.
 
 ## Pages not built
 
-- Public: crisis help, how we verify, how we rank, pricing, for practitioners, help, privacy, terms.
-- Client: sign up and log in, preferences, directory, profile, booking and payment, sessions and video, chat, tests, recurring sessions, reviews, account settings, AI recommendations (after pilot).
-- Practitioner: invite and onboarding, profile and availability, bookings and clients, earnings and payouts, test review.
-- Admin: verification, bookings, refunds, payment checks, review moderation, settings, audit log.
+Client, practitioner and admin screens: see `docs/design/app-pages.md`.
 
 ## Design system
 

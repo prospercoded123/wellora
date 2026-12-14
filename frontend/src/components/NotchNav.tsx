@@ -90,7 +90,12 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
   const moveTo = useCallback(
     (index: number, animate: boolean) => {
       const to = target(index)
-      if (!to) return
+      // No current item: draw the plain bar and hide the pill.
+      if (pillRef.current) pillRef.current.hidden = !to
+      if (!to) {
+        pathRef.current?.setAttribute('d', barPath(width.current, null))
+        return
+      }
       cancelAnimationFrame(raf.current)
       const from = current.current
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches

@@ -1,3 +1,4 @@
+import { findPractitionerHref } from '@/lib/sections'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from '../RaisedButton'
@@ -58,7 +59,7 @@ export default function HowItWorks() {
     activeRef.current = active
   }, [active])
   const cta = (
-    <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+    <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
       Find a practitioner
     </RaisedButton>
   )

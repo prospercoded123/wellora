@@ -11,6 +11,7 @@ export const REPLY_WORKING_DAYS = 5 // PRD guardrail
 export const refundPolicy: Policy = {
   title: 'Refund policy',
   updated: '11 December 2026',
+  draft: true,
   summary: `Cancel 24 hours or more before your session and you're refunded in full. Cancel less than 24 hours before and there's no refund. If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking. Refunds go back to the card you paid with. Ask for a refund from your booking and we'll reply within ${REPLY_WORKING_DAYS} working days.`,
   glance: {
     title: 'At a glance',

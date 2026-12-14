@@ -1,8 +1,8 @@
 # Design status
 
-Current stage: 6 Build (home page)
-Next action: owner reviews the header and hero in frontend/ (npm run dev), then the verification section
-Waiting on you: review of header and hero, the new hero copy (button, example chat); "Meet some practitioners" now or after pilot
+Current stage: 6 Build (public pages built)
+Next action: owner reviews the public pages; then app screens (docs/design/app-pages.md)
+Waiting on you: copy approval for the new pages, crisis contacts, support email, legal review
 
 ## Stages
 Status: todo, doing, waiting (needs approval), done, skipped (say why)
@@ -79,3 +79,4 @@ Status: todo, doing, waiting (needs approval), done, skipped (say why)
 - 2026-12-11: Nav links wired to sections through shared ids (frontend/src/lib/sections.ts): Find a practitioner goes to Meet some practitioners and Help to the FAQ until those pages exist; NotchNav no longer blocks in-page jumps; smooth scroll unless reduced motion. Quick bar added (scroll-up reveal after the hero) so crisis help stays one tap away.
 - 2026-12-14: Light and dark themes (owner), dark by default, theme button in the header and quick bar. Section surfaces moved to switching tokens. Light theme left rough on purpose; open items in frontend/gaps.md.
 - 2026-12-14: Gaps list moved to frontend/gaps.md (frontend work, not design). App mockups follow the theme through one set of --mock-* tokens (replaces the --phone-* set): phone, laptop, How it works scenes, call screen, demo. Components use token names only. Build and lint pass; How it works checked in both themes.
+- 2026-12-14: Public pages built: crisis, how we verify, how we rank, pricing, for practitioners, help, privacy, terms, plus the privacy promise section on home (owner asked for all public pages, taking layout from what was built). Checked at 1440px and 375px, dark and light, no sideways scroll. Gemini and Codex image generation failed, so only existing illustrations are used. App screens documented in app-pages.md.
