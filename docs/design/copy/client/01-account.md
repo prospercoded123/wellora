@@ -4,9 +4,7 @@
 
 ### Sign up
 
-Heading: Create your Wellora account
-
-Subtitle: It takes a minute. You choose what to share and when.
+Heading: Create your account
 
 Fields: Email, Password, Preferred session language (English is the default)
 
@@ -28,7 +26,7 @@ Error, weak password: Use at least {min_length} characters. A short phrase you'l
 
 Heading: Check your email
 
-Body: We sent a link to {email}. Open it to confirm your account. You need to do this before you can book.
+Body: We sent a link to {email}.
 
 Buttons: Resend link, Change email
 
@@ -50,7 +48,7 @@ Error: That email and password don't match. Try again, or reset your password.
 
 Heading: Reset your password
 
-Body: Enter your email and we'll send you a link. It works once and expires in 1 hour.
+Body: We'll email you a reset link.
 
 Button: Send reset link
 
@@ -58,7 +56,7 @@ Sent: If {email} has an account, a link is on its way.
 
 New password heading: Choose a new password
 
-Success: Your password is changed. We've logged you out everywhere else, so log in again.
+Success: Log in with your new password.
 
 Link expired: That link has expired or was already used. Ask for a new one.
 

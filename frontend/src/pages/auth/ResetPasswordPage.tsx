@@ -39,7 +39,7 @@ function RequestLink() {
   return (
     <AuthShell
       title={sent ? 'Check your email' : 'Reset your password'}
-      lead={sent ? `If ${email} has an account, a link is on its way.` : "Enter your email and we'll send you a link. It works once and expires in 1 hour."}
+      lead={sent ? `If ${email} has an account, a link is on its way.` : "We'll email you a reset link."}
     >
       {!sent && (
         <form onSubmit={submit} className="flex flex-col gap-4">
@@ -67,7 +67,7 @@ function NewPassword({ code }: { code: string }) {
 
   if (done)
     return (
-      <AuthShell title="Password changed" lead="Your password is changed. We've logged you out everywhere else, so log in again.">
+      <AuthShell title="Password changed" lead="Log in with your new password.">
         <RaisedButton href={ROUTES.logIn} className="w-full justify-center">
           Log in
         </RaisedButton>

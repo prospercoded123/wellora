@@ -44,7 +44,7 @@ export default function SignUpPage() {
 
   if (step === STEPS.sent)
     return (
-      <AuthShell title="Check your email" lead={`We sent a link to ${email}. Open it to confirm your account. You need to do this before you can book.`}>
+      <AuthShell title="Check your email" lead={`We sent a link to ${email}.`}>
         <p className="flex justify-center gap-6 text-[15px]">
           <TextButton disabled={busy} onClick={() => run(() => resendVerification(email), () => setResent(true))}>
             Resend link
@@ -57,7 +57,7 @@ export default function SignUpPage() {
     )
 
   return (
-    <AuthShell title="Create your Wellora account" lead="It takes a minute. You choose what to share and when.">
+    <AuthShell title="Create your account">
       {step === STEPS.email ? (
         <>
           <SocialButtons disabled={busy} onPick={provider => run(() => continueWith(provider))} />
