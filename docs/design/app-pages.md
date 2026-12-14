@@ -27,7 +27,7 @@ Wellora    Home  Find  Sessions  Messages       Need help now?  (avatar)
 
 | Section | Holds | Path |
 |---|---|---|
-| Home | Next session, unread messages, a few suggested practitioners | `/app` |
+| Home | Next session, unread messages, the top 3 suggested practitioners (`/start` ends on the same three) | `/app` |
 | Find | Directory, profile, booking and payment | `/app/find` |
 | Sessions | Upcoming and past, cancel and refunds, regular sessions, tests, reviews | `/app/sessions` |
 | Messages | Chats | `/app/messages` |

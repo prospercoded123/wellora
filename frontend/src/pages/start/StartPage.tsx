@@ -7,6 +7,7 @@ import RaisedButton from '@/components/RaisedButton'
 import SplitShell from '@/components/SplitShell'
 import ChoiceList from '@/components/start/ChoiceList'
 import ProfilePreview from '@/components/start/ProfilePreview'
+import Suggestions from '@/components/start/Suggestions'
 import ThemedIllustration from '@/components/ThemedIllustration'
 import { LANGUAGE_OPTIONS, NO_ANSWERS, SESSION_TIMES, SUPPORT_TYPES, TOPIC_PARAM, TOPICS, type Answers } from '@/data/preferences'
 import { PREVIEW_SECTIONS, type PreviewSection } from '@/data/preferences'
@@ -186,15 +187,18 @@ export default function StartPage() {
 
           {step === DONE && (
             <>
-              {heading("That's it")}
-              <p className="mt-2 text-[15px] text-muted-foreground">Matching isn't open yet, so your answers aren't saved.</p>
+              {heading('Your top 3')}
+              <div className="mt-8">
+                <Suggestions />
+              </div>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <OutlineButton onClick={() => go(DONE - 1)}>
                   <ArrowLeftIcon size={16} aria-hidden />
                   Back
                 </OutlineButton>
+                {/* Goes to the home page row until the practitioners table (/app/find) is built. */}
                 <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
-                  See practitioners
+                  See more
                 </RaisedButton>
               </div>
             </>

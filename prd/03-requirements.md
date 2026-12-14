@@ -26,6 +26,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-9"></a>FR-9 | Directory lists only verified, active practitioners, filterable by service, specialty, language, availability and fee range | M | Filters combine; a suspended or expired practitioner never appears |
 | <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, session languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
 | <a id="fr-11"></a>FR-11 | Results include only practitioners offering the selected service, ranked by a published score combining language match ([FR-78](03-requirements.md#fr-78)), preference match, rating ([FR-60](03-requirements.md#fr-60)) and soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+| <a id="fr-91"></a>FR-91 | How saved preferences ([FR-8](03-requirements.md#fr-8)) are used. **Service** limits results to practitioners offering it ([FR-11](03-requirements.md#fr-11)). **Language** ranks and filters as in [FR-78](03-requirements.md#fr-78). **Need** is matched against practitioner specialties and raises rank. **Session times** raise the rank of practitioners with open slots then. **Budget** raises the rank of practitioners within the range and pre-fills the directory fee filter. When the guided questions end, the client is shown the top 3 ranked practitioners with a way to see more; the same three appear on the client home screen. Preferences are used only for this and are never shown to practitioners | M | Need, session times and budget never remove a practitioner from results on their own; skipped questions have no effect; fewer than 3 matches shows those there are |
 
 #### Language matching
 
@@ -210,7 +211,7 @@ flowchart LR
 
   subgraph Wellora["Wellora system"]
     UC1(("Manage account FR-1 to FR-6"))
-    UC2(("Browse and match FR-7 to FR-11, FR-78"))
+    UC2(("Browse and match FR-7 to FR-11, FR-78, FR-91"))
     UC3(("Book and pay FR-12 to FR-18, FR-90"))
     UC4(("Recurring schedule and billing FR-19 to FR-22, FR-70 to FR-77"))
     UC5(("Attend video session FR-24 to FR-28"))
@@ -259,6 +260,6 @@ flowchart LR
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-90 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-91 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)

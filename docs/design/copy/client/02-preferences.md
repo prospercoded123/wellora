@@ -35,7 +35,7 @@ Button: See practitioners
 
 ### As built (2026-12-14, needs approval)
 
-Intro subtitle: Every question can be skipped. Privacy line: Practitioners can't see your answers. Question 3: Which languages suit you? With a tick box: Only show practitioners who speak my language. Budget fields: From (₦), To (₦). Budget error: The lowest amount is more than the highest. Swap or change them. Done, until matching works: Matching isn't open yet, so your answers aren't saved.
+Intro subtitle: Every question can be skipped. Privacy line: Practitioners can't see your answers. Question 3: Which languages suit you? With a tick box: Only show practitioners who speak my language. Budget fields: From (₦), To (₦). Budget error: The lowest amount is more than the highest. Swap or change them. Done: Your top 3. Buttons: Back, See more. Each row: Book now.
 
 Desktop preview panel: Only you see this. Your profile. Budget per session, Support (Psychologist, Occupational, Online test), Talking about, Languages, Good times, My languages only.
 
