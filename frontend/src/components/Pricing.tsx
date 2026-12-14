@@ -1,9 +1,10 @@
 import { useState, type CSSProperties } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from './RaisedButton'
+import OutlineButton from './OutlineButton'
 import { ROUTES } from '@/lib/routes'
 import { useInViewOnce } from '@/lib/useInViewOnce'
-import { SECTIONS } from '@/lib/sections'
+import { findPractitionerHref, SECTIONS } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/06-pricing.md
 
@@ -42,27 +43,27 @@ const plans: Plan[] = [
 ]
 
 const segmentFill: Record<Segment['tone'], string> = {
-  quiet: 'bg-on-ink-line',
+  quiet: 'bg-border',
   open: 'bg-sky',
-  closed: 'bg-[repeating-linear-gradient(90deg,var(--on-ink-muted)_0_6px,transparent_6px_12px)]',
+  closed: 'bg-[repeating-linear-gradient(90deg,var(--muted-foreground)_0_6px,transparent_6px_12px)]',
 }
 // Vertical (phone) version of the same fills.
 const segmentFillY: Record<Segment['tone'], string> = {
-  quiet: 'bg-on-ink-line',
+  quiet: 'bg-border',
   open: 'bg-sky',
-  closed: 'bg-[repeating-linear-gradient(180deg,var(--on-ink-muted)_0_6px,transparent_6px_12px)]',
+  closed: 'bg-[repeating-linear-gradient(180deg,var(--muted-foreground)_0_6px,transparent_6px_12px)]',
 }
 
 function SegmentLabel({ label }: { label: string }) {
   return (
-    <span className="whitespace-nowrap rounded-btn border border-on-ink-line bg-ink px-2.5 py-1 text-caption font-medium text-on-ink-muted">
+    <span className="whitespace-nowrap rounded-btn border border-border bg-background px-2.5 py-1 text-caption font-medium text-muted-foreground">
       {label}
     </span>
   )
 }
 
 function Dot() {
-  return <span className="block size-5 rounded-full border-[3px] border-sky bg-ink" />
+  return <span className="block size-5 rounded-full border-[3px] border-sky bg-background" />
 }
 
 /** Desktop: stops in a row, moment above the line, detail below. */
@@ -90,11 +91,11 @@ function TimelineRow({ plan }: { plan: Plan }) {
       <ol className="relative grid" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
         {plan.stops.map((stop, i) => (
           <li key={stop.when} className="timeline-stop flex flex-col items-center px-3 text-center" style={{ '--i': i } as CSSProperties}>
-            <span className="h-7 text-[17px] font-medium text-on-ink">{stop.when}</span>
+            <span className="h-7 text-[17px] font-medium text-foreground">{stop.when}</span>
             <span className="mt-2">
               <Dot />
             </span>
-            <span className="mt-4 max-w-[24ch] text-small leading-relaxed text-on-ink-muted">{stop.text}</span>
+            <span className="mt-4 max-w-[24ch] text-small leading-relaxed text-muted-foreground">{stop.text}</span>
           </li>
         ))}
       </ol>
@@ -126,8 +127,8 @@ function TimelineColumn({ plan }: { plan: Plan }) {
               )}
             </span>
             <span className={`flex flex-col ${seg ? 'pb-6' : ''}`}>
-              <span className="text-[17px] font-medium leading-5 text-on-ink">{stop.when}</span>
-              <span className="mt-1 text-small leading-relaxed text-on-ink-muted">{stop.text}</span>
+              <span className="text-[17px] font-medium leading-5 text-foreground">{stop.when}</span>
+              <span className="mt-1 text-small leading-relaxed text-muted-foreground">{stop.text}</span>
               {seg?.label && (
                 <span className="mt-3">
                   <SegmentLabel label={seg.label} />
@@ -141,26 +142,28 @@ function TimelineColumn({ plan }: { plan: Plan }) {
   )
 }
 
-export default function Pricing() {
+/** `pageTitle` makes the heading the page's h1 (the Pricing page). */
+export default function Pricing({ pageTitle = false }: { pageTitle?: boolean }) {
+  const Title = pageTitle ? 'h1' : 'h2'
   const [planIndex, setPlanIndex] = useState(0)
   const plan = plans[planIndex]
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.4)
 
   return (
-    <section id={SECTIONS.pricing} aria-labelledby="pricing-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id={SECTIONS.pricing} aria-labelledby="pricing-title" className="overflow-x-clip bg-background px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[640px]">
-            <h2 id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+            <Title id="pricing-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
               See the price before you book
-            </h2>
-            <p className="mt-3 text-body text-on-ink-muted">
+            </Title>
+            <p className="mt-3 text-body text-muted-foreground">
               Each practitioner sets their own price. You see the full cost before you pay.
             </p>
           </div>
 
           {/* Plan switch */}
-          <div role="tablist" aria-label="Type of booking" className="inline-flex shrink-0 self-start rounded-btn bg-ink-card p-1 md:self-auto">
+          <div role="tablist" aria-label="Type of booking" className="inline-flex shrink-0 self-start rounded-btn bg-card p-1 md:self-auto">
             {plans.map((p, i) => (
               <button
                 key={p.id}
@@ -171,7 +174,7 @@ export default function Pricing() {
                 aria-controls="plan-panel"
                 onClick={() => setPlanIndex(i)}
                 className={`h-9 rounded-btn px-4 text-small font-medium transition-colors duration-200 ${
-                  p.id === plan.id ? 'raised text-brand-foreground' : 'text-on-ink-muted hover:text-on-ink'
+                  p.id === plan.id ? 'raised text-brand-foreground' : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {p.label}
@@ -193,20 +196,15 @@ export default function Pricing() {
           <TimelineColumn plan={plan} />
         </div>
 
-        <div className="mt-12 flex flex-col gap-6 border-t border-on-ink-line pt-8 md:mt-16 lg:flex-row lg:items-center lg:justify-between">
-          <p className="max-w-[56ch] text-small text-on-ink-muted">
+        <div className="mt-12 flex flex-col gap-6 border-t border-border pt-8 md:mt-16 lg:flex-row lg:items-center lg:justify-between">
+          <p className="max-w-[56ch] text-small text-muted-foreground">
             Practitioner didn't show up, or the call broke? You get your money back or a free new session.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <RaisedButton href="#find" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
-              See prices
+            <RaisedButton href={findPractitionerHref()} iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
+              Find a practitioner
             </RaisedButton>
-            <a
-              href={ROUTES.refunds}
-              className="inline-flex h-12 items-center rounded-btn border border-on-ink-line px-5 text-[15px] font-medium text-on-ink transition-colors duration-200 hover:border-on-ink-muted"
-            >
-              Read the refund policy
-            </a>
+            <OutlineButton href={ROUTES.refunds}>Read the refund policy</OutlineButton>
           </div>
         </div>
       </div>

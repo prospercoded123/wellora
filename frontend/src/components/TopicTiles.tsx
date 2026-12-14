@@ -1,7 +1,9 @@
-// Question and tiles from docs/design/copy/public/02-hero.md
-const topics = ['Stress', 'Low mood', 'Worry or anxiety', 'Relationships', 'Work or study', 'Not sure yet']
+import { TOPIC_PARAM, TOPICS } from '@/data/preferences'
+import { ROUTES } from '@/lib/routes'
+import { findPractitionerHref } from '@/lib/sections'
 
-const slug = (t: string) => t.toLowerCase().replace(/\s+/g, '-')
+// Question and tiles from docs/design/copy/public/02-hero.md
+const topics = TOPICS.filter(t => t.onHome)
 
 /*
  * Desktop and tablet: a grid of tiles.
@@ -18,17 +20,17 @@ function TileList({ copy = false }: { copy?: boolean }) {
       ].join(' ')}
     >
       {topics.map(topic => (
-        <li key={topic}>
+        <li key={topic.id}>
           {/* Each tile opens the guided questions with this answer picked. */}
           <a
-            href={`#start?topic=${slug(topic)}`}
+            href={`${ROUTES.start}?${TOPIC_PARAM}=${topic.id}`}
             tabIndex={copy ? -1 : undefined}
-            data-label={topic}
-            className="raised-light pill-fill flex h-14 items-center justify-center whitespace-nowrap rounded-tile px-5 text-center text-[16px] font-medium text-ink sm:px-4"
+            data-label={topic.label}
+            className="raised-secondary pill-fill flex h-14 items-center justify-center whitespace-nowrap rounded-tile px-5 text-center text-[16px] font-medium sm:px-4"
           >
             {/* The rolling labels are absolute; this hidden copy gives the tile its width. */}
-            <span className="invisible">{topic}</span>
-            <span className="pill-label">{topic}</span>
+            <span className="invisible">{topic.label}</span>
+            <span className="pill-label">{topic.label}</span>
           </a>
         </li>
       ))}
@@ -39,7 +41,7 @@ function TileList({ copy = false }: { copy?: boolean }) {
 export default function TopicTiles() {
   return (
     <section aria-labelledby="talk-about" className="relative">
-      <h2 id="talk-about" className="text-[24px] font-normal leading-tight text-on-ink">
+      <h2 id="talk-about" className="text-[24px] font-normal leading-tight text-foreground">
         What would you like to talk about?
       </h2>
       <div className="tile-drift -mx-5 mt-3 py-2 sm:mx-0 sm:mt-5 sm:py-0">
@@ -49,8 +51,8 @@ export default function TopicTiles() {
         </div>
       </div>
       <a
-        href="#find"
-        className="mt-5 inline-block font-medium text-on-ink underline decoration-on-ink/60 underline-offset-4 hover:decoration-on-ink"
+        href={findPractitionerHref()}
+        className="mt-5 inline-block font-medium text-foreground underline decoration-foreground/60 underline-offset-4 hover:decoration-foreground"
       >
         Or browse every practitioner
       </a>

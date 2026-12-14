@@ -88,8 +88,8 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
         <div className="flex items-center gap-2.5">
           <img src={practitioner.photo} alt="" className="size-8 rounded-full object-cover object-[50%_20%]" />
           <div className="leading-tight">
-            <div className="text-[12.5px] font-medium text-on-ink">Video session with {practitioner.name}</div>
-            <div className="text-[11px] text-on-ink-muted">50 minutes · December 2026</div>
+            <div className="text-[12.5px] font-medium text-mock-text">Video session with {practitioner.name}</div>
+            <div className="text-[11px] text-mock-muted">50 minutes · December 2026</div>
           </div>
         </div>
 
@@ -104,10 +104,10 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
                 state.day === d.key
                   ? 'bg-brand text-brand-foreground ring-brand'
                   : state.hoverDay === d.key
-                    ? 'bg-on-ink/[0.1] text-on-ink ring-on-ink/25'
+                    ? 'bg-mock-text/[0.1] text-mock-text ring-mock-text/25'
                     : d.open
-                      ? 'bg-on-ink/[0.04] text-on-ink ring-on-ink/10'
-                      : 'text-on-ink-muted/50 ring-on-ink/5',
+                      ? 'bg-mock-text/[0.04] text-mock-text ring-mock-text/10'
+                      : 'text-mock-muted/50 ring-mock-text/5',
               ].join(' ')}
             >
               <span className="text-[10.5px]">{d.name}</span>
@@ -117,7 +117,7 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
         </div>
 
         {/* Times */}
-        <div className="mt-3 flex items-center gap-1 text-[11px] text-on-ink-muted">
+        <div className="mt-3 flex items-center gap-1 text-[11px] text-mock-muted">
           <GlobeHemisphereEastIcon size={13} />
           Times in your timezone (WAT, Lagos)
         </div>
@@ -132,10 +132,10 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
                   state.time === t.key
                     ? 'bg-brand text-brand-foreground ring-brand'
                     : state.hoverTime === t.key
-                      ? 'bg-on-ink/[0.1] text-on-ink ring-on-ink/25'
+                      ? 'bg-mock-text/[0.1] text-mock-text ring-mock-text/25'
                       : t.open
-                        ? 'text-on-ink ring-on-ink/15'
-                        : 'text-on-ink-muted/50 line-through ring-on-ink/5',
+                        ? 'text-mock-text ring-mock-text/15'
+                        : 'text-mock-muted/50 line-through ring-mock-text/5',
                 ].join(' ')}
                 style={{ animationDelay: `${n * 60}ms` }}
               >
@@ -147,7 +147,7 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
 
         {/* Summary sheet */}
         <div
-          className={`absolute inset-x-0 bottom-0 rounded-t-[18px] bg-ink-card px-4 pb-4 pt-3 shadow-[0_-12px_30px_rgba(0,0,0,0.4)] ring-1 ring-on-ink/10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`absolute inset-x-0 bottom-0 rounded-t-[18px] bg-mock-card px-4 pb-4 pt-3 shadow-[0_-12px_30px_rgba(0,0,0,0.4)] ring-1 ring-mock-text/10 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             state.summary ? 'translate-y-0' : 'translate-y-full'
           }`}
         >
@@ -156,32 +156,32 @@ export default function BookScene({ active, className, onDone }: SceneProps) {
               <span className="grid size-10 place-items-center rounded-full bg-accent text-white">
                 <CheckIcon size={20} weight="bold" />
               </span>
-              <div className="mt-2 text-[15px] font-medium text-on-ink">You're booked</div>
-              <div className="mt-0.5 text-[12px] text-on-ink-muted">Thursday 17 December, 4:00 pm WAT</div>
-              <div className="mt-0.5 text-[12px] text-on-ink-muted">We've sent the details to your email.</div>
+              <div className="mt-2 text-[15px] font-medium text-mock-text">You're booked</div>
+              <div className="mt-0.5 text-[12px] text-mock-muted">Thursday 17 December, 4:00 pm WAT</div>
+              <div className="mt-0.5 text-[12px] text-mock-muted">We've sent the details to your email.</div>
             </div>
           ) : (
             <>
-              <span className="mx-auto mb-2.5 block h-1 w-9 rounded-full bg-on-ink/20" />
-              <div className="text-[12px] text-on-ink-muted">Thursday 17 December, 4:00 pm WAT</div>
+              <span className="mx-auto mb-2.5 block h-1 w-9 rounded-full bg-mock-text/20" />
+              <div className="text-[12px] text-mock-muted">Thursday 17 December, 4:00 pm WAT</div>
               <div
                 data-cursor="total"
-                className={`-mx-2 mt-2 rounded-[10px] px-2 py-1 transition-colors duration-200 ${state.reading ? 'bg-on-ink/[0.08]' : ''}`}
+                className={`-mx-2 mt-2 rounded-[10px] px-2 py-1 transition-colors duration-200 ${state.reading ? 'bg-mock-text/[0.08]' : ''}`}
               >
-                <div className="flex justify-between text-[12px] text-on-ink-muted">
+                <div className="flex justify-between text-[12px] text-mock-muted">
                   <span>Session</span>
                   <span>{naira(practitioner.fee)}</span>
                 </div>
-                <div className="flex justify-between text-[12px] text-on-ink-muted">
+                <div className="flex justify-between text-[12px] text-mock-muted">
                   <span>Service fee</span>
                   <span>{naira(SERVICE_FEE)}</span>
                 </div>
-                <div className="mt-1 flex justify-between border-t border-on-ink/10 pt-1 text-[13px] font-medium text-on-ink">
+                <div className="mt-1 flex justify-between border-t border-mock-text/10 pt-1 text-[13px] font-medium text-mock-text">
                   <span>Total</span>
                   <span>{naira(total)}</span>
                 </div>
               </div>
-              <p className="mt-1.5 text-[11px] text-on-ink-muted">Full refund if you cancel at least 24 hours before.</p>
+              <p className="mt-1.5 text-[11px] text-mock-muted">Full refund if you cancel at least 24 hours before.</p>
               <span
                 data-cursor="pay"
                 className={`raised mt-2.5 flex h-10 items-center justify-center gap-1.5 rounded-btn text-[13px] font-medium text-brand-foreground transition-[filter] duration-100 ${

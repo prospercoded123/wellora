@@ -12,6 +12,8 @@ export type Policy = {
   title: string
   /** Date of the last change, written out: 11 December 2026. */
   updated: string
+  /** Not yet reviewed by a lawyer: the page says so. */
+  draft?: boolean
   /** Plain-language summary shown first (docs/design/copy/legal/01-plain-summaries.md). */
   summary: string
   /** Optional quick table: situation and what happens. `refund` marks money back or no cost. */

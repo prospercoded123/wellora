@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import BorderGlow from './BorderGlow'
 import { prefersReducedMotion } from '@/lib/motion'
 import { useInViewOnce } from '@/lib/useInViewOnce'
+import { THEMES, useTheme } from '@/lib/theme'
 
 /*
  * GlowCard: an ink card whose border lights up near the pointer (named effect "Edge glow",
@@ -17,7 +18,7 @@ const MESH = ['var(--block-sky)', 'var(--block-aqua)', 'var(--block-lime)']
 type Surface = 'ink' | 'glass'
 // fill: strength of the colour wash inside the lit edge. On glass nothing solid softens it, so it runs lower.
 const surfaces: Record<Surface, { background: string; fill: number }> = {
-  ink: { background: 'var(--ink-card)', fill: 0.5 },
+  ink: { background: 'var(--card)', fill: 0.5 },
   glass: { background: 'transparent', fill: 0.15 },
 }
 
@@ -29,6 +30,7 @@ type GlowCardProps = {
 
 export default function GlowCard({ children, className = '', surface = 'ink' }: GlowCardProps) {
   const [ref, seen] = useInViewOnce<HTMLDivElement>(0.5)
+  const { theme } = useTheme()
 
   return (
     <div ref={ref} className={className}>
@@ -37,6 +39,7 @@ export default function GlowCard({ children, className = '', surface = 'ink' }: 
         backgroundColor={surfaces[surface].background}
         fillOpacity={surfaces[surface].fill}
         borderRadius={20}
+        light={theme === THEMES.light}
         glowColor={SKY_HSL}
         colors={MESH}
         glowRadius={32}

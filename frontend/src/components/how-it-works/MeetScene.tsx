@@ -66,11 +66,11 @@ export default function MeetScene({ active, className, onDone }: SceneProps) {
           className="h-full"
         >
           {state.message && (
-            <div className="pop-in absolute inset-x-[4%] bottom-[19%] flex items-start gap-2 rounded-[14px] bg-ink/85 p-2.5 ring-1 ring-on-ink/15 backdrop-blur-sm sm:right-auto sm:w-[46%]">
-              <ChatCircleDotsIcon size={18} className="mt-0.5 shrink-0 text-sky" />
+            <div className="pop-in absolute inset-x-[4%] bottom-[19%] flex items-start gap-2 rounded-[14px] bg-mock-surface/85 p-2.5 ring-1 ring-mock-text/15 backdrop-blur-sm sm:right-auto sm:w-[46%]">
+              <ChatCircleDotsIcon size={18} className="mt-0.5 shrink-0 text-mock-accent" />
               <div className="min-w-0 leading-snug">
-                <div className="text-[11px] font-medium text-on-ink">{practitioner.name}</div>
-                <div className="text-[11.5px] text-on-ink-muted">Here's the breathing exercise we just tried. Message me any time.</div>
+                <div className="text-[11px] font-medium text-mock-text">{practitioner.name}</div>
+                <div className="text-[11.5px] text-mock-muted">Here's the breathing exercise we just tried. Message me any time.</div>
               </div>
             </div>
           )}
@@ -78,14 +78,14 @@ export default function MeetScene({ active, className, onDone }: SceneProps) {
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 px-4 text-center">
           {/* Self view, camera off */}
-          <div className="grid aspect-[16/10] w-[62%] max-w-[260px] place-items-center rounded-[12px] bg-ink-card ring-1 ring-on-ink/10">
+          <div className="grid aspect-[16/10] w-[62%] max-w-[260px] place-items-center rounded-[12px] bg-mock-card ring-1 ring-mock-text/10">
             <span className="grid size-11 place-items-center rounded-full bg-aqua text-[13px] font-medium text-ink">You</span>
           </div>
           <div className="flex gap-2">
             <span
               data-cursor="mic"
               className={`grid size-9 place-items-center rounded-full transition-colors duration-150 ${
-                state.mic ? 'bg-on-ink/15 text-on-ink' : 'bg-[var(--status-danger)] text-white'
+                state.mic ? 'bg-mock-text/15 text-mock-text' : 'bg-[var(--status-danger)] text-white'
               }`}
             >
               {state.mic ? <MicrophoneIcon size={16} /> : <MicrophoneSlashIcon size={16} />}
@@ -95,8 +95,8 @@ export default function MeetScene({ active, className, onDone }: SceneProps) {
             </span>
           </div>
           <div className="leading-snug">
-            <div className="text-[13px] font-medium text-on-ink">Your session with {practitioner.name}</div>
-            <div className="text-[11.5px] text-on-ink-muted">Today, 4:00 pm WAT. Camera off is fine.</div>
+            <div className="text-[13px] font-medium text-mock-text">Your session with {practitioner.name}</div>
+            <div className="text-[11.5px] text-mock-muted">Today, 4:00 pm WAT. Camera off is fine.</div>
           </div>
           <span
             data-cursor="join"

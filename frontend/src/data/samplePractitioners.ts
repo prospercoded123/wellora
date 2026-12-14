@@ -24,3 +24,4 @@ export const samplePractitioners: SamplePractitioner[] = [
   { name: 'Funmilayo Adeyemi', profession: 'Occupational therapist', languages: ['English', 'Yoruba'], photo: funmi, fee: 12000 },
   { name: 'Tunde Okonkwo', profession: 'Occupational therapist', languages: ['English', 'Pidgin'], photo: tunde, fee: 10000 },
 ]
+

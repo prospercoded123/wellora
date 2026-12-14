@@ -1,6 +1,7 @@
 import SlicedWaves, { type SlicedWavesProps } from '../SlicedWaves'
 import { SMALL_SCREEN, useMediaQuery } from '@/lib/useMediaQuery'
 import { useTokenColours } from '@/lib/useTokenColours'
+import { THEMES, useTheme } from '@/lib/theme'
 
 /*
  * Named effect: Sliced waves, in brand colours (sky, aqua, lime) with the hero's settings.
@@ -11,7 +12,9 @@ import { useTokenColours } from '@/lib/useTokenColours'
 type BrandWavesProps = Partial<SlicedWavesProps> & { reverse?: boolean }
 
 export default function BrandWaves({ reverse = false, ...overrides }: BrandWavesProps) {
-  const colours = useTokenColours(['--block-sky', '--block-aqua', '--block-lime'])
+  const { theme } = useTheme()
+  const light = theme === THEMES.light
+  const colours = useTokenColours(['--wave-1', '--wave-2', '--wave-3'], theme)
   const small = useMediaQuery(SMALL_SCREEN)
   if (!colours) return null
   const [a, b, c] = reverse ? [...colours].reverse() : colours
@@ -32,11 +35,14 @@ export default function BrandWaves({ reverse = false, ...overrides }: BrandWaves
       perspective={0.45}
       curve={0.5}
       blur={0.6}
-      glow={1.3}
-      brightness={1.45}
+      // On white the waves are inked rather than lit: flatter, no halo or grain.
+      lightMode={light}
+      glow={light ? 0.35 : 1.3}
+      brightness={light ? 1 : 1.45}
       position={0.5}
-      grain={0.06}
+      grain={light ? 0 : 0.06}
       fade={0.35}
+      opacity={light ? 0.7 : 1}
       mouseInteraction={!small}
       dpr={small ? 1.25 : undefined}
       {...overrides}

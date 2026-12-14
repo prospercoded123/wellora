@@ -1,4 +1,4 @@
-import { ROUTES } from '@/lib/routes'
+import { CONTACT_ID, ROUTES } from '@/lib/routes'
 
 /*
  * FAQ, grouped by who is asking. Copy: docs/design/copy/public/09-faq.md.
@@ -34,7 +34,7 @@ export const faqGroups: Record<FaqAudience, FaqGroup> = {
       {
         question: 'Is Wellora for emergencies?',
         answer: "No. If you're in danger, use the crisis page.",
-        link: { label: 'Get help now', href: '#crisis' },
+        link: { label: 'Get help now', href: ROUTES.crisis },
       },
       {
         question: "What's the difference between a psychologist and an occupational therapist?",
@@ -65,7 +65,7 @@ export const faqGroups: Record<FaqAudience, FaqGroup> = {
       title: 'Still have questions?',
       body: "Can't find your answer? Send us a message and a person on our team will get back to you.",
       action: 'Contact support',
-      href: '#help',
+      href: `${ROUTES.help}#${CONTACT_ID}`,
     },
   },
   [FAQ_AUDIENCE.practitioners]: {
@@ -107,7 +107,46 @@ export const faqGroups: Record<FaqAudience, FaqGroup> = {
       title: 'Thinking of joining?',
       body: "Tell us a little about your practice and we'll get back to you about an invite.",
       action: 'Get in touch',
-      href: '#for-practitioners',
+      href: `${ROUTES.forPractitioners}#${CONTACT_ID}`,
     },
   },
 }
+
+/** Privacy promise, on the home page. Copy: docs/design/copy/public/07-privacy.md. */
+export const privacyQuestions: Faq[] = [
+  {
+    question: 'Who sees what you share?',
+    answer:
+      'You and your practitioner. Our admin team can also see your details and your chat when we need to resolve a refund, a report or a safety concern. We log every time they do.',
+  },
+  { question: 'Are sessions recorded?', answer: "No. Wellora doesn't record video sessions." },
+  {
+    question: 'Is my chat private?',
+    answer:
+      "It's private from everyone except you, your practitioner and our admin team, who open it only to resolve a refund, a report or a safety concern. Emails and alerts from us never include what you wrote.",
+  },
+  { question: 'Can I leave?', answer: 'Yes. You can change your consents or close your account in your settings whenever you want.' },
+  {
+    question: 'Do you share my details with anyone else?',
+    answer: 'Only the services we need to run Wellora, such as payments and video. We name them in our privacy policy.',
+  },
+]
+
+/** Money questions on the Pricing page. Copy: docs/design/copy/public/16-pricing-page.md. */
+export const moneyQuestions: Faq[] = [
+  {
+    question: 'When do I pay?',
+    answer: 'When you book. We hold the time for 10 minutes while you pay, and the session is confirmed once payment goes through.',
+  },
+  { question: 'How do I pay?', answer: 'Through Paystack, our payment provider.' },
+  {
+    question: 'Can I get my money back?',
+    answer: "Cancel 24 hours or more before your session and you're refunded in full. Cancel later than that and there's no refund.",
+    link: { label: 'Read the refund policy', href: ROUTES.refunds },
+  },
+  { question: 'Will I get a receipt?', answer: 'Yes, for every charge and every refund.' },
+  {
+    question: 'Can I stop weekly sessions?',
+    answer: 'Yes. Cancelling stops future charges straight away. Sessions you have already paid for stay booked unless you cancel them.',
+  },
+]

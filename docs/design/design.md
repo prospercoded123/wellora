@@ -16,7 +16,27 @@ Three rules hold everywhere:
 
 ## Colour tokens
 
-From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast. No dark mode at launch.
+From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast. 
+Two themes (owner, 2026-12-14): **dark is the default**, light is one tap away with the theme button in the header. The values below are the light theme and the fixed colours. Dark overrides these tokens:
+
+| Token | Dark | Light |
+|---|---|---|
+| --background | #14202E | #FFFFFF |
+| --card, --muted | #1A2939 | #FFFFFF, #F6F8FA |
+| --border | #3A4A5C | #DDE3E9 |
+| --foreground | #FFFFFF | #14202E |
+| --muted-foreground | #C9D3DE | #4A5A6A |
+| --subtle | #9AA8B8 | #5F6B78 |
+| --link | #30AFFF | #0055AA |
+| --brand-tint | #16314F | #EAF1FA |
+| --accent-tint | #15352B | #EAF6EC |
+| --status-danger-tint | #3A2226 | #FCEEEC |
+| --positive, --info (icons, small labels) | #C4F7CA, #92EEFF | #00742A, #0055AA |
+| --secondary-* (secondary buttons, topic tiles) | white with ink text | ink with white text, aqua icons |
+| --wave-1, -2, -3 | sky, aqua, lime | #0055AA, #30AFFF, #2FB98A, drawn flat at 70% |
+| --device-shadow, --stack-shadow | black, 50% | ink, 22% and 14% |
+
+New screens use these switching tokens. In light, glass is a white wash with a hairline border. `--block-*` and `--on-ink*` never change; use them only for things that look the same in both themes. Open items: [gaps.md](gaps.md).
 
 ```css
 :root {
@@ -188,8 +208,18 @@ Everything stops under `prefers-reduced-motion`.
 - Hero (revised 2026-12-10 from the owner's sketch): one ink block (`--block-ink`) holding the header. Header: logo mark and wordmark, the notched pill nav, Log in, and "Need help now?". Under it, the Display heading and subtitle sit centred in the gap between two SlicedWaves ribbons coloured sky, aqua and lime. Below that, two cards: a wide sky card with "Find a practitioner" (Continue button) over the hero illustration, and a narrow aqua card with a phone showing an example private chat (drawn in code). Last, "What would you like to talk about?" with six white tiles and the "Or browse every practitioner" link. Built in `frontend/src/components/Hero.tsx`.
 - Section order (owner accepted inspiration guide 2, 2026-12-10): header; 1 hero (sky); 2 verification (mint); 3 meet some practitioners (white, only once real verified practitioners exist; decision on planning it now is open); 4 how it works (aqua); 5 who you can see (white); 6 privacy promise (lime); 7 pricing and refunds (aqua); 8 FAQ (white); 9 for practitioners (one white row); 10 closing (sky); footer. Crisis help, How we verify, How we rank, Pricing, For practitioners, Help and the policy pages are their own pages.
 - Section layouts: the drawings in [references/user/inspiration-guide-2.md](references/user/inspiration-guide-2.md) are the starting point. The owner will supply layout references per section during the build; those win over the drawings. Illustrations alternate sides block by block so the page zig-zags.
+- Inner public pages (2026-12-14): `PageShell` (header, footer), `PageHero` (title and lead left, illustration right or above on phones), then `PageSection` rows (heading left, content right, split by a thin line). Lists use `NumberedList`, `IconList` or `FaqList`; a second action is `OutlineButton`. Marketing pages may end with the closing block; crisis, help and policy pages don't. Policy pages use `PolicyPage`.
+- Auth pages (2026-12-14, owner sketch): `AuthShell`. Desktop: a panel on the left (logo, headline, practitioner strip over the `Scanner` effect in brand blue, sky and aqua) and one centred form on the right. Phones: the form only. No theme button on these screens; they follow the saved theme. Inputs: `--muted` fill, `--border`, `--radius-input`.
+- Start pages (2026-12-14, owner idea): `SplitShell` like the auth pages. Desktop left: `ProfilePreview`, a zoomed-in window on the reader's profile (mock tokens) that fills as they answer (effect: Settle in, 520ms) and slides to the section being asked. It says "Only you see this". Layout after the owner's reference: macOS window buttons (`--mac-*`), two headline figures, then tiles (topics, language badges, a week grid for times). Phones: questions only.
+- 404 page (2026-12-14, owner reference): sky "4", ring "0", "4"; our blob curled inside the 0 on `--hole`. Effect: Meet in the middle (4s slide in, 0 grows, words rise). Buttons: Go back, Go home.
+- App bottom tabs (2026-12-14): Notch slide, as in the header. The current icon sits in a raised blue circle in a dip in the bar, and slides over from the last tab.
+- Dashboard (2026-12-14, owner's reference and sketch): `AppShell` with a floating sidebar (pinned, or an icon rail that flows out on hover without moving the page; toggle top left; search with Ctrl K, sections, Tools with Ask Ora, crisis card), line icons (Phosphor Light), a top line with date, notifications and account; phones get a top bar and bottom tabs. Home: greeting, next session beside messages, `SessionCalendar` (a ring on a day shows its state; click for details, right-click to act; one week on phones with an expand button), then practitioners. `--danger` is the red that works on both themes.
+- Messages (2026-12-14, owner's reference): two panes (list 320px, open chat); phones show the list, then the chat full screen. Own bubbles `--brand`, theirs a faint fill. On desktop Messages fills the window (`AppShell fill`): full width, thin margins. Clicking the name opens a third pane with the profile (an overlay below 1280px, full screen on phones). Voice notes, no video or attachments. The crisis notice stays under the header.
+- Sessions (2026-12-14): a "needs you" strip, the month calendar with a day panel beside it (under it on phones; a click picks the day), then tabs for Upcoming, Past, Regular and Tests. Session pieces shared with Home live in `components/app/sessions/`. The calendar key has four states; a session cut short counts as missed. `--warning` marks it in the needs-you strip. Ratings are five stars (effect: Star spark). Day and time are picked with tiles and pills like the home page booking scene. Session buttons use `smallButton`; Message is an icon at a card's top right.
+- Find (2026-12-14, owner's sketch and references): `components/find/FindPractitioners` is shared by `/app/find` and the public `/practitioners`. Search pill with Ask Ora (next in tab order), four filter menus (Support, Language, Available, Fee) and More filters (dialog), then `PractitionerCard` (photo, share, name, tags, rating / next free / fee, book and save), three across.
+- Profile and booking (2026-12-14): `/practitioners/:id` and `/app/find/:id` share `ProfileView`; `/app/find/:id/book` is one column (460px): pick service, day tiles and time pills; review with total, refund rule, unticked consent and a 10 minute hold; then Paystack and its result. No card fields on Wellora.
 - Signature section: Verification, straight after the hero. Built 2026-12-11 from the owner's sketch on ink, not mint: heading and subtitle top left, then two `GlowCard`s on `--ink-card`. The wider left card holds the NAMMS line, the three things shown on every profile (icon tile in mint, rows split by thin lines) and "See how we verify". The narrower right card holds verification-dark and a one-line promise that every bookable licence is current. Built in `frontend/src/components/Verification.tsx`. On profiles, the record card (checked on NAMMS, date, valid until, profession) sits on `--accent-tint`.
-- Dashboard shell: client app uses a top bar on desktop and a bottom tab bar on mobile (Find, Sessions, Messages, Settings). Practitioner portal uses a left sidebar (Sessions, Availability, Profile, Earnings, Tests). Admin uses a dense left sidebar with tables.
+- Dashboard shell: client app is one dashboard with a top bar on desktop and a bottom tab bar on mobile (Home, Find, Sessions, Messages; profile and settings in the avatar menu; see [app-pages.md](app-pages.md), 2026-12-14). Practitioner portal uses a left sidebar (Sessions, Availability, Profile, Earnings, Tests). Admin uses a dense left sidebar with tables.
 - One-at-a-time flows (preferences, booking, tests): single column, 560px wide, progress dots at the top, Back on the left and Continue on the right; on mobile the Continue button is full width at the bottom.
 
 ## Assets
@@ -208,9 +238,11 @@ Everything stops under `prefers-reduced-motion`.
 
 Illustration style (owner chose style A, 2026-12-10): flat vector, soft rounded blob characters with tiny calm faces in ink strokes, no outlines, no gradients, no texture, no realistic people. Characters never use the colour of the block they sit on. Generated on white, then made transparent; originals in assets/illustrations/source/.
 
-Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks.
+Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks. `ThemedIllustration` (frontend/src/components) picks the file from the current theme.
+
+App mockups (2026-12-14): the phone, laptop, How it works scenes, call screen and demo use the `--mock-*` tokens in `index.css` (surface, card, text, muted, frame, accent, positive). Dark values are the original look; light values sit under `[data-theme='light']`. Components use token names only, so a new mockup gets both themes for free. White text on accent, brand and danger fills stays white in both themes.
 | photos/practitioner-call.png (realistic practitioner on a video call, generated) | Codex image generation, 2026-12-10. Shown inside the code-drawn laptop (LaptopCall) in the hero | Owned; fictional person, not a real Wellora practitioner. Check the engine's terms before launch |
-| video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, spare for How it works | As above |
+| video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, used on For practitioners, with a `-dark` version (Codex, `gpt-6-luna`, 2026-12-14) | As above |
 | verification-dark, privacy-dark, closing-welcome-dark, how-it-works-video-dark, talking-armchairs-dark, empty-sessions-dark, empty-messages-dark (.png) | assets/illustrations/, dark-theme set; same scenes as the light set, same palette as hero-dark | As above |
 | hero-dark.png, video-session-dark.png (dark-theme versions: sky and aqua characters, teal #2B8CAB / #4FB3CF furniture, nothing white) | assets/illustrations/, for dark surfaces (hero) | As above |
 | Phosphor Icons | phosphoricons.com | MIT |

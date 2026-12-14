@@ -12,7 +12,7 @@ Filters: Service, Specialty, Language, Availability, Fee range. Button: Clear fi
 
 Sort note under results: Ordered by how well they match your preferences, then ratings. [How we rank](/how-we-rank)
 
-Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score}/10 ({count} ratings) or New on Wellora
+Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score} out of 5 ({count} ratings) or New on Wellora
 
 Empty: Nothing matches those filters. Try fewer filters or a wider fee range.
 
@@ -36,11 +36,15 @@ Cancellation terms: Cancel 24 hours or more before and you're refunded in full. 
 
 Reviews heading: What clients say
 
-Reviews note: Reviews come from verified clients, with no names. Ratings are out of 10.
+Reviews note: Reviews come from verified clients, with no names. Ratings are out of 5 stars.
 
 Not enough ratings: New on Wellora
 
 Buttons: Book a session, Message (shown only after you've booked), Report this profile
+
+### Directory as built (2026-12-14, needs approval)
+
+Title: Welcome, {first_name} (signed in) / Find a practitioner (public). Search placeholder: Name or topic. Ask Ora. Filters: Support, Language, Available, Fee, More filters. All filters: Sort by, Support, Profession, Helps with, Languages, Available, Days that suit you, Start time (slider), Fee per session (slider), Rating, at least (five stars). Clear all. Show {n} practitioners. Search fields: Any support, Any profession, Search, such as sleep, Any language. Remove {name}. Close. Best for you / Results. Clear filters. Card: Rating, {n} ratings, New, Next free, Per session, Book session, Share, Save. No one matches all of that. Try removing a filter. Show more.
 
 ## Notes (not shown)
 

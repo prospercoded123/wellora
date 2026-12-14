@@ -57,7 +57,7 @@ export default function SegmentedTabs<T extends string>({ label, idPrefix, optio
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={`relative inline-flex rounded-btn bg-on-ink/[0.06] p-1 ring-1 ring-on-ink/10 ${className}`}
+      className={`relative inline-flex rounded-btn bg-foreground/[0.06] p-1 ring-1 ring-foreground/10 ${className}`}
     >
       <span
         ref={pillRef}
@@ -77,7 +77,7 @@ export default function SegmentedTabs<T extends string>({ label, idPrefix, optio
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(option.id)}
             className={`relative h-10 rounded-btn px-5 text-[15px] font-medium transition-colors duration-200 ${
-              selected ? 'text-brand-foreground' : 'text-on-ink-muted hover:text-on-ink'
+              selected ? 'text-brand-foreground' : 'text-muted-foreground hover:text-foreground'
             }`}
           >
             {option.label}

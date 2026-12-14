@@ -16,7 +16,7 @@ We sort practitioners by four things:
 
 1. **Language.** If you told us the languages you're comfortable in, practitioners who speak them come first. You can also choose to see only those practitioners.
 2. **Your preferences.** Their services and specialties against what you picked.
-3. **Ratings.** From clients who've had a session. A practitioner with only a few ratings is pulled towards the average, so one 10 out of 10 doesn't beat forty 9s.
+3. **Ratings.** From clients who've had a session. A practitioner with only a few ratings is pulled towards the average, so a single 5-star rating doesn't beat forty ratings averaging 4.5.
 4. **Soonest time.** Who can see you sooner.
 
 Next to each practitioner, you'll see why they matched, such as "Speaks Yoruba".

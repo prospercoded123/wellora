@@ -33,7 +33,15 @@ Body: Here are practitioners who match. You can change your answers any time in 
 
 Button: See practitioners
 
+### As built (2026-12-14, needs approval)
+
+Intro subtitle: Every question can be skipped. Privacy line: Practitioners can't see your answers. Question 3: Which languages suit you? With a tick box: Only show practitioners who speak my language. Budget fields: From (₦), To (₦). Budget error: The lowest amount is more than the highest. Swap or change them. Done: Your top 3. Buttons: Back, See more. Each row: Book now.
+
+Desktop preview panel: Only you see this. Your profile. Budget per session, Support (Psychologist, Occupational, Online test), Talking about, Languages, Good times, My languages only.
+
 ## Notes (not shown)
+
+- PRD FR-8 and FR-78 are the source for the questions. Saving waits for a later data-model decision: the current table keeps weekdays, not mornings or evenings, and has no language-only switch.
 
 - Job: Let a nervous first-timer narrow the list without feeling profiled.
 - Line budget: heading 1 line, subtitle 2, option labels 1 line

@@ -25,9 +25,9 @@ const professions: Profession[] = [
 
 export default function WhoYouCanSee() {
   return (
-    <section id="who-to-see" aria-labelledby="who-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id="who-to-see" aria-labelledby="who-title" className="overflow-x-clip bg-background px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px]">
-        <h2 id="who-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+        <h2 id="who-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
           Not sure who to see?
         </h2>
 
@@ -36,11 +36,11 @@ export default function WhoYouCanSee() {
             <li key={title} className="flex">
               <GlowCard className="w-full">
                 <div className="flex h-full flex-col p-6 md:p-8">
-                  <h3 className="text-h3 font-medium text-on-ink md:text-[22px]">{title}</h3>
-                  <p className="mt-2 max-w-[44ch] text-body text-on-ink-muted">{text}</p>
+                  <h3 className="text-h3 font-medium text-foreground md:text-[22px]">{title}</h3>
+                  <p className="mt-2 max-w-[44ch] text-body text-muted-foreground">{text}</p>
                   <a
                     href={link.href}
-                    className="group mt-auto inline-flex items-center gap-1.5 pt-6 text-[15px] font-medium text-on-ink underline-offset-4 hover:underline"
+                    className="group mt-auto inline-flex items-center gap-1.5 pt-6 text-[15px] font-medium text-foreground underline-offset-4 hover:underline"
                   >
                     {link.label}
                     <ArrowRightIcon

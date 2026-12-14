@@ -74,6 +74,20 @@ Technical fault: Your session was cut short by a technical fault. You can have a
 
 You didn't join: It looks like you missed this session. Rebooking or a refund depends on our policy: read it.
 
+### Sessions page as built (2026-12-14, needs approval)
+
+Tabs: Upcoming, Past, Regular, Tests. Button: Book a session. Empty day: Nothing booked on this day.
+
+Needs you: Your session with {name} on {date} was cut short by a technical fault. Refund me, Rebook for free. / How was your session with {name} on {date}? Rate.
+
+Past actions: Rate, Ask for a refund, Receipt, Book again. Refund under review. Refund on its way.
+
+Receipt: Amount, Date, Service, Practitioner, Reference. Download.
+
+Regular tab: Already booked and paid. Start again. You've cancelled regular sessions. There are no future charges. Save changes.
+
+Tests tab: Start, Continue, Finish later, Send answers, Download certificate.
+
 ## Notes (not shown)
 
 - Job: Show every session state with exact money outcomes.

@@ -90,7 +90,12 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
   const moveTo = useCallback(
     (index: number, animate: boolean) => {
       const to = target(index)
-      if (!to) return
+      // No current item: draw the plain bar and hide the pill.
+      if (pillRef.current) pillRef.current.hidden = !to
+      if (!to) {
+        pathRef.current?.setAttribute('d', barPath(width.current, null))
+        return
+      }
       cancelAnimationFrame(raf.current)
       const from = current.current
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -145,7 +150,7 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
           <defs>
             <linearGradient id="notch-bar-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" style={{ stopColor: 'var(--on-ink)' }} />
-              <stop offset="100%" style={{ stopColor: 'var(--muted)' }} />
+              <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--on-ink), var(--on-ink-muted) 20%)' }} />
             </linearGradient>
           </defs>
           <path ref={pathRef} fill="url(#notch-bar-fill)" />

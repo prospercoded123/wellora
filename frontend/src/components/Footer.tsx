@@ -8,35 +8,40 @@ import {
   type Icon,
 } from '@phosphor-icons/react'
 import wordmark from '@/assets/logo/wordmark-white-large.webp'
-import { ROUTES } from '@/lib/routes'
+import Wordmark from '@/components/Wordmark'
+import { homeHref, ROUTES } from '@/lib/routes'
 import { SECTIONS, sectionHref } from '@/lib/sections'
 
 // Copy: docs/design/copy/public/11-footer.md
 
 type FooterLink = { label: string; href: string }
 
-// In-page links are written as hashes; `base` points them home from other pages (as in Header).
+// Home anchors are written as hashes; homeHref points them home from other pages (as in Header).
 const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Explore',
     links: [
       { label: 'How it works', href: sectionHref(SECTIONS.howItWorks) },
-      { label: 'Verification', href: sectionHref(SECTIONS.verification) },
-      { label: 'Pricing', href: sectionHref(SECTIONS.pricing) },
-      { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
+      { label: 'Verification', href: ROUTES.howWeVerify },
+      { label: 'How we rank', href: ROUTES.howWeRank },
+      { label: 'Pricing', href: ROUTES.pricing },
+      { label: 'For practitioners', href: ROUTES.forPractitioners },
     ],
   },
   {
     title: 'Support',
     links: [
-      { label: 'Help and support', href: sectionHref(SECTIONS.faq) },
-      { label: 'Crisis help', href: '#crisis' },
+      { label: 'Help and support', href: ROUTES.help },
+      { label: 'Crisis help', href: ROUTES.crisis },
     ],
   },
   {
-    // Privacy policy and Terms of service join this list once their pages exist (copy notes).
     title: 'Policies',
-    links: [{ label: 'Refund policy', href: ROUTES.refunds }],
+    links: [
+      { label: 'Privacy policy', href: ROUTES.privacy },
+      { label: 'Terms of service', href: ROUTES.terms },
+      { label: 'Refund policy', href: ROUTES.refunds },
+    ],
   },
 ]
 
@@ -53,34 +58,32 @@ const socials: { label: string; icon: Icon; href: string }[] = [
 // Wellora is run by the Slum and Rural Health Initiative (PRD overview). Text credit only until SRHIN approves logo use.
 const SRHIN = { name: 'SRHIN', full: 'Slum and Rural Health Initiative', href: 'https://srhin.org/' }
 
-const link = 'rounded-[4px] text-[15px] text-on-ink-muted transition-colors duration-150 hover:text-on-ink'
+const link = 'rounded-[4px] text-[15px] text-muted-foreground transition-colors duration-150 hover:text-foreground'
 
 /*
  * Footer (owner's reference): an ink-card panel inset from the page edges. Top: what Wellora is,
  * social icons under it, then link columns. Bottom: the large wordmark on the left; Back to top, copyright
  * and the SRHIN credit on the right.
  */
-export default function Footer({ base = '' }: { base?: string }) {
-  const resolve = (href: string) => (href.startsWith('#') ? `${base}${href}` : href)
-
+export default function Footer() {
   return (
-    <footer className="bg-ink px-3 pb-3 md:px-5 md:pb-5">
-      <div className="mx-auto max-w-[1400px] rounded-block bg-ink-card px-6 pb-8 pt-12 ring-1 ring-on-ink/10 md:px-12 md:pb-10 md:pt-16">
+    <footer className="bg-background px-3 pb-3 md:px-5 md:pb-5">
+      <div className="mx-auto max-w-[1400px] rounded-block bg-card px-6 pb-8 pt-12 ring-1 ring-foreground/10 md:px-12 md:pb-10 md:pt-16">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           {/* About */}
           <div className="max-w-[440px]">
-            <p className="text-body text-on-ink">
+            <p className="text-body text-foreground">
               Wellora connects you with verified psychologists and occupational therapists in Nigeria.
             </p>
             <div className="mt-8">
-              <h2 className="text-caption font-medium uppercase tracking-[0.12em] text-on-ink-muted/80">Follow us</h2>
+              <h2 className="text-caption font-medium uppercase tracking-[0.12em] text-muted-foreground/80">Follow us</h2>
               <ul className="mt-4 flex flex-wrap gap-2">
                 {socials.map(({ label, icon: SocialIcon, href }) => (
                   <li key={label}>
                     <a
                       href={href}
                       aria-label={`Wellora on ${label}`}
-                      className="grid size-9 place-items-center rounded-full text-on-ink-muted ring-1 ring-on-ink/20 transition-colors duration-150 hover:text-on-ink hover:ring-on-ink/50"
+                      className="grid size-9 place-items-center rounded-full text-muted-foreground ring-1 ring-foreground/20 transition-colors duration-150 hover:text-foreground hover:ring-foreground/50"
                     >
                       <SocialIcon size={17} aria-hidden />
                     </a>
@@ -94,11 +97,11 @@ export default function Footer({ base = '' }: { base?: string }) {
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
             {columns.map(col => (
               <div key={col.title}>
-                <h2 className="text-caption font-medium uppercase tracking-[0.12em] text-on-ink-muted/80">{col.title}</h2>
+                <h2 className="text-caption font-medium uppercase tracking-[0.12em] text-muted-foreground/80">{col.title}</h2>
                 <ul className="mt-4 flex flex-col gap-2.5">
                   {col.links.map(l => (
                     <li key={l.label}>
-                      <a href={resolve(l.href)} className={link}>
+                      <a href={homeHref(l.href)} className={link}>
                         {l.label}
                       </a>
                     </li>
@@ -110,18 +113,18 @@ export default function Footer({ base = '' }: { base?: string }) {
         </div>
 
         {/* Wordmark, copyright */}
-        <div className="mt-16 flex flex-col gap-8 border-t border-on-ink-line pt-10 md:mt-24 md:flex-row md:items-end md:justify-between">
-          <a href={resolve(sectionHref(SECTIONS.top))} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
-            <img src={wordmark} alt="" width={1123} height={241} loading="lazy" className="w-full" />
+        <div className="mt-16 flex flex-col gap-8 border-t border-border pt-10 md:mt-24 md:flex-row md:items-end md:justify-between">
+          <a href={homeHref(sectionHref(SECTIONS.top))} aria-label="Wellora home" className="block w-full max-w-[460px] rounded-btn md:w-[42%]">
+            <Wordmark src={wordmark} width={1123} height={241} lazy className="w-full" />
           </a>
           <div className="flex flex-col items-start gap-3 md:items-end">
-            <a href={resolve(sectionHref(SECTIONS.top))} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
+            <a href={homeHref(sectionHref(SECTIONS.top))} className={`${link} group order-last inline-flex items-center gap-1.5 whitespace-nowrap md:order-none`}>
               Back to top
               <ArrowUpIcon size={14} weight="bold" aria-hidden className="transition-transform duration-[180ms] ease-out group-hover:-translate-y-0.5" />
             </a>
-            <p className="text-small text-on-ink-muted">
+            <p className="text-small text-muted-foreground">
               © {new Date().getFullYear()} Wellora · Built by{' '}
-              <a href={SRHIN.href} title={SRHIN.full} target="_blank" rel="noreferrer" className="font-medium text-on-ink hover:underline">
+              <a href={SRHIN.href} title={SRHIN.full} target="_blank" rel="noreferrer" className="font-medium text-foreground hover:underline">
                 {SRHIN.name}
               </a>
             </p>

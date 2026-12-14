@@ -55,6 +55,10 @@ Payment closed: You closed the payment page. Your time is held for {minutes_left
 
 Not verified email: Confirm your email first so we can send your booking details. Resend link
 
+### As built (2026-12-14, needs approval)
+
+Steps: Pick a time (Service, Day, Time, Review booking). Review your booking. Paying. You're booked: View my sessions / Go to my tests, Message {first_name}, Add to calendar, Receipt, Make it a regular session. Clash: You already have a session with {name} at {time} that day. You can pick another time or continue anyway. Problems: Payment failed, Payment closed, Payment pending, That time just went. Test consent: I agree to the refund policy, to take this test on Wellora, and for {first_name} to see and score my answers.
+
 ## Notes (not shown)
 
 - Job: Make the price, the time and the rules clear before money moves.

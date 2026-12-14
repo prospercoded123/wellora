@@ -26,6 +26,7 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-9"></a>FR-9 | Directory lists only verified, active practitioners, filterable by service, specialty, language, availability and fee range | M | Filters combine; a suspended or expired practitioner never appears |
 | <a id="fr-10"></a>FR-10 | Profile shows verified badge (set only by admins), credentials, session languages, specialties, services with fee and duration, next available slots, and cancellation terms | M | Practitioners can't edit the badge or credential fields |
 | <a id="fr-11"></a>FR-11 | Results include only practitioners offering the selected service, ranked by a published score combining language match ([FR-78](03-requirements.md#fr-78)), preference match, rating ([FR-60](03-requirements.md#fr-60)) and soonest availability, with a plain-language "why this match" line per practitioner | M | Ranking explanation page exists; no paid placement |
+| <a id="fr-91"></a>FR-91 | How saved preferences ([FR-8](03-requirements.md#fr-8)) are used. **Service** limits results to practitioners offering it ([FR-11](03-requirements.md#fr-11)). **Language** ranks and filters as in [FR-78](03-requirements.md#fr-78). **Need** is matched against practitioner specialties and raises rank. **Session times** raise the rank of practitioners with open slots then. **Budget** raises the rank of practitioners within the range and pre-fills the directory fee filter. When the guided questions end, the client is shown the top 3 ranked practitioners with a way to see more; the same three appear on the client home screen. Preferences are used only for this and are never shown to practitioners | M | Need, session times and budget never remove a practitioner from results on their own; skipped questions have no effect; fewer than 3 matches shows those there are |
 
 #### Language matching
 
@@ -37,10 +38,10 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 
 | ID | Requirement | Priority | Acceptance criteria |
 | :---- | :---- | :---- | :---- |
-| <a id="fr-57"></a>FR-57 | After a session with outcome "completed", the client can rate the practitioner from 1 to 10 and optionally write a review (up to 1,000 characters); one rating per completed booking, editable for 14 days | M | Clients without a completed session with that practitioner can't rate them; a second rating for the same booking is refused |
+| <a id="fr-57"></a>FR-57 | After a session with outcome "completed", the client can rate the practitioner from 1 to 5 stars and optionally write a review (up to 1,000 characters); one rating per completed booking, editable for 14 days | M | Clients without a completed session with that practitioner can't rate them; a second rating for the same booking is refused |
 | <a id="fr-58"></a>FR-58 | Reviews are shown as "Verified client" with no name; before submitting, the client is warned not to include personal or health details | M | No client name, initials or photo appears on any review |
-| <a id="fr-59"></a>FR-59 | Profiles show the average score with the scale (out of 10) and the number of ratings once a practitioner has at least 3 ratings; before that they show "New on Wellora" | M | Score and count match the stored ratings |
-| <a id="fr-60"></a>FR-60 | The rating used in ranking is a weighted (Bayesian) average that pulls practitioners with few ratings toward the platform average, so one 10/10 doesn't outrank forty 9/10s | M | Unit tests on the formula; weights published on the ranking explanation page |
+| <a id="fr-59"></a>FR-59 | Profiles show the average score with the scale (out of 5) and the number of ratings once a practitioner has at least 3 ratings; before that they show "New on Wellora" | M | Score and count match the stored ratings |
+| <a id="fr-60"></a>FR-60 | The rating used in ranking is a weighted (Bayesian) average that pulls practitioners with few ratings toward the platform average, so a single 5-star rating doesn't outrank forty ratings averaging 4.5 | M | Unit tests on the formula; weights published on the ranking explanation page |
 | <a id="fr-61"></a>FR-61 | Clients and practitioners can report a review; admins can hide review text that breaks the published review policy, with a recorded reason; numeric ratings are never edited, and are removed only when an admin confirms fraud, with a recorded reason | M | Every moderation action is in the audit log; the score never changes without a logged action |
 | <a id="fr-62"></a>FR-62 | Clients get one prompt (in-app and email) to rate after each completed session | S | No more than one prompt per session |
 
@@ -56,10 +57,10 @@ Priority uses MoSCoW: **M** must, **S** should, **C** could, **W** won't (this r
 | <a id="fr-16"></a>FR-16 | Clients can cancel or reschedule; refunds follow the published policy (24h+ full refund, under 24h none) | M | Policy outcome is shown before the client confirms the cancellation |
 | <a id="fr-17"></a>FR-17 | Clients can request a refund with a reason; admins approve or decline with a recorded reason; approved refunds go back to the original payment method | M | Client sees request status; every decision is in the audit log |
 | <a id="fr-18"></a>FR-18 | Clients receive a receipt for every charge and refund | M | Receipt shows amount, date, service, practitioner, reference |
-| <a id="fr-19"></a>FR-19 | Clients can set a recurring schedule (day, time, weekly or every two weeks) with one practitioner from their available slots | S | Recurring slots are reserved and can't be booked by others |
+| <a id="fr-19"></a>FR-19 | Clients can set a recurring schedule with one practitioner: one or more weekdays, each with its own time from that practitioner's available slots, repeating weekly or every two weeks | S | Only free times are offered; every chosen day has a time before the schedule can be saved; recurring slots are reserved and can't be booked by others |
 | <a id="fr-20"></a>FR-20 | Recurring schedules are charged monthly to the saved card, **3 days before the first session of each billing period**, for all sessions in that period; each successful charge confirms those sessions and sends a receipt | S | Charge amount equals sessions in the period × locked price; the client agreed to amount, frequency and charge timing before the first charge; a session is never held while its period is unpaid |
 | <a id="fr-21"></a>FR-21 | When a charge fails, the client is notified straight away (email and in-app) with a "pay now / update card" link, and the charge is retried **at most twice** (after 24 and 48 hours). Until it succeeds the schedule is "past due" and the period's sessions are "awaiting payment": they stay reserved but can't be joined. If the last retry fails, those sessions are cancelled, the slots released, the schedule paused, and both client and practitioner notified | S | Never more than 3 charge attempts per period; no session in an unpaid period can be joined; tested with a fixed clock |
-| <a id="fr-22"></a>FR-22 | Clients can pause, resume, change the day, time or frequency of, or cancel a recurring schedule, or cancel one session in it. Changes apply from the next billing period and show the new amount before confirming; cancelling a single session follows [FR-16](03-requirements.md#fr-16) | S | No charge happens for a paused or cancelled schedule |
+| <a id="fr-22"></a>FR-22 | Clients can pause, resume, change the days, times or frequency of, or cancel a recurring schedule, or cancel one session in it. Changes apply from the next billing period and show the new amount before confirming; cancelling a single session follows [FR-16](03-requirements.md#fr-16) | S | No charge happens for a paused or cancelled schedule |
 | <a id="fr-23"></a>FR-23 | Admins can see a daily reconciliation of payments, refunds and commissions against Paystack | M | Mismatches are flagged within 24 hours |
 
 #### Recurring billing lifecycle
@@ -210,7 +211,7 @@ flowchart LR
 
   subgraph Wellora["Wellora system"]
     UC1(("Manage account FR-1 to FR-6"))
-    UC2(("Browse and match FR-7 to FR-11, FR-78"))
+    UC2(("Browse and match FR-7 to FR-11, FR-78, FR-91"))
     UC3(("Book and pay FR-12 to FR-18, FR-90"))
     UC4(("Recurring schedule and billing FR-19 to FR-22, FR-70 to FR-77"))
     UC5(("Attend video session FR-24 to FR-28"))
@@ -259,6 +260,6 @@ flowchart LR
   UC5 --- Daily
 ```
 
-Every FR from FR-1 to FR-52 and FR-57 to FR-90 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
+Every FR from FR-1 to FR-52 and FR-57 to FR-91 maps to a use case above; FR-53 to FR-56 are out of scope or retired.
 
 Next: [Architecture](04-architecture.md)
