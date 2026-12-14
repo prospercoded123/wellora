@@ -8,7 +8,14 @@ import { naira } from '@/lib/format'
 const real = <T extends { exclusive?: boolean }>(options: T[]) => options.filter(o => !o.exclusive)
 
 export const SERVICE_CHOICES = real(SUPPORT_TYPES).map(o => ({ id: o.id, label: o.short ?? o.label }))
-export const SPECIALTY_CHOICES = real(TOPICS).filter(o => o.id !== 'something-else')
+/** What a practitioner can help with: the start questions' topics, then the rest. */
+export const SPECIALTY_CHOICES = [
+  ...real(TOPICS).filter(o => o.id !== 'something-else'),
+  ...['Sleep', 'Burnout', 'Trauma', 'Anger', 'Confidence', 'Family', 'Parenting', 'Focus and attention', 'Life changes', 'Loneliness'].map(label => ({
+    id: label.toLowerCase().replace(/\s+/g, '-'),
+    label,
+  })),
+]
 export const LANGUAGE_CHOICES = LANGUAGE_OPTIONS
 export const DAY_CHOICES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label, id) => ({ id, label }))
 export const PROFESSION_CHOICES = [...new Set(directory.map(p => p.profession))].map(p => ({ id: p, label: p }))

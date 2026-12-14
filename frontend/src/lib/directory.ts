@@ -43,6 +43,14 @@ export const FEE_RANGE: [number, number] = [5000, 30000]
 export const FEE_STEP = 500
 export const HOUR_RANGE: [number, number] = [8, 20]
 
+/** Ready-made fee ranges for the quick filter; the slider in All filters can set any range. */
+export const FEE_BANDS: { id: string; label: string; range: [number, number] }[] = [
+  { id: 'any', label: 'Any fee', range: FEE_RANGE },
+  { id: 'under-12', label: 'Up to ₦12,000', range: [FEE_RANGE[0], 12000] },
+  { id: '12-16', label: '₦12,000 - ₦16,000', range: [12000, 16000] },
+  { id: 'over-16', label: '₦16,000 and up', range: [16000, FEE_RANGE[1]] },
+]
+
 /** 0 is Monday. */
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 

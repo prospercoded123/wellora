@@ -3,6 +3,7 @@ import OutlineButton from '../OutlineButton'
 import RaisedButton from '../RaisedButton'
 import FilterChips, { toggled } from './FilterChips'
 import RangeSlider from './RangeSlider'
+import SearchSelect from './SearchSelect'
 import StarRating from '../app/sessions/StarRating'
 import {
   AVAILABILITY_CHOICES,
@@ -29,12 +30,12 @@ type AllFiltersProps = {
 export default function AllFilters({ filters, onChange, count, onClose }: AllFiltersProps) {
   return (
     <Dialog title="All filters" onClose={onClose} className="max-w-[620px]">
-      <div className="max-h-[60dvh] space-y-5 overflow-y-auto px-6 py-4">
+      <div className="h-[60dvh] space-y-5 overflow-y-auto px-6 py-4">
         <FilterChips label="Sort by" options={SORT_CHOICES} picked={[filters.sort]} onPick={sort => onChange({ sort })} />
-        <FilterChips label="Support" options={SERVICE_CHOICES} picked={filters.services} onPick={id => onChange({ services: toggled(filters.services, id) })} />
-        <FilterChips label="Profession" options={PROFESSION_CHOICES} picked={filters.professions} onPick={id => onChange({ professions: toggled(filters.professions, id) })} />
-        <FilterChips label="Helps with" options={SPECIALTY_CHOICES} picked={filters.specialties} onPick={id => onChange({ specialties: toggled(filters.specialties, id) })} />
-        <FilterChips label="Languages" options={LANGUAGE_CHOICES} picked={filters.languages} onPick={id => onChange({ languages: toggled(filters.languages, id) })} />
+        <SearchSelect label="Support" options={SERVICE_CHOICES} picked={filters.services} onChange={services => onChange({ services })} placeholder="Any support" />
+        <SearchSelect label="Profession" options={PROFESSION_CHOICES} picked={filters.professions} onChange={professions => onChange({ professions })} placeholder="Any profession" />
+        <SearchSelect label="Helps with" options={SPECIALTY_CHOICES} picked={filters.specialties} onChange={specialties => onChange({ specialties })} placeholder="Search, such as sleep" />
+        <SearchSelect label="Languages" options={LANGUAGE_CHOICES} picked={filters.languages} onChange={languages => onChange({ languages })} placeholder="Any language" />
         <FilterChips label="Available" options={AVAILABILITY_CHOICES} picked={[filters.availability]} onPick={availability => onChange({ availability })} />
         <FilterChips label="Days that suit you" options={DAY_CHOICES} picked={filters.days} onPick={id => onChange({ days: toggled(filters.days, id) })} />
         <RangeSlider label="Start time" min={HOUR_RANGE[0]} max={HOUR_RANGE[1]} step={1} value={filters.hours} onChange={hours => onChange({ hours })} format={formatHour} />

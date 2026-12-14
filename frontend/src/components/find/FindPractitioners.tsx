@@ -1,10 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { MagnifyingGlassIcon, SlidersHorizontalIcon, StarFourIcon } from '@phosphor-icons/react'
-import AllFilters from './AllFilters'
 import FilterChips, { toggled } from './FilterChips'
 import FilterMenu from './FilterMenu'
 import PractitionerCard from './PractitionerCard'
-import RangeSlider from './RangeSlider'
 import { AVAILABILITY_CHOICES, formatFee, labelsOf, LANGUAGE_CHOICES, SERVICE_CHOICES, SPECIALTY_CHOICES } from './options'
 import AskDialog from '../app/AskDialog'
 import EmptyArt from '../app/EmptyArt'
@@ -13,9 +11,12 @@ import RaisedButton from '../RaisedButton'
 import { ASSISTANT } from '@/data/appNav'
 import { directory } from '@/data/directory'
 import { naira } from '@/lib/format'
-import { AVAILABILITY, AVAILABILITY_LABELS, FEE_RANGE, FEE_STEP, NO_FILTERS, searchPractitioners, SORTS, type Filters, type Practitioner } from '@/lib/directory'
+import { AVAILABILITY, AVAILABILITY_LABELS, FEE_BANDS, NO_FILTERS, searchPractitioners, SORTS, type Filters, type Practitioner } from '@/lib/directory'
 
 // Copy: docs/design/copy/client/03-directory-profile.md
+
+// Loaded when first opened: it brings the searchable selects with it (keeps the first load small, NFR-1).
+const AllFilters = lazy(() => import('./AllFilters'))
 
 const PAGE = 6
 
@@ -40,6 +41,8 @@ export default function FindPractitioners({ title }: { title: string }) {
     setFilters(current => ({ ...current, ...patch }))
     setShown(PAGE)
   }, [])
+  // The ready-made range in use, if the slider hasn't set its own.
+  const band = FEE_BANDS.find(b => sameRange(b.range, filters.fee))
   const results = useMemo(() => searchPractitioners(directory, filters, words), [filters])
 
   // Filters only the dialog holds, counted on its button.
@@ -76,8 +79,8 @@ export default function FindPractitioners({ title }: { title: string }) {
         <FilterMenu label="Available" value={filters.availability === AVAILABILITY.any ? null : AVAILABILITY_LABELS[filters.availability]}>
           <FilterChips label="Available" hideLabel options={AVAILABILITY_CHOICES} picked={[filters.availability]} onPick={availability => change({ availability })} />
         </FilterMenu>
-        <FilterMenu label="Fee" value={sameRange(filters.fee, NO_FILTERS.fee) ? null : `${naira(filters.fee[0])} - ${formatFee(filters.fee[1])}`}>
-          <RangeSlider label="Fee per session" min={FEE_RANGE[0]} max={FEE_RANGE[1]} step={FEE_STEP} value={filters.fee} onChange={fee => change({ fee })} format={formatFee} />
+        <FilterMenu label="Fee" value={sameRange(filters.fee, NO_FILTERS.fee) ? null : (band?.label ?? `${naira(filters.fee[0])} - ${formatFee(filters.fee[1])}`)}>
+          <FilterChips label="Fee per session" hideLabel options={FEE_BANDS} picked={band ? [band.id] : []} onPick={id => change({ fee: FEE_BANDS.find(b => b.id === id)!.range })} />
         </FilterMenu>
         <button
           type="button"
@@ -104,7 +107,7 @@ export default function FindPractitioners({ title }: { title: string }) {
       </div>
 
       {results.length ? (
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {results.slice(0, shown).map((person, i) => (
             <li key={person.id} className="settle-in" style={{ animationDelay: `${(i % PAGE) * 60}ms` }}>
               <PractitionerCard person={person} tags={labelsOf(SPECIALTY_CHOICES, person.specialties).slice(0, 2)} />
@@ -124,7 +127,11 @@ export default function FindPractitioners({ title }: { title: string }) {
         </div>
       )}
 
-      {allOpen && <AllFilters filters={filters} onChange={change} count={results.length} onClose={() => setAllOpen(false)} />}
+      {allOpen && (
+        <Suspense>
+          <AllFilters filters={filters} onChange={change} count={results.length} onClose={() => setAllOpen(false)} />
+        </Suspense>
+      )}
       {asking && <AskDialog onClose={() => setAsking(false)} />}
     </>
   )

@@ -46,16 +46,16 @@ export default function PractitionerCard({ person, tags }: { person: Practitione
   ]
 
   return (
-    <article className="flex h-full flex-col rounded-[24px] bg-card p-5 ring-1 ring-foreground/10 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-link hover:ring-2 hover:ring-link">
+    <article className="@container relative flex h-full flex-col rounded-[24px] bg-card p-4 xl:p-5 ring-1 ring-foreground/10 transition-shadow duration-200 focus-within:ring-2 focus-within:ring-link hover:ring-2 hover:ring-link">
       <div className="flex items-start justify-between">
         <img src={person.photo} alt="" loading="lazy" className="size-16 rounded-full object-cover object-top" />
-        <button type="button" onClick={share} aria-label={`Share ${person.name}`} title={copied ? 'Link copied' : 'Share'} className={corner}>
+        <button type="button" onClick={share} aria-label={`Share ${person.name}`} title={copied ? 'Link copied' : 'Share'} className={`${corner} relative z-10`}>
           {copied ? <CheckIcon size={18} aria-hidden /> : <ShareNetworkIcon size={18} aria-hidden />}
         </button>
       </div>
 
       <h3 className="mt-3 text-[20px] font-medium leading-tight">
-        <a href={profileHref(person.id)} className="hover:underline">
+        <a href={profileHref(person.id)} className="rounded-[4px] outline-none after:absolute after:inset-0 after:rounded-[24px]">
           {person.name}
         </a>
         <SealCheckIcon size={16} weight="fill" className="ml-1.5 inline align-[-2px] text-positive" aria-label="Verified" />
@@ -73,13 +73,13 @@ export default function PractitionerCard({ person, tags }: { person: Practitione
       <dl className="mt-auto grid grid-cols-3 gap-2 pt-4 text-center">
         {facts.map(({ label, value }) => (
           <div key={label} className="flex flex-col-reverse">
-            <dt className="text-caption text-subtle">{label}</dt>
-            <dd className="flex items-center justify-center gap-1 whitespace-nowrap text-[15px] font-medium">{value}</dd>
+            <dt className="whitespace-nowrap text-[11px] text-subtle @min-[280px]:text-caption">{label}</dt>
+            <dd className="flex items-center justify-center gap-1 whitespace-nowrap text-[13px] font-medium @min-[280px]:text-[15px]">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="mt-4 flex gap-2">
+      <div className="relative z-10 mt-4 flex gap-2">
         <RaisedButton href={bookHref(person.id)} tone="light" className="!h-11 flex-1 justify-center">
           Book session
         </RaisedButton>
