@@ -2,24 +2,14 @@
 
 /* Tokens from docs/design/design.md. Change them there first. */
 :root {
-  --background: #FFFFFF;
-  --card: #FFFFFF;
-  --muted: #F6F8FA;
-  --border: #DDE3E9;
-  --foreground: #14202E;
-  --muted-foreground: #4A5A6A;
-  --subtle: #5F6B78;
   --brand: #0055AA;
   --brand-hover: #00468C;
   --brand-foreground: #FFFFFF;
-  --brand-tint: #EAF1FA;
   --accent: #00742A;
   --accent-hover: #005E22;
-  --accent-tint: #EAF6EC;
   --status-success: #00742A;
   --status-warning: #8A5300;
   --status-danger: #B3261E;
-  --status-danger-tint: #FCEEEC;
   --block-sky: #30AFFF;
   --block-aqua: #92EEFF;
   --block-mint: #C4F7CA;
@@ -31,8 +21,89 @@
   --on-ink-line: #3A4A5C;
   /* Card surface on ink (2026-12-11): verification glow cards. */
   --ink-card: #1A2939;
+  /* Top of the ink raised gradient (2026-12-14): lifts ink buttons so they carry the same tint as white ones. */
+  --ink-raised: #34485F;
   /* Raised button (2026-12-10): lighter blue for the top of the bevel gradient. */
   --brand-highlight: #2A7AD0;
+}
+
+/*
+ * Themes (2026-12-14). These tokens switch; dark is the default. Components use them for anything that
+ * should follow the theme. The --block-* and --on-ink* tokens above never change: use them only for
+ * things that look the same in both themes (app mockups, chips over photos, white raised buttons).
+ */
+:root {
+  color-scheme: dark;
+  --background: #14202E;
+  --card: #1A2939;
+  --muted: #1A2939;
+  --border: #3A4A5C;
+  --foreground: #FFFFFF;
+  --muted-foreground: #C9D3DE;
+  --subtle: #9AA8B8;
+  --link: #30AFFF;
+  --brand-tint: #16314F;
+  --accent-tint: #15352B;
+  --status-danger-tint: #3A2226;
+  --positive: #C4F7CA; /* "checked" icons */
+  --info: #92EEFF;
+  /* Secondary button: white on dark pages, ink on light ones. */
+  --secondary-fill: linear-gradient(180deg, var(--on-ink) 10%, var(--on-ink-muted) 115%);
+  --secondary-bg: var(--on-ink);
+  --secondary-text: var(--block-ink);
+  --secondary-icon: currentColor;
+  --secondary-highlight: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(20 32 46 / 0.18);
+  --wave-1: var(--block-sky);
+  --wave-2: var(--block-aqua);
+  --wave-3: var(--block-lime);
+  --device-shadow: rgb(0 0 0 / 0.5);
+  --stack-shadow: rgb(0 0 0 / 0.5);
+  /* App mockups (2026-12-14): phone, laptop and the How it works scenes. Dark values are the original look. */
+  --mock-surface: var(--block-ink);
+  --mock-card: var(--ink-card);
+  --mock-text: var(--on-ink);
+  --mock-muted: var(--on-ink-muted);
+  --mock-frame: var(--on-ink-line);
+  --mock-accent: var(--block-sky);
+  --mock-positive: var(--block-lime);
+  --mock-line: rgb(255 255 255 / 0.1);
+  --mock-fill: rgb(255 255 255 / 0.09);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --background: #FFFFFF;
+  --card: #FFFFFF;
+  --muted: #F6F8FA;
+  --border: #DDE3E9;
+  --foreground: #14202E;
+  --muted-foreground: #4A5A6A;
+  --subtle: #5F6B78;
+  --link: #0055AA;
+  --brand-tint: #EAF1FA;
+  --accent-tint: #EAF6EC;
+  --status-danger-tint: #FCEEEC;
+  --positive: #00742A;
+  --info: #0055AA;
+  --secondary-fill: linear-gradient(180deg, var(--ink-raised) -20%, var(--block-ink) 80%);
+  --secondary-bg: var(--block-ink);
+  --secondary-text: var(--on-ink);
+  --secondary-icon: var(--block-aqua);
+  --secondary-highlight: inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  /* Deeper than the block colours, which vanish on white. */
+  --wave-1: #0055AA;
+  --wave-2: #30AFFF;
+  --wave-3: #2FB98A;
+  --device-shadow: rgb(20 32 46 / 0.22);
+  --stack-shadow: rgb(20 32 46 / 0.14);
+  --mock-surface: #FFFFFF;
+  --mock-card: #F6F8FA;
+  --mock-text: #14202E;
+  --mock-muted: #4A5A6A;
+  --mock-frame: #14202E;
+  --mock-accent: #0055AA;
+  --mock-positive: #00742A;
+  --mock-line: rgb(20 32 46 / 0.12);
+  --mock-fill: rgb(20 32 46 / 0.06);
 }
 
 @theme inline {
@@ -43,6 +114,9 @@
   --color-foreground: var(--foreground);
   --color-muted-foreground: var(--muted-foreground);
   --color-subtle: var(--subtle);
+  --color-link: var(--link);
+  --color-positive: var(--positive);
+  --color-info: var(--info);
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-foreground: var(--brand-foreground);
@@ -58,6 +132,15 @@
   --color-on-ink-muted: var(--on-ink-muted);
   --color-on-ink-line: var(--on-ink-line);
   --color-ink-card: var(--ink-card);
+  --color-mock-surface: var(--mock-surface);
+  --color-mock-card: var(--mock-card);
+  --color-mock-text: var(--mock-text);
+  --color-mock-muted: var(--mock-muted);
+  --color-mock-frame: var(--mock-frame);
+  --color-mock-accent: var(--mock-accent);
+  --color-mock-positive: var(--mock-positive);
+  --color-mock-line: var(--mock-line);
+  --color-mock-fill: var(--mock-fill);
 
   --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
 
@@ -89,7 +172,7 @@
     line-height: 1.6;
   }
   :focus-visible {
-    outline: 2px solid var(--block-sky);
+    outline: 2px solid var(--link);
     outline-offset: 3px;
   }
 }
@@ -117,6 +200,16 @@
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(20 32 46 / 0.18), var(--raised-shadow);
 }
 
+/* Secondary action (buttons and topic tiles). Follows the theme, unlike `.raised-light` (surfaces). */
+.raised-secondary {
+  background: var(--secondary-fill);
+  color: var(--secondary-text);
+  box-shadow: var(--secondary-highlight), var(--raised-shadow);
+}
+.raised-secondary svg {
+  color: var(--secondary-icon);
+}
+
 /* Raised button: blue pill for actions. */
 .raised-btn {
   border-radius: var(--radius-btn);
@@ -131,9 +224,9 @@
 
 /*
  * Named effect: Pill fill (after React Bits PillNav, hoverEffect "fill").
- * On a white raised tile, a blue raised circle grows from the bottom centre while the label
+ * On a secondary raised tile, a blue raised circle grows from the bottom centre while the label
  * rolls up and a white copy rolls in from below. Grows in 550ms, shrinks back in 360ms.
- * Markup: <a class="raised-light pill-fill"><span class="pill-label" data-label="Stress">Stress</span></a>
+ * Markup: <a class="raised-secondary pill-fill"><span class="pill-label" data-label="Stress">Stress</span></a>
  */
 .pill-fill {
   position: relative;
@@ -141,13 +234,14 @@
   overflow: hidden;
   /* The tile turns blue itself once the circle has covered it, so no white fringe shows at the
      rounded edges. Snaps back to white straight away when the circle starts to shrink. */
-  background-color: var(--on-ink);
+  background-color: var(--secondary-bg);
   transition: background-color 0s;
 }
 .pill-fill:hover,
 .pill-fill:focus-visible {
   background-image: none;
   background-color: var(--brand);
+  color: var(--brand-foreground);
   box-shadow: var(--raised-highlight), var(--raised-shadow);
   transition: background-color 0s linear 420ms;
 }
@@ -386,6 +480,15 @@
     0 4px 16px rgb(17 17 26 / 0.06),
     0 8px 24px rgb(17 17 26 / 0.06),
     0 16px 56px rgb(17 17 26 / 0.06);
+}
+/* On white the tint and rim can't be seen: a solid wash and a hairline border instead. */
+:root[data-theme='light'] .glass {
+  background: rgb(255 255 255 / 0.62);
+  box-shadow: inset 0 0 0 1px var(--border), 0 12px 32px -16px rgb(20 32 46 / 0.18);
+}
+:root[data-theme='light'] .glass::before,
+:root[data-theme='light'] .glass::after {
+  display: none;
 }
 .glass-clear { --glass-tint: 0.058; --glass-saturate: 1.82; }
 .glass-frost { --glass-tint: 0.088; --glass-saturate: 1.54; }

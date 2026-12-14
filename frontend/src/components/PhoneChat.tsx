@@ -114,15 +114,15 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
     >
       <div aria-hidden="true">
         {/* Side buttons */}
-        <span className="absolute -left-[3px] top-[110px] h-7 w-[3px] rounded-l-sm bg-on-ink-line" />
-        <span className="absolute -left-[3px] top-[150px] h-12 w-[3px] rounded-l-sm bg-on-ink-line" />
-        <span className="absolute -left-[3px] top-[206px] h-12 w-[3px] rounded-l-sm bg-on-ink-line" />
-        <span className="absolute -right-[3px] top-[170px] h-16 w-[3px] rounded-r-sm bg-on-ink-line" />
+        <span className="absolute -left-[3px] top-[110px] h-7 w-[3px] rounded-l-sm bg-mock-frame" />
+        <span className="absolute -left-[3px] top-[150px] h-12 w-[3px] rounded-l-sm bg-mock-frame" />
+        <span className="absolute -left-[3px] top-[206px] h-12 w-[3px] rounded-l-sm bg-mock-frame" />
+        <span className="absolute -right-[3px] top-[170px] h-16 w-[3px] rounded-r-sm bg-mock-frame" />
 
         {/* Titanium frame and black bezel */}
-        <div className="rounded-[48px] bg-on-ink-line p-[3px] shadow-[0_30px_70px_rgba(0,0,0,0.55)]">
+        <div className="rounded-[48px] bg-mock-frame p-[3px] shadow-[0_30px_70px_var(--device-shadow)]">
           <div className="rounded-[45px] bg-black p-[9px]">
-            <div className="relative flex h-[580px] flex-col overflow-hidden rounded-[37px] bg-ink text-on-ink">
+            <div className="relative flex h-[580px] flex-col overflow-hidden rounded-[37px] bg-mock-surface text-mock-text">
               {/* Status bar */}
               <div className="relative flex h-11 shrink-0 items-center justify-between px-7 text-[13px] font-medium">
                 <span>9:41</span>
@@ -130,46 +130,46 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
                 <span className="flex items-center gap-1">
                   <CellSignalFullIcon size={13} weight="fill" />
                   <WifiHighIcon size={13} weight="bold" />
-                  <span className="ml-0.5 h-[10px] w-[20px] rounded-[3px] border border-on-ink/70 p-[1.5px]">
-                    <span className="block h-full w-4/5 rounded-[1px] bg-on-ink" />
+                  <span className="ml-0.5 h-[10px] w-[20px] rounded-[3px] border border-mock-muted p-[1.5px]">
+                    <span className="block h-full w-4/5 rounded-[1px] bg-mock-text" />
                   </span>
                 </span>
               </div>
 
               {/* Chat header */}
-              <div className="flex shrink-0 items-center gap-2.5 border-b border-on-ink/10 px-3 pb-3 pt-1">
-                <CaretLeftIcon size={20} className="text-sky" />
+              <div className="flex shrink-0 items-center gap-2.5 border-b border-mock-line px-3 pb-3 pt-1">
+                <CaretLeftIcon size={20} className="text-mock-accent" />
                 <span className="relative">
                   <img src={avatar} alt="" className="size-10 rounded-full object-cover object-[50%_18%]" />
-                  <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-lime ring-2 ring-ink" />
+                  <span className="absolute bottom-0 right-0 size-2.5 rounded-full bg-mock-positive ring-2 ring-mock-surface" />
                 </span>
                 <div className="min-w-0 leading-tight">
                   <div className="text-[15px] font-medium">Dr Bello</div>
-                  <div className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] text-on-ink-muted">
+                  <div className="mt-0.5 flex items-center gap-1 whitespace-nowrap text-[11px] text-mock-muted">
                     <span className="grid size-3 place-items-center rounded-full bg-accent text-white">
                       <CheckIcon size={8} weight="bold" />
                     </span>
                     Verified
-                    {chat.typing && <span className="text-sky">· typing…</span>}
+                    {chat.typing && <span className="text-mock-accent">· typing…</span>}
                   </div>
                 </div>
-                <VideoCameraIcon size={20} className="ml-auto shrink-0 text-sky" />
+                <VideoCameraIcon size={20} className="ml-auto shrink-0 text-mock-accent" />
               </div>
 
               {/* Session card */}
-              <div className="mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-[16px] bg-on-ink/[0.07] p-2.5 ring-1 ring-on-ink/10">
+              <div className="mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-[16px] bg-mock-fill p-2.5 ring-1 ring-mock-line">
                 <span className="grid size-9 place-items-center rounded-[12px] bg-brand text-white">
                   <VideoCameraIcon size={18} />
                 </span>
                 <div className="min-w-0 flex-1 leading-tight">
                   <div className="flex items-center justify-between text-[12.5px]">
                     <span className="font-medium">Video session</span>
-                    <span className="flex items-center gap-1 text-[11px] text-lime">
-                      <span className="size-1.5 rounded-full bg-lime" />
+                    <span className="flex items-center gap-1 text-[11px] text-mock-positive">
+                      <span className="size-1.5 rounded-full bg-mock-positive" />
                       Confirmed
                     </span>
                   </div>
-                  <div className="mt-0.5 text-[11.5px] text-on-ink-muted">Thursday, 4:00 pm WAT</div>
+                  <div className="mt-0.5 text-[11.5px] text-mock-muted">Thursday, 4:00 pm WAT</div>
                 </div>
               </div>
 
@@ -181,7 +181,7 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
                     <span
                       className={[
                         'ml-2 inline-flex translate-y-[2px] items-center gap-0.5 text-[10px]',
-                        m.from === 'me' ? 'text-white/75' : 'text-on-ink-muted',
+                        m.from === 'me' ? 'text-white/75' : 'text-mock-muted',
                       ].join(' ')}
                     >
                       {m.time}
@@ -194,25 +194,25 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
 
               {/* Notice and input */}
               <div className="shrink-0 px-3 pb-2">
-                <div className="mb-2 flex items-center justify-center gap-1.5 text-[10.5px] text-on-ink-muted">
+                <div className="mb-2 flex items-center justify-center gap-1.5 text-[10.5px] text-mock-muted">
                   <WarningCircleIcon size={12} />
                   This chat isn't for emergencies.
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-on-ink/[0.09] text-on-ink-muted">
+                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-mock-fill text-mock-muted">
                     <PlusIcon size={15} />
                   </span>
-                  <div className="flex min-w-0 flex-1 items-center rounded-full bg-on-ink/[0.09] py-2 pl-3.5 pr-2 ring-1 ring-on-ink/10">
+                  <div className="flex min-w-0 flex-1 items-center rounded-full bg-mock-fill py-2 pl-3.5 pr-2 ring-1 ring-mock-line">
                     {chat.draft ? (
                       // Typed text keeps its end in view, like a real one-line input.
-                      <span className="flex min-w-0 flex-1 justify-end overflow-hidden whitespace-nowrap text-[12px] text-on-ink">
+                      <span className="flex min-w-0 flex-1 justify-end overflow-hidden whitespace-nowrap text-[12px] text-mock-text">
                         {chat.draft}
-                        <span className="caret-blink ml-px w-px self-stretch bg-sky" />
+                        <span className="caret-blink ml-px w-px self-stretch bg-mock-accent" />
                       </span>
                     ) : (
                       <>
-                        <span className="flex-1 text-[12px] text-on-ink-muted">Type a message</span>
-                        <MicrophoneIcon size={15} className="text-on-ink-muted" />
+                        <span className="flex-1 text-[12px] text-mock-muted">Type a message</span>
+                        <MicrophoneIcon size={15} className="text-mock-muted" />
                       </>
                     )}
                   </div>
@@ -227,7 +227,7 @@ export default function PhoneChat({ avatar }: { avatar: string }) {
                 </div>
               </div>
               {/* Home indicator */}
-              <span className="mx-auto mb-2 mt-1 h-[4px] w-[110px] shrink-0 rounded-full bg-on-ink/70" />
+              <span className="mx-auto mb-2 mt-1 h-[4px] w-[110px] shrink-0 rounded-full bg-mock-muted" />
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowRightIcon, IdentificationCardIcon } from '@phosphor-icons/react'
 import ProfileCard from './profile/ProfileCard'
 import RaisedButton from './RaisedButton'
+import { useTheme } from '@/lib/theme'
 import { samplePractitioners } from '@/data/samplePractitioners'
 import { SECTIONS } from '@/lib/sections'
 
@@ -49,9 +50,10 @@ function useRowPosition(count: number) {
 }
 
 export default function MeetPractitioners() {
+  const { theme } = useTheme()
   const { rowRef, index, atEnd, stops, scrollToCard } = useRowPosition(samplePractitioners.length)
   const arrow = <ArrowRightIcon size={16} weight="bold" aria-hidden />
-  const verifiedIcon = <IdentificationCardIcon size={19} className="text-mint" aria-hidden />
+  const verifiedIcon = <IdentificationCardIcon size={19} className="text-positive" aria-hidden />
 
   // One dash per scroll stop; the current one is long. Top right on desktop, under the row on phones.
   const dashes = (
@@ -67,7 +69,7 @@ export default function MeetPractitioners() {
         >
           <span
             className={`block h-1 rounded-btn transition-all duration-300 ease-out ${
-              i === index ? 'w-8 bg-on-ink' : 'w-4 bg-on-ink-line group-hover:bg-on-ink-muted'
+              i === index ? 'w-8 bg-foreground' : 'w-4 bg-border group-hover:bg-on-ink-muted'
             }`}
           />
         </button>
@@ -79,15 +81,15 @@ export default function MeetPractitioners() {
     <section
       id={SECTIONS.practitioners}
       aria-labelledby="practitioners-title"
-      className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24"
+      className="overflow-x-clip bg-background px-5 py-16 md:px-10 md:py-24"
     >
       <div className="mx-auto max-w-[1180px]">
         <div className="flex items-end justify-between gap-6">
           <div className="max-w-[620px]">
-            <h2 id="practitioners-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+            <h2 id="practitioners-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
               Meet some of our practitioners
             </h2>
-            <p className="mt-3 text-body text-on-ink-muted">Every one of them is verified.</p>
+            <p className="mt-3 text-body text-muted-foreground">Every one of them is verified.</p>
           </div>
           <div className="hidden shrink-0 md:block">{dashes}</div>
         </div>
@@ -107,6 +109,7 @@ export default function MeetPractitioners() {
                 title={p.profession}
                 tags={p.languages}
                 tagsLabel="Languages"
+                theme={theme}
                 status="Verified"
                 statusIcon={verifiedIcon}
                 contactText="View profile"
@@ -133,7 +136,7 @@ export default function MeetPractitioners() {
             <button
               type="button"
               onClick={() => scrollToCard(index + 1)}
-              className="raised-light raised-btn group inline-flex h-11 items-center gap-2 px-5 text-[15px] font-medium text-ink"
+              className="raised-secondary raised-btn group inline-flex h-11 items-center gap-2 px-5 text-[15px] font-medium"
             >
               More
               <span className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1">{arrow}</span>

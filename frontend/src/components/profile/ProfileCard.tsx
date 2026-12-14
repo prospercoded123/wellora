@@ -40,16 +40,18 @@ interface Engine {
 
 const THEMES: Record<Palette, Record<string, string>> = {
   dark: {
-    '--pc-frame': 'color-mix(in srgb, var(--ink-card), transparent 25%)',
+    '--pc-frame': 'color-mix(in srgb, var(--card), transparent 25%)',
     '--pc-frame-edge': 'rgba(255, 255, 255, 0.08)',
     '--pc-frame-highlight': 'rgba(255, 255, 255, 0.07)',
     '--pc-frame-shadow': '0 22px 44px -20px rgba(0, 0, 0, 0.8), 0 6px 16px -8px rgba(0, 0, 0, 0.5)',
-    '--pc-tile': 'linear-gradient(180deg, color-mix(in srgb, var(--ink-card), white 8%) 0%, var(--ink-card) 100%)',
+    '--pc-tile': 'linear-gradient(180deg, color-mix(in srgb, var(--card), white 8%) 0%, var(--card) 100%)',
     '--pc-tile-edge': 'rgba(255, 255, 255, 0.07)',
     '--pc-tile-highlight': 'rgba(255, 255, 255, 0.12)',
     '--pc-tile-shadow': '0 4px 10px -4px rgba(0, 0, 0, 0.7)',
-    '--pc-ink': 'var(--on-ink)',
-    '--pc-muted': 'var(--on-ink-muted)',
+    '--pc-ink': 'var(--foreground)',
+    '--pc-muted': 'var(--muted-foreground)',
+    '--pc-action': 'var(--pc-tile)',
+    '--pc-action-ink': 'var(--pc-ink)',
     '--pc-hover': 'brightness(1.12)',
     '--pc-press': 'brightness(0.8)',
     '--pc-shade': 'rgba(0, 0, 0, 0.4)'
@@ -58,14 +60,16 @@ const THEMES: Record<Palette, Record<string, string>> = {
     '--pc-frame': 'rgba(240, 240, 243, 0.8)',
     '--pc-frame-edge': 'rgba(24, 24, 27, 0.07)',
     '--pc-frame-highlight': 'rgba(255, 255, 255, 0.95)',
-    '--pc-frame-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
+    '--pc-frame-shadow': '0 4px 10px -6px rgba(24, 24, 27, 0.14)',
     '--pc-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
     '--pc-tile-edge': 'rgba(24, 24, 27, 0.08)',
     '--pc-tile-highlight': 'rgba(255, 255, 255, 1)',
     '--pc-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.25)',
-    '--pc-ink': '#27272a',
-    '--pc-muted': 'rgba(39, 39, 42, 0.6)',
-    '--pc-hover': 'brightness(0.97)',
+    '--pc-ink': 'var(--foreground)',
+    '--pc-muted': 'var(--muted-foreground)',
+    '--pc-action': 'var(--secondary-fill)',
+    '--pc-action-ink': 'var(--secondary-text)',
+    '--pc-hover': 'brightness(1.12)',
     '--pc-press': 'brightness(0.92)',
     '--pc-shade': 'rgba(24, 24, 27, 0.14)'
   }
@@ -196,7 +200,7 @@ const TAG =
   'rounded-btn px-2 py-0.5 text-[12px] leading-[1.4] text-[var(--pc-ink)] [background:var(--pc-tile)] [box-shadow:inset_0_0_0_1px_var(--pc-tile-edge)]';
 const STATUS = 'flex min-w-0 flex-1 items-center gap-1.5 whitespace-nowrap text-[12.5px] leading-[1.25] text-[var(--pc-muted)]';
 const CONTACT =
-  'flex h-8 no-underline flex-none cursor-pointer items-center gap-1 whitespace-nowrap rounded-[calc(var(--pc-radius)*0.75)] border-none px-2.5 font-[inherit] text-[12px] sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-[13px] font-medium text-[var(--pc-ink)] [background:var(--pc-tile)] [box-shadow:inset_0_0_0_1px_var(--pc-tile-edge),inset_0_1px_0_var(--pc-tile-highlight),var(--pc-tile-shadow)] transition-[filter,transform] duration-200 hover:[filter:var(--pc-hover)] active:scale-[0.96] active:duration-0 active:[filter:var(--pc-press)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pc-ink)]';
+  'flex h-8 no-underline flex-none cursor-pointer items-center gap-1 whitespace-nowrap rounded-[calc(var(--pc-radius)*0.75)] border-none px-2.5 font-[inherit] text-[12px] sm:h-9 sm:gap-1.5 sm:px-3.5 sm:text-[13px] font-medium text-[var(--pc-action-ink)] [background:var(--pc-action)] [box-shadow:inset_0_0_0_1px_var(--pc-tile-edge),var(--pc-tile-shadow)] transition-[filter,transform] duration-200 hover:[filter:var(--pc-hover)] active:scale-[0.96] active:duration-0 active:[filter:var(--pc-press)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--pc-ink)]';
 const GLARE = `${LAYER} mix-blend-overlay`;
 const RIM = `${LAYER} [box-shadow:inset_0_0_0_1px_var(--pc-frame-edge),inset_0_1px_0_var(--pc-frame-highlight)]`;
 

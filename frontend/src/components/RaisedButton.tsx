@@ -2,8 +2,8 @@ import type { AnchorHTMLAttributes, ReactNode } from 'react'
 
 /*
  * RaisedButton: quiet skeuomorphic pill (soft top-lit gradient, thin top highlight, small shadow).
- * tone "blue" is the main action; "light" is the other path beside it.
- * The look lives in `.raised`, `.raised-light` and `.raised-btn` (index.css).
+ * tone "blue" is the main action; "light" is the other path beside it (white on dark pages, ink on light).
+ * The look lives in `.raised`, `.raised-secondary` and `.raised-btn` (index.css).
  * `iconEnd` sits after the label and slides right 4px on hover (Arrow slide).
  */
 
@@ -11,7 +11,7 @@ type Tone = 'blue' | 'light'
 
 const tones: Record<Tone, string> = {
   blue: 'raised text-brand-foreground',
-  light: 'raised-light text-ink',
+  light: 'raised-secondary',
 }
 
 type RaisedButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & {

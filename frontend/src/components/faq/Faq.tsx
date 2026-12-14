@@ -20,10 +20,10 @@ export default function Faq() {
   const group = faqGroups[audience]
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section id="faq" aria-labelledby="faq-title" className="overflow-x-clip bg-background px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div className="flex flex-col">
-          <h2 id="faq-title" className="text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+          <h2 id="faq-title" className="text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
             Questions people ask us
           </h2>
           <SegmentedTabs
@@ -61,8 +61,8 @@ export default function Faq() {
 function HelpCard({ help }: { help: FaqGroup['help'] }) {
   return (
     <div className="flex flex-col p-6 md:p-8">
-      <h3 className="text-h3 font-normal text-on-ink">{help.title}</h3>
-      <p className="mt-2 max-w-[380px] text-body text-on-ink-muted">{help.body}</p>
+      <h3 className="text-h3 font-normal text-foreground">{help.title}</h3>
+      <p className="mt-2 max-w-[380px] text-body text-muted-foreground">{help.body}</p>
       <RaisedButton href={help.href} className="mt-6 self-start" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
         {help.action}
       </RaisedButton>

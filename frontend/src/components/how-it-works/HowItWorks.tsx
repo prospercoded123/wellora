@@ -8,7 +8,9 @@ import PickScene from './PickScene'
 import PreferencesScene from './PreferencesScene'
 import type { SceneProps } from './types'
 import { useAutoAdvance } from './useAutoAdvance'
-import illustration from '@/assets/illustrations/how-it-works-dark.webp'
+import ThemedIllustration from '../ThemedIllustration'
+import illustrationDark from '@/assets/illustrations/how-it-works-dark.webp'
+import illustrationLight from '@/assets/illustrations/how-it-works.webp'
 
 // Copy: docs/design/copy/public/03-how-it-works.md
 
@@ -62,15 +64,16 @@ export default function HowItWorks() {
   )
 
   return (
-    <section ref={sectionRef} id="how-it-works" aria-labelledby="how-it-works-title" className="overflow-x-clip bg-ink px-5 py-16 md:px-10 md:py-24">
+    <section ref={sectionRef} id="how-it-works" aria-labelledby="how-it-works-title" className="overflow-x-clip bg-background px-5 py-16 md:px-10 md:py-24">
       <div className="mx-auto max-w-[1180px] lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
         <div className="lg:sticky lg:top-[14vh] lg:self-start">
-          <p className="text-small font-medium uppercase tracking-[0.12em] text-on-ink-muted">How it works</p>
-          <h2 id="how-it-works-title" className="mt-3 max-w-[460px] text-[30px] font-normal leading-[1.15] text-on-ink md:text-[40px]">
+          <p className="text-small font-medium uppercase tracking-[0.12em] text-muted-foreground">How it works</p>
+          <h2 id="how-it-works-title" className="mt-3 max-w-[460px] text-[30px] font-normal leading-[1.15] text-foreground md:text-[40px]">
             From first visit to first session
           </h2>
-          <img
-            src={illustration}
+          <ThemedIllustration
+            dark={illustrationDark}
+            light={illustrationLight}
             alt=""
             width={700}
             height={425}
@@ -84,16 +87,16 @@ export default function HowItWorks() {
               {steps.map((s, i) => (
                 <span
                   key={s.title}
-                  className={`w-1 flex-1 rounded-full transition-colors duration-300 ${i <= active ? 'bg-sky' : 'bg-on-ink-line'}`}
+                  className={`w-1 flex-1 rounded-full transition-colors duration-300 ${i <= active ? 'bg-mock-accent' : 'bg-border'}`}
                 />
               ))}
             </div>
             <div key={active} className="step-swap min-h-[160px] max-w-[440px]">
-              <p className="text-small font-medium text-sky">
+              <p className="text-small font-medium text-link">
                 Step {active + 1} of {steps.length}
               </p>
-              <h3 className="mt-1 text-h3 font-normal text-on-ink">{step.title}</h3>
-              <p className="mt-2 text-body text-on-ink-muted">{step.body}</p>
+              <h3 className="mt-1 text-h3 font-normal text-foreground">{step.title}</h3>
+              <p className="mt-2 text-body text-muted-foreground">{step.body}</p>
             </div>
           </div>
 
@@ -115,14 +118,14 @@ export default function HowItWorks() {
           {steps.map(({ title, body, Scene }, i) => (
             <ScrollStackItem
               key={title}
-              itemClassName="rounded-card bg-ink-card p-3 shadow-[0_-12px_40px_-16px_rgba(0,0,0,0.5),0_24px_48px_-24px_rgba(0,0,0,0.5)] ring-1 ring-on-ink/10 md:p-4"
+              itemClassName="rounded-card bg-card p-3 shadow-[0_-12px_40px_-16px_var(--stack-shadow),0_24px_48px_-24px_var(--stack-shadow)] ring-1 ring-foreground/10 md:p-4"
             >
               <div className="px-1 pb-3 pt-1 lg:sr-only lg:motion-reduce:not-sr-only">
-                <h3 className="flex items-baseline gap-2.5 text-h3 font-normal text-on-ink">
-                  <span className="text-small font-medium text-sky">{number(i)}</span>
+                <h3 className="flex items-baseline gap-2.5 text-h3 font-normal text-foreground">
+                  <span className="text-small font-medium text-link">{number(i)}</span>
                   {title}
                 </h3>
-                <p className="mt-1 text-[15px] leading-normal text-on-ink-muted">{body}</p>
+                <p className="mt-1 text-[15px] leading-normal text-muted-foreground">{body}</p>
               </div>
               <Scene active={active === i} onDone={() => advanceFrom(i)} className="h-[340px] md:h-[400px]" />
             </ScrollStackItem>

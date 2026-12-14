@@ -16,7 +16,27 @@ Three rules hold everywhere:
 
 ## Colour tokens
 
-From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast. No dark mode at launch.
+From SRHIN's logo (green `#009900`, blue `#0055AA`), adjusted for text contrast. 
+Two themes (owner, 2026-12-14): **dark is the default**, light is one tap away with the theme button in the header. The values below are the light theme and the fixed colours. Dark overrides these tokens:
+
+| Token | Dark | Light |
+|---|---|---|
+| --background | #14202E | #FFFFFF |
+| --card, --muted | #1A2939 | #FFFFFF, #F6F8FA |
+| --border | #3A4A5C | #DDE3E9 |
+| --foreground | #FFFFFF | #14202E |
+| --muted-foreground | #C9D3DE | #4A5A6A |
+| --subtle | #9AA8B8 | #5F6B78 |
+| --link | #30AFFF | #0055AA |
+| --brand-tint | #16314F | #EAF1FA |
+| --accent-tint | #15352B | #EAF6EC |
+| --status-danger-tint | #3A2226 | #FCEEEC |
+| --positive, --info (icons, small labels) | #C4F7CA, #92EEFF | #00742A, #0055AA |
+| --secondary-* (secondary buttons, topic tiles) | white with ink text | ink with white text, aqua icons |
+| --wave-1, -2, -3 | sky, aqua, lime | #0055AA, #30AFFF, #2FB98A, drawn flat at 70% |
+| --device-shadow, --stack-shadow | black, 50% | ink, 22% and 14% |
+
+New screens use these switching tokens. In light, glass is a white wash with a hairline border. `--block-*` and `--on-ink*` never change; use them only for things that look the same in both themes. Open items: [gaps.md](gaps.md).
 
 ```css
 :root {
@@ -208,7 +228,9 @@ Everything stops under `prefers-reduced-motion`.
 
 Illustration style (owner chose style A, 2026-12-10): flat vector, soft rounded blob characters with tiny calm faces in ink strokes, no outlines, no gradients, no texture, no realistic people. Characters never use the colour of the block they sit on. Generated on white, then made transparent; originals in assets/illustrations/source/.
 
-Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks.
+Dark set (2026-12-10): every illustration has a `-dark` version for dark surfaces. Characters bright sky #30AFFF and aqua #92EEFF; objects teal #2B8CAB, #4FB3CF, #1F6F8B; accents lime and mint; nothing white. Use the `-dark` file on ink or glass, the light file on white or colour blocks. `ThemedIllustration` (frontend/src/components) picks the file from the current theme.
+
+App mockups (2026-12-14): the phone, laptop, How it works scenes, call screen and demo use the `--mock-*` tokens in `index.css` (surface, card, text, muted, frame, accent, positive). Dark values are the original look; light values sit under `[data-theme='light']`. Components use token names only, so a new mockup gets both themes for free. White text on accent, brand and danger fills stays white in both themes.
 | photos/practitioner-call.png (realistic practitioner on a video call, generated) | Codex image generation, 2026-12-10. Shown inside the code-drawn laptop (LaptopCall) in the hero | Owned; fictional person, not a real Wellora practitioner. Check the engine's terms before launch |
 | video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, spare for How it works | As above |
 | verification-dark, privacy-dark, closing-welcome-dark, how-it-works-video-dark, talking-armchairs-dark, empty-sessions-dark, empty-messages-dark (.png) | assets/illustrations/, dark-theme set; same scenes as the light set, same palette as hero-dark | As above |

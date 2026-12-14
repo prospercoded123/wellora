@@ -24,7 +24,7 @@ function TileList({ copy = false }: { copy?: boolean }) {
             href={`#start?topic=${slug(topic)}`}
             tabIndex={copy ? -1 : undefined}
             data-label={topic}
-            className="raised-light pill-fill flex h-14 items-center justify-center whitespace-nowrap rounded-tile px-5 text-center text-[16px] font-medium text-ink sm:px-4"
+            className="raised-secondary pill-fill flex h-14 items-center justify-center whitespace-nowrap rounded-tile px-5 text-center text-[16px] font-medium sm:px-4"
           >
             {/* The rolling labels are absolute; this hidden copy gives the tile its width. */}
             <span className="invisible">{topic}</span>
@@ -39,7 +39,7 @@ function TileList({ copy = false }: { copy?: boolean }) {
 export default function TopicTiles() {
   return (
     <section aria-labelledby="talk-about" className="relative">
-      <h2 id="talk-about" className="text-[24px] font-normal leading-tight text-on-ink">
+      <h2 id="talk-about" className="text-[24px] font-normal leading-tight text-foreground">
         What would you like to talk about?
       </h2>
       <div className="tile-drift -mx-5 mt-3 py-2 sm:mx-0 sm:mt-5 sm:py-0">
@@ -50,7 +50,7 @@ export default function TopicTiles() {
       </div>
       <a
         href="#find"
-        className="mt-5 inline-block font-medium text-on-ink underline decoration-on-ink/60 underline-offset-4 hover:decoration-on-ink"
+        className="mt-5 inline-block font-medium text-foreground underline decoration-foreground/60 underline-offset-4 hover:decoration-foreground"
       >
         Or browse every practitioner
       </a>

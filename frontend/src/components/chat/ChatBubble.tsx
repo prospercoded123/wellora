@@ -9,7 +9,7 @@ export type ChatSide = 'them' | 'me'
 
 const sides: Record<ChatSide, string> = {
   me: 'origin-bottom-right self-end rounded-[18px] rounded-br-[6px] bg-brand text-brand-foreground',
-  them: 'origin-bottom-left self-start rounded-[18px] rounded-bl-[6px] bg-on-ink/[0.09] text-on-ink',
+  them: 'origin-bottom-left self-start rounded-[18px] rounded-bl-[6px] bg-mock-text/[0.09] text-mock-text',
 }
 
 export function ChatBubble({ from, children, className = '' }: { from: ChatSide; children: ReactNode; className?: string }) {
@@ -22,11 +22,11 @@ export function ChatBubble({ from, children, className = '' }: { from: ChatSide;
 
 export function TypingDots() {
   return (
-    <div className="chat-bubble-in flex items-center gap-1 self-start rounded-[18px] rounded-bl-[6px] bg-on-ink/[0.09] px-3.5 py-3">
+    <div className="chat-bubble-in flex items-center gap-1 self-start rounded-[18px] rounded-bl-[6px] bg-mock-text/[0.09] px-3.5 py-3">
       {[0, 1, 2].map(i => (
         <span
           key={i}
-          className="typing-dot size-1.5 rounded-full bg-on-ink-muted"
+          className="typing-dot size-1.5 rounded-full bg-mock-muted"
           style={{ animationDelay: `${i * 160}ms` }}
         />
       ))}

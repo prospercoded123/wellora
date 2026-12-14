@@ -39,7 +39,7 @@ export function MenuToggle({
       aria-controls={controls}
       aria-label={open ? 'Close menu' : 'Open menu'}
       data-open={open || undefined}
-      className={`menu-toggle relative grid size-11 place-items-center rounded-btn ${onLight ? 'text-ink hover:bg-ink/5' : 'text-on-ink hover:bg-on-ink/10'}`}
+      className={`menu-toggle relative grid size-11 place-items-center rounded-btn ${onLight ? 'text-ink hover:bg-ink/5' : 'text-foreground hover:bg-foreground/10'}`}
     >
       <span aria-hidden="true" className="menu-toggle-bar" />
       <span aria-hidden="true" className="menu-toggle-bar" />
@@ -71,7 +71,7 @@ export default function MobileMenu({ id, items, open, active, onSelect, onClose 
       <nav
         id={id}
         aria-label="Main"
-        className="sheet-drop-panel fixed inset-x-0 top-0 max-h-dvh overflow-y-auto rounded-b-[24px] bg-ink px-5 pb-6 pt-[84px]"
+        className="sheet-drop-panel fixed inset-x-0 top-0 max-h-dvh overflow-y-auto rounded-b-[24px] bg-background px-5 pb-6 pt-[84px]"
       >
         <ul className="flex flex-col gap-1">
           {items.map((item, i) => (
@@ -86,7 +86,7 @@ export default function MobileMenu({ id, items, open, active, onSelect, onClose 
                 }}
                 className={[
                   'flex h-12 items-center rounded-btn px-5 text-[18px] font-medium transition-colors',
-                  i === active ? 'raised text-brand-foreground' : 'text-on-ink hover:bg-on-ink/[0.07]',
+                  i === active ? 'raised text-brand-foreground' : 'text-foreground hover:bg-foreground/[0.07]',
                 ].join(' ')}
               >
                 {item.label}
@@ -96,7 +96,7 @@ export default function MobileMenu({ id, items, open, active, onSelect, onClose 
         </ul>
 
         <div
-          className="sheet-drop-item mt-6 grid grid-cols-2 gap-3 border-t border-on-ink/10 pt-6"
+          className="sheet-drop-item mt-6 grid grid-cols-2 gap-3 border-t border-foreground/10 pt-6"
           style={{ ['--i' as string]: items.length }}
         >
           <RaisedButton href="#signup" onClick={onClose} className="justify-center" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>

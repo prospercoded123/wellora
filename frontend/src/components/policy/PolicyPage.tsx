@@ -33,7 +33,7 @@ function Block({ block }: { block: PolicyBlock }) {
       <ol className="flex flex-col gap-3">
         {block.steps.map((item, i) => (
           <li key={item} className="flex gap-3">
-            <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-on-ink/10 text-small font-medium text-on-ink">
+            <span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-foreground/10 text-small font-medium text-foreground">
               {i + 1}
             </span>
             {item}
@@ -42,10 +42,10 @@ function Block({ block }: { block: PolicyBlock }) {
       </ol>
     )
   return (
-    <dl className="divide-y divide-on-ink-line border-y border-on-ink-line">
+    <dl className="divide-y divide-border border-y border-border">
       {block.terms.map(([term, meaning]) => (
         <div key={term} className="grid gap-1 py-3 sm:grid-cols-[180px_1fr] sm:gap-6">
-          <dt className="font-medium text-on-ink">{term}</dt>
+          <dt className="font-medium text-foreground">{term}</dt>
           <dd>{meaning}</dd>
         </div>
       ))}
@@ -58,7 +58,7 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
   const active = useActiveSection(ids)
 
   return (
-    <div className="min-h-screen bg-ink">
+    <div className="min-h-screen bg-background">
       <div className="px-5 pt-5 md:px-10 md:pt-6">
         <div className="mx-auto max-w-[1120px]">
           <Header base={ROUTES.home} />
@@ -69,24 +69,24 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
         <div className="mx-auto max-w-[1120px]">
           {/* Title */}
           <div className="max-w-[720px]">
-            <p className="text-small font-medium uppercase tracking-[0.12em] text-on-ink-muted">Policies</p>
-            <h1 className="mt-3 text-[36px] font-normal leading-[1.1] text-on-ink md:text-[48px]">{policy.title}</h1>
-            <p className="mt-4 text-small text-on-ink-muted">Last updated {policy.updated}</p>
+            <p className="text-small font-medium uppercase tracking-[0.12em] text-muted-foreground">Policies</p>
+            <h1 className="mt-3 text-[36px] font-normal leading-[1.1] text-foreground md:text-[48px]">{policy.title}</h1>
+            <p className="mt-4 text-small text-muted-foreground">Last updated {policy.updated}</p>
           </div>
 
           {/* In short */}
-          <section aria-labelledby="in-short" className="mt-10 max-w-[820px] rounded-card bg-ink-card p-6 ring-1 ring-on-ink/10 md:p-8">
-            <h2 id="in-short" className="flex items-center gap-2 text-small font-medium text-aqua">
+          <section aria-labelledby="in-short" className="mt-10 max-w-[820px] rounded-card bg-card p-6 ring-1 ring-foreground/10 md:p-8">
+            <h2 id="in-short" className="flex items-center gap-2 text-small font-medium text-info">
               <InfoIcon size={18} weight="fill" aria-hidden />
               In short
             </h2>
-            <p className="mt-3 text-[18px] leading-relaxed text-on-ink">{policy.summary}</p>
+            <p className="mt-3 text-[18px] leading-relaxed text-foreground">{policy.summary}</p>
           </section>
 
           {/* At a glance */}
           {policy.glance && (
             <section aria-labelledby="at-a-glance" className="mt-12 max-w-[820px]">
-              <h2 id="at-a-glance" className="text-h3 font-normal text-on-ink">
+              <h2 id="at-a-glance" className="text-h3 font-normal text-foreground">
                 {policy.glance.title}
               </h2>
               <table className="mt-4 w-full border-collapse text-left text-[15px]">
@@ -98,17 +98,17 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
                 </thead>
                 <tbody>
                   {policy.glance.rows.map(row => (
-                    <tr key={row.when} className="border-b border-on-ink-line">
-                      <th scope="row" className="py-3.5 pr-4 font-normal text-on-ink-muted">
+                    <tr key={row.when} className="border-b border-border">
+                      <th scope="row" className="py-3.5 pr-4 font-normal text-muted-foreground">
                         {row.when}
                       </th>
-                      <td className="py-3.5 text-right font-medium text-on-ink">
+                      <td className="py-3.5 text-right font-medium text-foreground">
                         <span className="inline-flex items-center gap-2">
                           {row.outcome}
                           {row.refund ? (
-                            <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-lime" aria-hidden />
+                            <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-positive" aria-hidden />
                           ) : (
-                            <MinusCircleIcon size={18} className="shrink-0 text-on-ink-muted" aria-hidden />
+                            <MinusCircleIcon size={18} className="shrink-0 text-muted-foreground" aria-hidden />
                           )}
                         </span>
                       </td>
@@ -123,15 +123,15 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
           <div className="mt-16 lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
             <nav aria-label="On this page" className="hidden lg:block">
               <div className="sticky top-8">
-                <p className="text-small font-medium text-on-ink-muted">On this page</p>
-                <ol className="mt-3 flex flex-col border-l border-on-ink-line">
+                <p className="text-small font-medium text-muted-foreground">On this page</p>
+                <ol className="mt-3 flex flex-col border-l border-border">
                   {policy.sections.map((s, i) => (
                     <li key={s.id}>
                       <a
                         href={`#${s.id}`}
                         aria-current={active === s.id ? 'location' : undefined}
                         className={`-ml-px block border-l-2 py-1.5 pl-4 text-small transition-colors duration-200 ${
-                          active === s.id ? 'border-sky text-on-ink' : 'border-transparent text-on-ink-muted hover:text-on-ink'
+                          active === s.id ? 'border-sky text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
                         }`}
                       >
                         {i + 1}. {s.title}
@@ -145,11 +145,11 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
             <div className="flex max-w-[68ch] flex-col gap-12">
               {policy.sections.map((s, i) => (
                 <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="scroll-mt-8">
-                  <h2 id={`${s.id}-title`} className="flex gap-3 text-h3 font-normal text-on-ink">
-                    <span className="text-sky">{i + 1}.</span>
+                  <h2 id={`${s.id}-title`} className="flex gap-3 text-h3 font-normal text-foreground">
+                    <span className="text-link">{i + 1}.</span>
                     {s.title}
                   </h2>
-                  <div className="mt-4 flex flex-col gap-4 text-body text-on-ink-muted">
+                  <div className="mt-4 flex flex-col gap-4 text-body text-muted-foreground">
                     {s.blocks.map((block, n) => (
                       <Block key={n} block={block} />
                     ))}
@@ -158,10 +158,10 @@ export default function PolicyPage({ policy }: { policy: Policy }) {
               ))}
 
               {/* Contact */}
-              <aside className="flex flex-col gap-5 rounded-card bg-ink-card p-6 ring-1 ring-on-ink/10 sm:flex-row sm:items-center sm:justify-between md:p-8">
+              <aside className="flex flex-col gap-5 rounded-card bg-card p-6 ring-1 ring-foreground/10 sm:flex-row sm:items-center sm:justify-between md:p-8">
                 <div>
-                  <h2 className="text-h3 font-normal text-on-ink">{policy.contact.title}</h2>
-                  <p className="mt-1 text-body text-on-ink-muted">{policy.contact.body}</p>
+                  <h2 className="text-h3 font-normal text-foreground">{policy.contact.title}</h2>
+                  <p className="mt-1 text-body text-muted-foreground">{policy.contact.body}</p>
                 </div>
                 <RaisedButton href={HELP_HREF} className="shrink-0" iconEnd={<ArrowRightIcon size={16} weight="bold" aria-hidden />}>
                   {policy.contact.action}

@@ -3,6 +3,8 @@ import { ArrowRightIcon } from '@phosphor-icons/react'
 import { PhoneIcon } from '@phosphor-icons/react'
 import NotchNav, { type NavItem } from './NotchNav'
 import MobileMenu, { MenuToggle } from './MobileMenu'
+import ThemeToggle from './ThemeToggle'
+import Wordmark from './Wordmark'
 import wordmark from '@/assets/logo/wordmark-white.png'
 import { SECTIONS, sectionHref } from '@/lib/sections'
 import { useScrollUpReveal } from '@/lib/useScrollUpReveal'
@@ -17,26 +19,16 @@ const items: NavItem[] = [
   { label: 'For practitioners', href: sectionHref(SECTIONS.forPractitioners) },
 ]
 
-/** `onLight`: brand-blue wordmark for white surfaces (the white file used as a mask), else the white file. */
 function Logo({ base, small = false, onLight = false }: { base: string; small?: boolean; onLight?: boolean }) {
-  const size = small ? 'h-5' : 'h-[26px]'
   return (
-    <a href={`${base}${sectionHref(SECTIONS.top)}`} className="flex w-fit shrink-0 items-center rounded-btn text-on-ink" aria-label="Wellora home">
-      {onLight ? (
-        <span
-          aria-hidden
-          className={`${size} block aspect-[326/72] bg-brand`}
-          style={{ mask: `url(${wordmark}) center / contain no-repeat`, WebkitMask: `url(${wordmark}) center / contain no-repeat` }}
-        />
-      ) : (
-        <img src={wordmark} alt="" className={`${size} w-auto`} width={326} height={72} />
-      )}
+    <a href={`${base}${sectionHref(SECTIONS.top)}`} className="flex w-fit shrink-0 items-center rounded-btn" aria-label="Wellora home">
+      <Wordmark src={wordmark} width={326} height={72} onLight={onLight} className={`w-auto ${small ? 'h-5' : 'h-[26px]'}`} />
     </a>
   )
 }
 
 const crisisTones = {
-  dark: 'border-on-ink/60 text-on-ink hover:border-on-ink hover:bg-on-ink/10',
+  dark: 'border-foreground/60 text-foreground hover:border-foreground hover:bg-foreground/10',
   light: 'border-ink/30 text-ink hover:border-ink/60 hover:bg-ink/5',
 }
 
@@ -83,6 +75,7 @@ function QuickBar({
         <div className="flex w-full items-center justify-between gap-3">
           <Logo base={base} small onLight />
           <div className="hidden items-center gap-2 lg:flex">
+            <ThemeToggle onLight />
             <CrisisButton onLight />
             <a
               href={findHref}
@@ -93,6 +86,7 @@ function QuickBar({
             </a>
           </div>
           <div className="flex items-center gap-1 lg:hidden">
+            <ThemeToggle onLight />
             <CrisisButton compact onLight />
             <MenuToggle open={menuOpen} controls="mobile-menu" onClick={onMenu} onLight />
           </div>
@@ -125,6 +119,7 @@ export default function Header({ base = '' }: { base?: string }) {
         </div>
 
         <div className="hidden items-center justify-end gap-3 lg:flex min-[1150px]:gap-4">
+          <ThemeToggle />
           <span className="min-[1150px]:hidden">
             <CrisisButton compact />
           </span>
@@ -134,6 +129,7 @@ export default function Header({ base = '' }: { base?: string }) {
         </div>
 
         <div className="flex items-center justify-end gap-2 lg:hidden">
+          <ThemeToggle />
           <CrisisButton compact />
           <MenuToggle open={menuFrom === 'header'} controls="mobile-menu" onClick={() => toggleFrom('header')} />
         </div>

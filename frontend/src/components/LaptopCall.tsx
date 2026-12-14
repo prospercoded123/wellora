@@ -15,13 +15,13 @@ export default function LaptopCall({ photo }: { photo: string }) {
     >
       <div aria-hidden="true">
         {/* Lid */}
-        <div className="relative mx-auto w-[90%] rounded-t-[18px] rounded-b-[6px] bg-ink p-[2.2%] ring-1 ring-on-ink/25 shadow-[0_24px_60px_rgba(0,0,0,0.45)]">
-          <span className="absolute left-1/2 top-[0.9%] size-[5px] -translate-x-1/2 rounded-full bg-on-ink-line" />
+        <div className="relative mx-auto w-[90%] rounded-t-[18px] rounded-b-[6px] bg-mock-surface p-[2.2%] ring-1 ring-mock-text/25 shadow-[0_24px_60px_var(--device-shadow)]">
+          <span className="absolute left-1/2 top-[0.9%] size-[5px] -translate-x-1/2 rounded-full bg-mock-frame" />
           <CallScreen photo={photo} name="Dr Bello" className="aspect-[16/10] rounded-[6px]" />
         </div>
         {/* Base */}
-        <div className="relative mx-auto h-[14px] w-full rounded-b-[14px] rounded-t-[3px] bg-on-ink-muted shadow-[0_10px_24px_rgba(0,0,0,0.35)]">
-          <span className="absolute left-1/2 top-0 h-[5px] w-[14%] -translate-x-1/2 rounded-b-[6px] bg-on-ink-line/60" />
+        <div className="relative mx-auto h-[14px] w-full rounded-b-[14px] rounded-t-[3px] bg-mock-muted shadow-[0_10px_24px_var(--device-shadow)]">
+          <span className="absolute left-1/2 top-0 h-[5px] w-[14%] -translate-x-1/2 rounded-b-[6px] bg-mock-frame/60" />
         </div>
       </div>
     </div>

@@ -145,7 +145,7 @@ export default function NotchNav({ items, initial = 0 }: { items: NavItem[]; ini
           <defs>
             <linearGradient id="notch-bar-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" style={{ stopColor: 'var(--on-ink)' }} />
-              <stop offset="100%" style={{ stopColor: 'var(--muted)' }} />
+              <stop offset="100%" style={{ stopColor: 'color-mix(in srgb, var(--on-ink), var(--on-ink-muted) 20%)' }} />
             </linearGradient>
           </defs>
           <path ref={pathRef} fill="url(#notch-bar-fill)" />

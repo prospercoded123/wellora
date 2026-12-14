@@ -7,14 +7,17 @@ import LaptopCall from './LaptopCall'
 import PhoneChat from './PhoneChat'
 import BrandWaves from './waves/BrandWaves'
 import TopicTiles from './TopicTiles'
-import heroIllustration from '@/assets/illustrations/hero-dark.webp'
+import ThemedIllustration from './ThemedIllustration'
+import heroDark from '@/assets/illustrations/hero-dark.webp'
+import heroLight from '@/assets/illustrations/hero.webp'
 import practitionerPhoto from '@/assets/photos/practitioner-call.webp'
-import videoIllustration from '@/assets/illustrations/video-session-dark.webp'
+import videoDark from '@/assets/illustrations/video-session-dark.webp'
+import videoLight from '@/assets/illustrations/video-session.webp'
 import { SECTIONS } from '@/lib/sections'
 
 export default function Hero() {
   return (
-    <section id={SECTIONS.top} className="relative overflow-hidden bg-ink px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
+    <section id={SECTIONS.top} className="relative overflow-hidden bg-background px-5 pb-12 pt-5 md:px-10 md:pb-16 md:pt-6">
       {/* Named effect: Sliced waves. Two ribbons of light run above and below the heading. */}
       <div className="pointer-events-none absolute inset-x-0 top-[80px] h-[560px] md:top-[102px] md:h-[600px]" aria-hidden="true">
         <BrandWaves />
@@ -25,11 +28,11 @@ export default function Hero() {
 
         {/* Heading sits in the gap between the two ribbons */}
         <div className="flex min-h-[560px] flex-col items-center justify-center pt-6 text-center md:min-h-[600px]">
-          <h1 className="text-[36px] leading-[1.1] font-normal tracking-tight text-on-ink md:text-display">
+          <h1 className="text-[36px] leading-[1.1] font-normal tracking-tight text-foreground md:text-display">
             Talk to someone qualified.
             <br className="hidden md:block" /> Privately.
           </h1>
-          <p className="mt-4 max-w-[30ch] text-[18px] leading-relaxed text-on-ink-muted md:max-w-[44ch]">
+          <p className="mt-4 max-w-[30ch] text-[18px] leading-relaxed text-muted-foreground md:max-w-[44ch]">
             Someone who listens, and knows how to help.
           </p>
           {/* New visitors sign up; returning clients and practitioners log in */}
@@ -57,8 +60,8 @@ export default function Hero() {
               <Glass tone="clear">
                 <div className="flex h-full w-full flex-col items-center gap-6 px-5 pb-8 pt-9 sm:px-4">
                   <div className="text-center">
-                    <h2 className="text-[22px] font-normal leading-tight text-on-ink md:text-[26px]">Meet your practitioner on video</h2>
-                    <p className="mx-auto mt-2 max-w-[42ch] text-[15px] leading-relaxed text-on-ink-muted md:text-[16px]">
+                    <h2 className="text-[22px] font-normal leading-tight text-foreground md:text-[26px]">Meet your practitioner on video</h2>
+                    <p className="mx-auto mt-2 max-w-[42ch] text-[15px] leading-relaxed text-muted-foreground md:text-[16px]">
                       Join from your laptop or phone at the time you booked. Wellora doesn't record sessions.
                     </p>
                   </div>
@@ -70,8 +73,8 @@ export default function Hero() {
                     <div className="sm:order-2">
                       <LaptopCall photo={practitionerPhoto} />
                     </div>
-                    <img src={heroIllustration} alt="" className="relative z-[1] hidden sm:order-1 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[10%]" width={700} height={326} />
-                    <img src={videoIllustration} alt="" className="relative z-[1] hidden sm:order-3 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[61%]" width={700} height={379} />
+                    <ThemedIllustration dark={heroDark} light={heroLight} alt="" className="relative z-[1] hidden sm:order-1 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[10%]" width={700} height={326} />
+                    <ThemedIllustration dark={videoDark} light={videoLight} alt="" className="relative z-[1] hidden sm:order-3 sm:block sm:w-[340%] sm:max-w-none sm:-translate-x-[61%]" width={700} height={379} />
                   </div>
                 </div>
               </Glass>
