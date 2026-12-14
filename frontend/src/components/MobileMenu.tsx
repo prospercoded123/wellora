@@ -1,3 +1,4 @@
+import { ROUTES } from '@/lib/routes'
 import { useEffect, useRef } from 'react'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import RaisedButton from './RaisedButton'
@@ -99,10 +100,10 @@ export default function MobileMenu({ id, items, open, active, onSelect, onClose 
           className="sheet-drop-item mt-6 grid grid-cols-2 gap-3 border-t border-foreground/10 pt-6"
           style={{ ['--i' as string]: items.length }}
         >
-          <RaisedButton href="#signup" onClick={onClose} className="justify-center" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
+          <RaisedButton href={ROUTES.signUp} onClick={onClose} className="justify-center" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
             Sign up
           </RaisedButton>
-          <RaisedButton href="#login" onClick={onClose} tone="light" className="justify-center">
+          <RaisedButton href={ROUTES.logIn} onClick={onClose} tone="light" className="justify-center">
             Log in
           </RaisedButton>
         </div>

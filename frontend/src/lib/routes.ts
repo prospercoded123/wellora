@@ -10,6 +10,9 @@ export const ROUTES = {
   privacy: '/privacy',
   terms: '/terms',
   refunds: '/refunds',
+  signUp: '/signup',
+  logIn: '/login',
+  resetPassword: '/reset',
 } as const
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]

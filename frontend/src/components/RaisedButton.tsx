@@ -1,4 +1,5 @@
-import type { AnchorHTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import LinkOrButton, { type LinkOrButtonProps } from './LinkOrButton'
 
 /*
  * RaisedButton: quiet skeuomorphic pill (soft top-lit gradient, thin top highlight, small shadow).
@@ -14,7 +15,7 @@ const tones: Record<Tone, string> = {
   light: 'raised-secondary',
 }
 
-type RaisedButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
+type RaisedButtonProps = LinkOrButtonProps & {
   tone?: Tone
   icon?: ReactNode
   iconEnd?: ReactNode
@@ -23,8 +24,8 @@ type RaisedButtonProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 
 export default function RaisedButton({ tone = 'blue', icon, iconEnd, children, className = '', ...rest }: RaisedButtonProps) {
   return (
-    <a
-      {...rest}
+    <LinkOrButton
+      {...(rest as LinkOrButtonProps)}
       className={`${tones[tone]} raised-btn group inline-flex h-12 items-center gap-2 px-6 text-[15px] font-medium ${className}`}
     >
       {icon}
@@ -32,6 +33,6 @@ export default function RaisedButton({ tone = 'blue', icon, iconEnd, children, c
       {iconEnd && (
         <span className="transition-transform duration-[180ms] ease-out group-hover:translate-x-1">{iconEnd}</span>
       )}
-    </a>
+    </LinkOrButton>
   )
 }

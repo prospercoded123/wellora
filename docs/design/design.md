@@ -233,7 +233,7 @@ Dark set (2026-12-10): every illustration has a `-dark` version for dark surface
 
 App mockups (2026-12-14): the phone, laptop, How it works scenes, call screen and demo use the `--mock-*` tokens in `index.css` (surface, card, text, muted, frame, accent, positive). Dark values are the original look; light values sit under `[data-theme='light']`. Components use token names only, so a new mockup gets both themes for free. White text on accent, brand and danger fills stays white in both themes.
 | photos/practitioner-call.png (realistic practitioner on a video call, generated) | Codex image generation, 2026-12-10. Shown inside the code-drawn laptop (LaptopCall) in the hero | Owned; fictional person, not a real Wellora practitioner. Check the engine's terms before launch |
-| video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, spare for How it works | As above |
+| video-session-therapist.png (illustration: practitioner on a call, side view) | assets/illustrations/, used on For practitioners, with a `-dark` version (Codex, `gpt-6-luna`, 2026-12-14) | As above |
 | verification-dark, privacy-dark, closing-welcome-dark, how-it-works-video-dark, talking-armchairs-dark, empty-sessions-dark, empty-messages-dark (.png) | assets/illustrations/, dark-theme set; same scenes as the light set, same palette as hero-dark | As above |
 | hero-dark.png, video-session-dark.png (dark-theme versions: sky and aqua characters, teal #2B8CAB / #4FB3CF furniture, nothing white) | assets/illustrations/, for dark surfaces (hero) | As above |
 | Phosphor Icons | phosphoricons.com | MIT |

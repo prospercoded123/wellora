@@ -1,3 +1,4 @@
+import { ROUTES } from '@/lib/routes'
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import Glass from './glass/Glass'
 import GlowCard from './glow/GlowCard'
@@ -37,10 +38,10 @@ export default function Hero() {
           </p>
           {/* New visitors sign up; returning clients and practitioners log in */}
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <RaisedButton href="#signup" iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
+            <RaisedButton href={ROUTES.signUp} iconEnd={<ArrowRightIcon size={16} aria-hidden="true" />}>
               Sign up
             </RaisedButton>
-            <RaisedButton href="#login" tone="light">
+            <RaisedButton href={ROUTES.logIn} tone="light">
               Log in
             </RaisedButton>
           </div>

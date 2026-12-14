@@ -4,8 +4,7 @@ import { PhoneIcon } from '@phosphor-icons/react'
 import NotchNav, { type NavItem } from './NotchNav'
 import MobileMenu, { MenuToggle } from './MobileMenu'
 import ThemeToggle from './ThemeToggle'
-import Wordmark from './Wordmark'
-import wordmark from '@/assets/logo/wordmark-white.png'
+import Logo from './Logo'
 import { currentPath, homeHref, ROUTES } from '@/lib/routes'
 import { findPractitionerHref, SECTIONS, sectionHref } from '@/lib/sections'
 import { useScrollUpReveal } from '@/lib/useScrollUpReveal'
@@ -19,14 +18,6 @@ const items: NavItem[] = [
   { label: 'Pricing', href: ROUTES.pricing },
   { label: 'For practitioners', href: ROUTES.forPractitioners },
 ]
-
-function Logo({ small = false, onLight = false }: { small?: boolean; onLight?: boolean }) {
-  return (
-    <a href={homeHref(sectionHref(SECTIONS.top))} className="flex w-fit shrink-0 items-center rounded-btn" aria-label="Wellora home">
-      <Wordmark src={wordmark} width={326} height={72} onLight={onLight} className={`w-auto ${small ? 'h-5' : 'h-[26px]'}`} />
-    </a>
-  )
-}
 
 const crisisTones = {
   dark: 'border-foreground/60 text-foreground hover:border-foreground hover:bg-foreground/10',

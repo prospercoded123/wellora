@@ -15,6 +15,9 @@ import { privacyPolicy } from '@/data/policies/privacyPolicy'
 import { refundPolicy } from '@/data/policies/refundPolicy'
 import { terms } from '@/data/policies/terms'
 import { currentPath, ROUTES, type Route } from '@/lib/routes'
+import LogInPage from '@/pages/auth/LogInPage'
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
+import SignUpPage from '@/pages/auth/SignUpPage'
 import CrisisPage from '@/pages/CrisisPage'
 import HelpPage from '@/pages/HelpPage'
 import PractitionersPage from '@/pages/PractitionersPage'
@@ -54,6 +57,9 @@ const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.privacy]: { title: 'Privacy policy | Wellora', element: <PolicyPage policy={privacyPolicy} /> },
   [ROUTES.terms]: { title: 'Terms of service | Wellora', element: <PolicyPage policy={terms} /> },
   [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
+  [ROUTES.signUp]: { title: 'Sign up | Wellora', element: <SignUpPage /> },
+  [ROUTES.logIn]: { title: 'Log in | Wellora', element: <LogInPage /> },
+  [ROUTES.resetPassword]: { title: 'Reset your password | Wellora', element: <ResetPasswordPage /> },
 }
 
 const isRoute = (path: string): path is Route => path in pages
