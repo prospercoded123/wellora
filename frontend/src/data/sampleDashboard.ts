@@ -1,4 +1,5 @@
 import { samplePractitioners } from './samplePractitioners'
+import { chatHref, slug } from '@/lib/chat'
 import { BOOKING_STATUS, type BookingStatus, type Session } from '@/lib/booking'
 import { TIME_ZONE } from '@/lib/dates'
 
@@ -36,14 +37,9 @@ export const sampleSessions: Session[] = [
   session('s6', adaeze, 13 * 24, BOOKING_STATUS.confirmed),
 ]
 
-export const sampleMessages = [
-  { id: 'm1', name: adaeze.name, photo: adaeze.photo, preview: 'See you tomorrow. Find a quiet spot if you can.', when: '1:20 pm', unread: 2 },
-  { id: 'm2', name: ibrahim.name, photo: ibrahim.photo, preview: 'Thanks for the note. We can talk it through.', when: 'Mon', unread: 0 },
-]
-
 export const sampleNotifications = [
   { id: 'n1', title: 'Your session is tomorrow', detail: `With ${adaeze.name}`, when: '2 hours ago', unread: true },
-  { id: 'n2', title: 'New message', detail: `${adaeze.name} sent you a message`, when: '3 hours ago', unread: true },
+  { id: 'n2', title: 'New message', detail: 'You have a new message.', href: chatHref(slug(adaeze.name)), when: '3 hours ago', unread: true },
   { id: 'n3', title: 'Payment received', detail: 'Your receipt is ready', when: 'Yesterday', unread: false },
 ]
 

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { MagnifyingGlassIcon, StarFourIcon } from '@phosphor-icons/react'
 import AskDialog from './AskDialog'
 import SearchDialog from './SearchDialog'
+import TabBar from './TabBar'
 import { AccountMenu, Notifications } from './TopMenus'
 import CrisisButton from '../CrisisButton'
 import Logo from '../Logo'
@@ -39,7 +40,8 @@ function NavRow({ link: { label, href, icon: LinkIcon } }: { link: AppLink }) {
  * the date, notifications and account. Phones: a top bar and bottom tabs. Crisis help is one tap on both.
  * Ctrl K or Cmd K opens search from anywhere.
  */
-export default function AppShell({ children }: { children: ReactNode }) {
+/** `immersive` gives the whole phone screen to the page (an open chat): no top bar, tabs or padding. */
+export default function AppShell({ children, immersive = false }: { children: ReactNode; immersive?: boolean }) {
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const close = () => setDialog(null)
 
@@ -89,7 +91,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:justify-end lg:gap-2 lg:border-0 lg:px-6 lg:pt-3">
+      <header className={`${immersive ? 'hidden' : 'flex'} sticky top-0 z-20 items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:flex lg:justify-end lg:gap-2 lg:border-0 lg:px-6 lg:pt-3`}>
         <span className="mr-auto lg:hidden">
           <Logo />
         </span>
@@ -102,25 +104,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <AccountMenu onAsk={() => setDialog(DIALOGS.ask)} />
       </header>
 
-      <main className="px-4 pb-24 pt-3 lg:px-6 lg:pb-6 lg:pt-0">
+      <main className={`lg:px-6 lg:pb-6 lg:pt-0 ${immersive ? '' : 'px-4 pb-24 pt-3'}`}>
         <div className="mx-auto max-w-[1100px]">{children}</div>
       </main>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="grid grid-cols-4">
-          {SECTIONS_NAV.map(({ label, href, icon: LinkIcon }) => {
-            const on = isCurrent(href)
-            return (
-              <li key={href}>
-                <a href={href} aria-current={on ? 'page' : undefined} className={`flex h-16 flex-col items-center justify-center gap-1 text-caption ${on ? 'font-medium text-link' : 'text-muted-foreground'}`}>
-                  <LinkIcon size={22} weight={on ? 'regular' : 'light'} aria-hidden />
-                  {label}
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
+      <TabBar items={SECTIONS_NAV} current={SECTIONS_NAV.findIndex(link => isCurrent(link.href))} className={`${immersive ? 'hidden' : ''} z-20 lg:hidden`} />
 
       {dialog === DIALOGS.search && <SearchDialog onClose={close} />}
       {dialog === DIALOGS.ask && <AskDialog onClose={close} />}

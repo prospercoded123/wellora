@@ -40,13 +40,15 @@ export function Notifications() {
           </div>
           <ul className="p-2">
             {items.map(n => (
-              <li key={n.id} className="flex gap-3 rounded-input px-2 py-2.5">
-                <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${n.unread ? 'bg-sky' : 'bg-transparent'}`} />
-                <span>
-                  <span className="block text-[15px]">{n.title}</span>
-                  <span className="block text-small text-muted-foreground">{n.detail}</span>
-                  <span className="block text-caption text-subtle">{n.when}</span>
-                </span>
+              <li key={n.id}>
+                <a href={n.href} className={`flex gap-3 rounded-input px-2 py-2.5 ${n.href ? 'hover:bg-foreground/[0.07]' : ''}`}>
+                  <span aria-hidden className={`mt-2 size-2 shrink-0 rounded-full ${n.unread ? 'bg-sky' : 'bg-transparent'}`} />
+                  <span>
+                    <span className="block text-[15px]">{n.title}</span>
+                    <span className="block text-small text-muted-foreground">{n.detail}</span>
+                    <span className="block text-caption text-subtle">{n.when}</span>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>

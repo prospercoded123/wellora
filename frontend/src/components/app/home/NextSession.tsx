@@ -1,9 +1,7 @@
 import { ArrowRightIcon } from '@phosphor-icons/react'
 import SessionActions, { type SessionHandlers } from './SessionActions'
+import EmptyArt from '../EmptyArt'
 import RaisedButton from '../../RaisedButton'
-import ThemedIllustration from '../../ThemedIllustration'
-import armchairsDark from '@/assets/illustrations/talking-armchairs-dark.webp'
-import armchairsLight from '@/assets/illustrations/talking-armchairs.webp'
 import type { Session } from '@/lib/booking'
 import { relativeDay, time, TIME_ZONE_LABEL } from '@/lib/dates'
 import { ROUTES } from '@/lib/routes'
@@ -13,7 +11,7 @@ export default function NextSession({ session, ...handlers }: SessionHandlers & 
   if (!session)
     return (
       <div className="flex flex-col items-center gap-5 p-6 text-center sm:flex-row sm:text-left">
-        <ThemedIllustration dark={armchairsDark} light={armchairsLight} alt="" width={700} height={500} className="h-auto w-full max-w-[200px]" />
+        <EmptyArt className="max-w-[140px]" />
         <div>
           <h2 className="text-h3 font-normal">No sessions booked</h2>
           <p className="mt-1 text-[15px] text-muted-foreground">When you book one, it'll show up here.</p>

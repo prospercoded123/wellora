@@ -35,6 +35,9 @@ Not checked in light:
 - [ ] Backend cancel only handles held and unpaid bookings, not confirmed ones; there is no reschedule route.
 - [ ] `GET clients/me/sessions` returns the profession as `practitionerName`, and no photo.
 
+- [ ] Chat is front end only (`src/lib/chatStore.ts`): no chat API, socket, voice storage or report route yet. Reports go nowhere.
+- [ ] The chat crisis notice has no phone numbers until crisis contacts are set (FR-31 asks for them).
+
 ## Home page
 
 - [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.
