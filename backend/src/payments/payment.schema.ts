@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   index,
+  jsonb,
   pgTable,
   smallint,
   text,
@@ -168,6 +169,10 @@ export const paymentEvent = pgTable(
     source: text('source')
       .$type<'api' | 'webhook' | 'reconciliation' | 'admin'>()
       .notNull(),
+    metadata: jsonb('metadata')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
     ...withCreatedAt(),
   },
   (table) => [

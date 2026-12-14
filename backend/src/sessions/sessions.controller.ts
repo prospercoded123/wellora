@@ -14,6 +14,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { CancelSessionDto } from './dto/cancel-session.dto';
+import type { BookingStatus } from '../bookings/booking.schema';
 
 @Controller({
   path: '',
@@ -63,5 +64,24 @@ export class SessionsController {
     @Body() dto: CancelSessionDto,
   ) {
     return this.sessionsService.cancelSession(user.id, id, dto);
+  }
+
+  // ========================================
+  // M4-T3: Practitioner Session Management
+  // ========================================
+
+  @Get('practitioners/me/sessions')
+  @Roles('practitioner')
+  async listPractitionerSessions(
+    @CurrentUser() user: { id: string; role: string },
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ) {
+    return this.sessionsService.listPractitionerSessions(user.id, {
+      status: status as BookingStatus | undefined,
+      limit: limit ? parseInt(limit, 10) : undefined,
+      offset: offset ? parseInt(offset, 10) : undefined,
+    });
   }
 }

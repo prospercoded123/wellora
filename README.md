@@ -62,6 +62,40 @@ Client applications sign users in with Firebase and send the Firebase ID token a
 
 The Firebase project must have email/password authentication enabled. The backend verifies ID tokens with Firebase Admin and maps users to profiles in PostgreSQL.
 
+## Session Booking API
+
+### Booking Endpoints
+
+- `POST /v1/clients/me/sessions` - Create a new session booking
+  - Creates booking with `held` status, then creates payment intent transitioning to `awaiting_payment`
+  - Returns payment details with Paystack authorization URL
+
+- `GET /v1/clients/me/sessions` - List client's sessions
+  - Query by status, limit, offset
+
+- `PATCH /v1/clients/me/sessions/:id/cancel` - Cancel a session
+  - Full refund if >24 hours before session
+  - No refund if <24 hours before session
+  - Handles payment refund processing
+
+- `GET /v1/practitioners/me/sessions` - List practitioner's sessions
+
+### Payment Endpoints
+
+- `POST /v1/payments/webhook` - Paystack webhook handler
+  - Handles `charge.success` and `charge.failed` events
+  - Automatically confirms payments and updates booking status
+
+- `POST /v1/payments/callback` - Paystack payment callback
+  - Handles redirect after payment
+
+### Booking Status Transitions
+
+- `held` → `awaiting_payment` (via payment creation)
+- `awaiting_payment` → `confirmed` (via webhook on successful payment)
+- `awaiting_payment` → `held` (via webhook on failed payment)
+- `held`/`awaiting_payment` → `cancelled` (via cancellation endpoint)
+
 ## Database commands
 
 Run these commands from `backend/`:

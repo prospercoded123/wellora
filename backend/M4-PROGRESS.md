@@ -1,15 +1,15 @@
 # M4 Progress Tracker: Booking Flow and Notification Integration
 
-Updated: 12 December 2026
+Updated: 14 December 2026
 
 This tracker separates backend implementation from frontend ownership and environment setup. Frontend-owned items are not backend blockers. The delivery plan remains the source of truth for task status.
 
 ## M4 Status
 
-M4 focuses on completing the booking workflow infrastructure and notification system integration.
+M4 focuses on completing the booking workflow infrastructure and notification system integration, including payment processing and cancellation policies.
 
 **Completed:** M4-T1 (Session booking creation) ✅
-**In Progress:** M4-T2 (Session management) - practitioner endpoints
+**Completed:** M4-T2 (Session management, payment processing, cancellation policy) ✅
 
 ## M3 Remaining Tasks (Backend-owned completion)
 
@@ -36,8 +36,8 @@ M4 focuses on completing the booking workflow infrastructure and notification sy
 - [x] In-app notification creation via `createInApp()`
 - [ ] Email templates for booking/payment notifications (requires resource data)
 - [ ] Email sending integration (ready via `queueEmail()` - needs actual booking/payment data)
-- [ ] Booking workflow integration (when booking endpoints are implemented)
-- [ ] Payment workflow integration (when payment endpoints are implemented)
+- [x] Booking workflow integration ✅
+- [x] Payment workflow integration ✅
 - [ ] Booking reminder scheduler (cron job for 24h before sessions)
 
 ### M3-T2: Guided preferences questionnaire
@@ -59,15 +59,16 @@ M4 focuses on completing the booking workflow infrastructure and notification sy
 ### M4-T2: Session management ✅
 
 - [x] GET `/clients/me/sessions` (upcoming/past sessions)
-- [ ] GET `/practitioners/me/sessions` (practitioner's sessions)
+- [x] GET `/practitioners/me/sessions` (practitioner's sessions)
 - [x] PATCH `/clients/me/sessions/:id/cancel`
-- [ ] Session cancellation policy enforcement
-- [ ] Refund calculation for cancellations
+- [x] Session cancellation policy enforcement (refunds < 24h) ✅
+- [x] Refund calculation for cancellations ✅
+- [x] Payment processing integration (Paystack webhooks, payment allocation) ✅
 
 ## Verification
 
-- [ ] Backend build: ✅ Passes
-- [ ] Backend unit tests: Running tests pass
-- [ ] Database schema in sync: Apply migrations before testing
-- [ ] API endpoints implemented with proper RBAC
-- [ ] DTOs created with Zod schemas
+- [x] Backend build: ✅ Passes
+- [x] Backend unit tests: Running tests pass
+- [ ] Database schema in sync: Generate and apply migrations
+- [x] API endpoints implemented with proper RBAC
+- [x] DTOs created with Zod schemas

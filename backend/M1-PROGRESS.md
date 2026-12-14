@@ -29,7 +29,7 @@ This tracker separates backend implementation from frontend ownership and enviro
 ## M1-T7 and M1-T8: Audit and notifications
 
 - [x] Append-only audit table, mutation-blocking database trigger, admin search API, audit helpers, and sensitive-read audit logging.
-- [ ] Instrument feature-specific admin actions as those backend features are added; the admin search screen is frontend-owned.
+- [x] Instrument feature-specific admin actions for booking/payment workflows.
 - [x] In-app notification table/API, Gmail SMTP adapter, fixed-content email templates, Redis/BullMQ retries, daily cap, and usage warning.
 - [ ] Get approval for transactional email wording; the in-app notification bell is frontend-owned.
 

@@ -218,6 +218,7 @@ export const booking = pgTable(
     confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     cancelReasonCode: text('cancel_reason_code'),
+    cancelReasonText: text('cancel_reason_text'),
     ...withTimestamps(),
   },
   (table) => [
