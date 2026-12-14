@@ -13,6 +13,8 @@ import type { databaseSchema } from '../database/database.schema';
 import { payment, paymentAllocation, paymentEvent, refund, refundRequest } from './payment.schema';
 import { booking, bookingEvent } from '../bookings/booking.schema';
 import { SettingsService } from '../settings/settings.service';
+import { DailyService } from '../video/daily.service';
+import { practitionerProfile, practitionerService } from '../catalog/catalog.schema';
 
 export type CreatePaymentResult = {
   paymentId: string;
@@ -38,6 +40,7 @@ export class PaymentsService {
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly settingsService: SettingsService,
+    private readonly dailyService: DailyService,
   ) {}
 
   async createPaymentIntent(
@@ -240,6 +243,45 @@ export class PaymentsService {
             providerReference,
           } as Record<string, unknown>,
         });
+
+        // Get booking details for video room creation
+        const [bookingRecord] = await tx
+          .select()
+          .from(booking)
+          .where(eq(booking.id, allocation.bookingId))
+          .limit(1);
+
+        // Create video room for the session
+        if (bookingRecord) {
+          const [practitionerRecord] = await tx
+            .select()
+            .from(practitionerProfile)
+            .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+            .limit(1);
+
+          // Get service duration for room expiry calculation
+          const [practitionerSvcRecord] = await tx
+            .select()
+            .from(practitionerService)
+            .where(eq(practitionerService.id, bookingRecord.practitionerServiceId))
+            .limit(1);
+
+          const durationMinutes = practitionerSvcRecord?.durationMinutes ?? 60;
+
+          if (practitionerRecord?.userId && bookingRecord.clientId) {
+            try {
+              await this.dailyService.createRoom({
+                bookingId: allocation.bookingId,
+                durationMinutes,
+                clientId: bookingRecord.clientId,
+                practitionerUserId: practitionerRecord.userId,
+              });
+            } catch (videoError) {
+              // Log error but don't fail the payment confirmation
+              console.error('Failed to create video room', videoError);
+            }
+          }
+        }
       }
 
       // Create payment event for confirmation
