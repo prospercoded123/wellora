@@ -6,7 +6,7 @@ This tracker separates backend implementation from frontend ownership and enviro
 
 ## M5 Status
 
-**M5-T1 (Video provider adapter) is now complete.** Moving to M5-T0.
+**M5-T2 (Join flow) is now complete.** Moving to M5-T3.
 
 ### M5-T1: Video provider adapter ✅ COMPLETE
 
@@ -26,12 +26,13 @@ This tracker separates backend implementation from frontend ownership and enviro
 
 This spike was deprioritized per product decision. Daily.co configuration defaults will be used.
 
-## M5-T2: Join flow
+## M5-T2: Join flow ✅ COMPLETE
 
-- [ ] Session join endpoint
-- [ ] Video room token generation
-- [ ] Pre-join connectivity check
-- [ ] Waiting room implementation
+- [x] Session join endpoint (`POST /v1/clients/me/sessions/:id/join`, `POST /v1/practitioners/me/sessions/:id/join`)
+- [x] Video room token generation via DailyService.generateToken
+- [x] Pre-join connectivity check endpoint (`GET /v1/clients/me/sessions/:id/prejoin-check`, `GET /v1/practitioners/me/sessions/:id/prejoin-check`)
+- [x] Waiting room implementation (room exists check, session time validation, user authorization)
+- [x] SessionsModule imports VideoModule
 
 ## M5-T3: Attendance and outcomes
 

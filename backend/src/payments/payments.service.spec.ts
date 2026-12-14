@@ -2,11 +2,13 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PaymentsService } from './payments.service';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import { SettingsService } from '../settings/settings.service';
+import { DailyService } from '../video/daily.service';
 
 describe('PaymentsService', () => {
   let service: PaymentsService;
   let mockDb: any;
   let mockSettingsService: any;
+  let mockDailyService: any;
 
   beforeEach(async () => {
     mockDb = {
@@ -26,6 +28,13 @@ describe('PaymentsService', () => {
       getCurrentPlatformFeeBps: jest.fn(),
     };
 
+    mockDailyService = {
+      createRoom: jest.fn(),
+      generateToken: jest.fn(),
+      checkRoomStatus: jest.fn(),
+      getRoomExpiry: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         PaymentsService,
@@ -36,6 +45,10 @@ describe('PaymentsService', () => {
         {
           provide: SettingsService,
           useValue: mockSettingsService,
+        },
+        {
+          provide: DailyService,
+          useValue: mockDailyService,
         },
       ],
     }).compile();

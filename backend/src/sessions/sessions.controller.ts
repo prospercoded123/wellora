@@ -14,6 +14,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { CancelSessionDto } from './dto/cancel-session.dto';
+import { JoinSessionDto } from './dto/join-session.dto';
 import type { BookingStatus } from '../bookings/booking.schema';
 
 @Controller({
@@ -83,5 +84,47 @@ export class SessionsController {
       limit: limit ? parseInt(limit, 10) : undefined,
       offset: offset ? parseInt(offset, 10) : undefined,
     });
+  }
+
+  // ========================================
+  // M5-T2: Join flow
+  // ========================================
+
+  @Post('clients/me/sessions/:id/join')
+  @Roles('client')
+  async joinSessionAsClient(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: JoinSessionDto,
+  ) {
+    return this.sessionsService.joinSession(user.id, id, dto);
+  }
+
+  @Post('practitioners/me/sessions/:id/join')
+  @Roles('practitioner')
+  async joinSessionAsPractitioner(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: JoinSessionDto,
+  ) {
+    return this.sessionsService.joinSession(user.id, id, dto);
+  }
+
+  @Get('clients/me/sessions/:id/prejoin-check')
+  @Roles('client')
+  async prejoinCheckAsClient(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getPrejoinCheck(user.id, id, 'client');
+  }
+
+  @Get('practitioners/me/sessions/:id/prejoin-check')
+  @Roles('practitioner')
+  async prejoinCheckAsPractitioner(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getPrejoinCheck(user.id, id, 'practitioner');
   }
 }

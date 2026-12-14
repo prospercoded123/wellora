@@ -22,7 +22,10 @@ import { NotificationsService } from '../notifications/notifications.service';
 import { PaymentsService } from '../payments/payments.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { CancelSessionDto } from './dto/cancel-session.dto';
+import { JoinSessionDto } from './dto/join-session.dto';
 import type { BookingStatus } from '../bookings/booking.schema';
+import { DailyService } from '../video/daily.service';
+import { videoRoom } from './session.schema';
 
 export type NotificationType =
   | 'account_update'
@@ -45,6 +48,7 @@ export class SessionsService {
     private readonly db: NodePgDatabase<typeof databaseSchema>,
     private readonly notificationsService: NotificationsService,
     private readonly paymentsService: PaymentsService,
+    private readonly dailyService: DailyService,
   ) {}
 
   async createSession(
@@ -542,6 +546,232 @@ export class SessionsService {
         limit,
         total,
       },
+    };
+  }
+
+  // ========================================
+  // M5-T2: Join flow
+  // ========================================
+
+  async joinSession(
+    userId: string,
+    bookingId: string,
+    dto: JoinSessionDto,
+  ): Promise<{
+    roomName: string;
+    token: string;
+    expiresAt: Date | null;
+    roomUrl: string;
+    prejoinCheck: {
+      canJoin: boolean;
+      checks: {
+        roomExists: boolean;
+        sessionStarted: boolean;
+        sessionNotEnded: boolean;
+        userAuthorized: boolean;
+      };
+    };
+  }> {
+    // Verify booking exists and is confirmed
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (bookingRecord.status !== 'confirmed') {
+      throw new ConflictException({
+        error: {
+          code: 'SESSION_NOT_CONFIRMED',
+          message: 'Session must be confirmed before joining',
+        },
+      });
+    }
+
+    // Verify user authorization based on role
+    let userAuthorized = false;
+    let clientId: string | null = null;
+    let practitionerUserId: string | null = null;
+
+    if (dto.role === 'client') {
+      userAuthorized = bookingRecord.clientId === userId;
+      clientId = userId;
+      // Get practitioner user ID for token generation
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+      practitionerUserId = practitionerProfileRecord?.userId ?? null;
+    } else {
+      // practitioner role - verify user is the practitioner for this booking
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+      userAuthorized = practitionerProfileRecord?.userId === userId;
+      practitionerUserId = userId;
+      clientId = bookingRecord.clientId;
+    }
+
+    // Pre-join connectivity checks
+    const now = new Date();
+    const sessionStarted = bookingRecord.startsAt <= now;
+    const sessionNotEnded = bookingRecord.endsAt > now;
+
+    // Check if video room exists
+    const [videoRoomRecord] = await this.db
+      .select()
+      .from(videoRoom)
+      .where(eq(videoRoom.bookingId, bookingId))
+      .limit(1);
+
+    const roomExists = !!videoRoomRecord;
+
+    const prejoinCheck = {
+      canJoin:
+        userAuthorized && sessionStarted && sessionNotEnded && roomExists,
+      checks: {
+        roomExists,
+        sessionStarted,
+        sessionNotEnded,
+        userAuthorized,
+      },
+    };
+
+    if (!userAuthorized) {
+      throw new UnauthorizedException('User not authorized for this session');
+    }
+
+    if (!sessionStarted) {
+      throw new ConflictException({
+        error: {
+          code: 'SESSION_NOT_STARTED',
+          message: 'Session has not started yet',
+        },
+      });
+    }
+
+    if (!sessionNotEnded) {
+      throw new ConflictException({
+        error: {
+          code: 'SESSION_ENDED',
+          message: 'Session has already ended',
+        },
+      });
+    }
+
+    if (!roomExists || !videoRoomRecord) {
+      throw new NotFoundException('Video room not found for this session');
+    }
+
+    // Generate token for the user
+    const role = dto.role;
+    const token = await this.dailyService.generateToken(
+      videoRoomRecord.providerRoomName,
+      userId,
+      role,
+    );
+
+    const roomUrl = `https://wellora.daily.co/${videoRoomRecord.providerRoomName}`;
+
+    return {
+      roomName: videoRoomRecord.providerRoomName,
+      token,
+      expiresAt: videoRoomRecord.expiresAt,
+      roomUrl,
+      prejoinCheck,
+    };
+  }
+
+  async getPrejoinCheck(
+    userId: string,
+    bookingId: string,
+    role: 'client' | 'practitioner',
+  ): Promise<{
+    canJoin: boolean;
+    checks: {
+      roomExists: boolean;
+      sessionStarted: boolean;
+      sessionNotEnded: boolean;
+      userAuthorized: boolean;
+    };
+    roomName?: string;
+    roomUrl?: string;
+  }> {
+    // Verify booking exists and is confirmed
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (bookingRecord.status !== 'confirmed') {
+      return {
+        canJoin: false,
+        checks: {
+          roomExists: false,
+          sessionStarted: false,
+          sessionNotEnded: false,
+          userAuthorized: false,
+        },
+      };
+    }
+
+    // Verify user authorization based on role
+    let userAuthorized = false;
+
+    if (role === 'client') {
+      userAuthorized = bookingRecord.clientId === userId;
+    } else {
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+      userAuthorized = practitionerProfileRecord?.userId === userId;
+    }
+
+    // Pre-join connectivity checks
+    const now = new Date();
+    const sessionStarted = bookingRecord.startsAt <= now;
+    const sessionNotEnded = bookingRecord.endsAt > now;
+
+    // Check if video room exists
+    const [videoRoomRecord] = await this.db
+      .select()
+      .from(videoRoom)
+      .where(eq(videoRoom.bookingId, bookingId))
+      .limit(1);
+
+    const roomExists = !!videoRoomRecord;
+
+    return {
+      canJoin:
+        userAuthorized &&
+        sessionStarted &&
+        sessionNotEnded &&
+        roomExists &&
+        bookingRecord.status === 'confirmed',
+      checks: {
+        roomExists,
+        sessionStarted,
+        sessionNotEnded,
+        userAuthorized,
+      },
+      roomName: videoRoomRecord?.providerRoomName,
+      roomUrl: videoRoomRecord
+        ? `https://wellora.daily.co/${videoRoomRecord.providerRoomName}`
+        : undefined,
     };
   }
 }

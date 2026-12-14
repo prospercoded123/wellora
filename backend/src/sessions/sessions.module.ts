@@ -6,6 +6,7 @@ import { DatabaseModule } from '../database/database.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { CatalogModule } from '../catalog/catalog.module';
 import { PaymentsModule } from '../payments/payments.module';
+import { VideoModule } from '../video/video.module';
 
 @Module({
   imports: [
@@ -14,6 +15,7 @@ import { PaymentsModule } from '../payments/payments.module';
     NotificationsModule,
     CatalogModule,
     PaymentsModule,
+    VideoModule,
   ],
   providers: [SessionsService],
   controllers: [SessionsController],
