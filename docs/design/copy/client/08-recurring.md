@@ -8,7 +8,7 @@ Heading: Keep seeing {first_name} every week
 
 Subtitle: Pick a day and time. We'll hold those slots for you.
 
-Fields: Day, Time, How often (Every week, Every two weeks)
+Fields: Days (pick one or more), Time (one for each day, with arrows between days), How often (Every week, Every two weeks). Pick a time for {day}. Days and times. Change days or times.
 
 Summary: {n} sessions in {month}. ₦{amount} a month.
 

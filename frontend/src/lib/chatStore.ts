@@ -1,39 +1,15 @@
-import { useSyncExternalStore } from 'react'
 import { DELIVERY, SENDER, type Conversation, type Delivery, type Message, type MessageContent } from './chat'
+import { createStore } from './createStore'
 import { sampleChats } from '@/data/sampleChats'
 
 /*
  * The one place chats are read and changed, shared by the dashboard and the Messages page.
- * It keeps them for the browser tab (sessionStorage), so moving between pages loses nothing.
  * Replace with the chat API and socket when they exist.
  */
 
-const STORAGE_KEY = 'wellora-chats'
-const listeners = new Set<() => void>()
+const store = createStore<Conversation[]>('wellora-chats', () => sampleChats)
 
-function load(): Conversation[] {
-  try {
-    const saved = sessionStorage.getItem(STORAGE_KEY)
-    if (saved) return JSON.parse(saved) as Conversation[]
-  } catch {
-    // Blocked or unreadable storage: start from the beginning.
-  }
-  return sampleChats
-}
-
-let chats = load()
-
-function change(next: Conversation[]) {
-  chats = next
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-  } catch {
-    // Full or blocked storage: the chat lasts until the page changes.
-  }
-  listeners.forEach(notify => notify())
-}
-
-const update = (chatId: string, edit: (chat: Conversation) => Conversation) => change(chats.map(c => (c.id === chatId ? edit(c) : c)))
+const update = (chatId: string, edit: (chat: Conversation) => Conversation) => store.set(store.get().map(c => (c.id === chatId ? edit(c) : c)))
 
 const setDelivery = (chatId: string, messageId: string, delivery: Delivery) =>
   update(chatId, c => ({ ...c, messages: c.messages.map(m => (m.id === messageId ? { ...m, delivery } : m)) }))
@@ -64,24 +40,17 @@ export function retryMessage(chatId: string, messageId: string) {
 }
 
 export function markRead(chatId: string) {
-  if (chats.some(c => c.id === chatId && c.unread > 0)) update(chatId, c => ({ ...c, unread: 0 }))
+  if (store.get().some(c => c.id === chatId && c.unread > 0)) update(chatId, c => ({ ...c, unread: 0 }))
 }
 
 window.addEventListener('online', () => {
-  for (const c of chats) for (const m of c.messages) if (m.delivery === DELIVERY.sending) void transmit(c.id, m.id)
+  for (const c of store.get()) for (const m of c.messages) if (m.delivery === DELIVERY.sending) void transmit(c.id, m.id)
 })
-
-const subscribe = (notify: () => void) => {
-  listeners.add(notify)
-  return () => {
-    listeners.delete(notify)
-  }
-}
 
 const lastSent = (c: Conversation) => c.messages.at(-1)?.sentAt ?? ''
 
 /** Conversations, newest first. */
 export function useChats() {
-  const all = useSyncExternalStore(subscribe, () => chats)
+  const all = store.use()
   return [...all].sort((a, b) => lastSent(b).localeCompare(lastSent(a)))
 }

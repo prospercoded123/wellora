@@ -12,7 +12,7 @@ Filters: Service, Specialty, Language, Availability, Fee range. Button: Clear fi
 
 Sort note under results: Ordered by how well they match your preferences, then ratings. [How we rank](/how-we-rank)
 
-Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score}/10 ({count} ratings) or New on Wellora
+Card: {name}, {profession}, Verified badge, {languages}, From ₦{fee} per session, Next available {day, time}, Rating {score} out of 5 ({count} ratings) or New on Wellora
 
 Empty: Nothing matches those filters. Try fewer filters or a wider fee range.
 
@@ -36,7 +36,7 @@ Cancellation terms: Cancel 24 hours or more before and you're refunded in full. 
 
 Reviews heading: What clients say
 
-Reviews note: Reviews come from verified clients, with no names. Ratings are out of 10.
+Reviews note: Reviews come from verified clients, with no names. Ratings are out of 5 stars.
 
 Not enough ratings: New on Wellora
 

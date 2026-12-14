@@ -38,6 +38,13 @@ Not checked in light:
 - [ ] Chat is front end only (`src/lib/chatStore.ts`): no chat API, socket, voice storage or report route yet. Reports go nowhere.
 - [ ] The chat crisis notice has no phone numbers until crisis contacts are set (FR-31 asks for them).
 
+- [ ] Sessions page is front end only: ratings, refunds, receipts, regular sessions, tests and certificates have no API. Receipts and certificates download as plain text.
+- [ ] Test questions are stand-ins, not an approved instrument (GW-5). Card update has no Paystack link yet.
+
+- [ ] Ratings are now 1 to 5 stars (PRD). The backend still allows 1 to 10 (`review.schema.ts` check) and ranking divides by 10 (`ranking.service.ts`, `reviewer-ranking.service.ts`). Change both, with a generated migration.
+
+- [ ] Regular sessions now allow several days, each with its own time (PRD FR-19, `recurring_schedule_slot`). The backend table still holds one weekday and time: add the slot table with a generated migration. Practitioner free times on that dialog are sample data.
+
 ## Home page
 
 - [ ] Sign up, Log in, the directory links and the topic guide wait for the client pages.

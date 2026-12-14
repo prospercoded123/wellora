@@ -52,6 +52,8 @@
   --accent-tint: #15352B;
   --status-danger-tint: #3A2226;
   --danger: #F2827A; /* missed sessions, cancel buttons */
+  --warning: #F2B45C; /* sessions that went wrong */
+  --star: #FFC53D; /* rating stars */
   --positive: #C4F7CA; /* "checked" icons */
   --info: #92EEFF;
   /* Secondary button: white on dark pages, ink on light ones. */
@@ -90,6 +92,8 @@
   --accent-tint: #EAF6EC;
   --status-danger-tint: #FCEEEC;
   --danger: var(--status-danger);
+  --warning: var(--status-warning);
+  --star: #B87700;
   --positive: #00742A;
   --info: #0055AA;
   --secondary-fill: linear-gradient(180deg, var(--ink-raised) -20%, var(--block-ink) 80%);
@@ -144,6 +148,8 @@
   --color-mac-minimise: var(--mac-minimise);
   --color-mac-zoom: var(--mac-zoom);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-star: var(--star);
   --color-mock-surface: var(--mock-surface);
   --color-mock-card: var(--mock-card);
   --color-mock-text: var(--mock-text);
@@ -615,3 +621,26 @@
   box-shadow: inset 0 0 0 1px rgb(24 24 27 / 0.08), 0 4px 10px -5px rgb(24 24 27 / 0.25);
 }
 :root[data-theme='light'] .tile-action:active { filter: brightness(0.92); }
+
+/* Named effect: Star spark (rating). The picked star pops and eight short sparks fly out from it. */
+@keyframes star-pop {
+  40% { transform: scale(1.3) rotate(-8deg); }
+}
+.star-pop {
+  animation: star-pop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes star-spark {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(-14px) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-32px) scaleY(0.3); }
+}
+.star-spark {
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: calc(50% - 4px);
+  width: 3px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--star);
+  opacity: 0;
+  animation: star-spark 520ms ease-out;
+}

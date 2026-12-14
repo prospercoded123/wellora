@@ -1,14 +1,13 @@
-import { useState } from 'react'
-import { ArrowRightIcon, CheckCircleIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import AppShell from '@/components/app/AppShell'
 import MessagesCard from '@/components/app/home/MessagesCard'
 import NextSession from '@/components/app/home/NextSession'
 import PractitionerRow from '@/components/app/home/PractitionerRow'
-import SessionCalendar from '@/components/app/home/SessionCalendar'
-import { CancelDialog, RescheduleDialog } from '@/components/app/home/SessionDialogs'
-import { useSessions } from '@/components/app/home/useSessions'
+import SessionCalendar from '@/components/app/sessions/SessionCalendar'
+import Notice from '@/components/app/sessions/Notice'
+import { useSessionDialogs } from '@/components/app/sessions/useSessionDialogs'
 import { CLIENT } from '@/data/sampleDashboard'
-import type { Session } from '@/lib/booking'
+import { nextSession, useSessions } from '@/lib/sessionStore'
 import { greeting } from '@/lib/dates'
 import { ROUTES } from '@/lib/routes'
 
@@ -21,10 +20,9 @@ import { ROUTES } from '@/lib/routes'
 const SUGGEST_WHEN_BOOKED = true
 
 export default function AppHomePage() {
-  const { sessions, next, notice, cancel, reschedule } = useSessions()
-  const [cancelling, setCancelling] = useState<Session | null>(null)
-  const [moving, setMoving] = useState<Session | null>(null)
-  const handlers = { onCancel: setCancelling, onReschedule: setMoving }
+  const sessions = useSessions()
+  const next = nextSession(sessions)
+  const { handlers, notice, dialogs } = useSessionDialogs()
 
   return (
     <AppShell>
@@ -32,10 +30,7 @@ export default function AppHomePage() {
         {greeting()}, {CLIENT.firstName}
       </h1>
 
-      <p role="status" className={notice ? 'settle-in mt-4 flex items-center gap-2 rounded-input border border-border px-4 py-3 text-small' : 'sr-only'}>
-        {notice && <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-positive" aria-hidden />}
-        {notice}
-      </p>
+      <Notice text={notice} />
 
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)] rounded-card bg-card ring-1 ring-foreground/10 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:divide-x xl:divide-border">
         <NextSession session={next} {...handlers} />
@@ -65,26 +60,7 @@ export default function AppHomePage() {
         </section>
       )}
 
-      {cancelling && (
-        <CancelDialog
-          session={cancelling}
-          onClose={() => setCancelling(null)}
-          onConfirm={() => {
-            cancel(cancelling)
-            setCancelling(null)
-          }}
-        />
-      )}
-      {moving && (
-        <RescheduleDialog
-          session={moving}
-          onClose={() => setMoving(null)}
-          onConfirm={startsAt => {
-            reschedule(moving, startsAt)
-            setMoving(null)
-          }}
-        />
-      )}
+      {dialogs}
     </AppShell>
   )
 }

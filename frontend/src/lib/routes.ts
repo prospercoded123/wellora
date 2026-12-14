@@ -23,6 +23,12 @@ export const ROUTES = {
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES]
 
+/** The tabs of the Sessions page, opened with `?tab=`. */
+export const TAB_PARAM = 'tab'
+export const SESSION_TABS = { upcoming: 'upcoming', past: 'past', regular: 'regular', tests: 'tests' } as const
+export type SessionTab = (typeof SESSION_TABS)[keyof typeof SESSION_TABS]
+export const sessionsTabHref = (tab: SessionTab) => `${ROUTES.sessions}?${TAB_PARAM}=${tab}`
+
 /** Id of the contact block on pages that have one, for links such as `/help#contact`. */
 export const CONTACT_ID = 'contact'
 

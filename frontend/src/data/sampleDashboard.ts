@@ -28,13 +28,17 @@ function session(id: string, person: typeof adaeze, hoursFromNow: number, status
   }
 }
 
+export const REGULAR_ID = 'r1'
+
 export const sampleSessions: Session[] = [
   session('s1', funmi, -11 * 24, BOOKING_STATUS.noShow),
   session('s2', adaeze, -6 * 24, BOOKING_STATUS.completed),
+  session('s8', funmi, -50, BOOKING_STATUS.completed),
+  session('s7', ibrahim, -26, BOOKING_STATUS.technicalFailure),
   session('s3', ibrahim, -2 * 24, BOOKING_STATUS.cancelled),
-  session('s4', adaeze, 20, BOOKING_STATUS.confirmed),
+  { ...session('s4', adaeze, 20, BOOKING_STATUS.confirmed), scheduleId: REGULAR_ID },
   session('s5', ibrahim, 6 * 24, BOOKING_STATUS.confirmed),
-  session('s6', adaeze, 13 * 24, BOOKING_STATUS.confirmed),
+  { ...session('s6', adaeze, 20 + 7 * 24, BOOKING_STATUS.confirmed), scheduleId: REGULAR_ID },
 ]
 
 export const sampleNotifications = [

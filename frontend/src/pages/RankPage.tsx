@@ -10,7 +10,7 @@ import { findPractitionerHref } from '@/lib/sections'
 const factors = [
   { title: 'Language', detail: "If you told us the languages you're comfortable in, practitioners who speak them come first. You can also choose to see only those practitioners." },
   { title: 'Your preferences', detail: 'Their services and specialties against what you picked.' },
-  { title: 'Ratings', detail: "From clients who've had a session. A practitioner with only a few ratings is pulled towards the average, so one 10 out of 10 doesn't beat forty 9s." },
+  { title: 'Ratings', detail: "From clients who've had a session. A practitioner with only a few ratings is pulled towards the average, so a single 5-star rating doesn't beat forty ratings averaging 4.5." },
   { title: 'Soonest time', detail: 'Who can see you sooner.' },
 ]
 

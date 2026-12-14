@@ -35,7 +35,15 @@ export type Session = {
   feeKobo: number
   timezone: string
   photo: string
+  /** Set on sessions booked by a regular schedule. */
+  scheduleId?: string
+  /** The client's rating, 1 to 5 stars, editable for 14 days (FR-57). */
+  rating?: number
+  refund?: RefundStatus
 }
+
+export const REFUND_STATUS = { underReview: 'under_review', approved: 'approved' } as const
+export type RefundStatus = (typeof REFUND_STATUS)[keyof typeof REFUND_STATUS]
 
 const UPCOMING: BookingStatus[] = [BOOKING_STATUS.held, BOOKING_STATUS.awaitingPayment, BOOKING_STATUS.confirmed]
 
@@ -69,3 +77,11 @@ export function canJoin(s: Session, now = new Date()) {
   const closes = s.endsAt.getTime() + JOIN_CLOSES_MINUTES * MINUTE
   return s.status === BOOKING_STATUS.confirmed && now >= joinOpensAt(s) && now.getTime() <= closes
 }
+
+/** A refund request about a session that has happened must arrive within the refund window (FR-84). */
+export function canAskRefund(s: Session, windowDays: number, now = new Date()) {
+  const closes = s.endsAt.getTime() + windowDays * 24 * HOUR
+  return !s.refund && s.status !== BOOKING_STATUS.cancelled && s.endsAt <= now && now.getTime() <= closes
+}
+
+export const wasCharged = (s: Session) => s.status !== BOOKING_STATUS.held && s.status !== BOOKING_STATUS.awaitingPayment

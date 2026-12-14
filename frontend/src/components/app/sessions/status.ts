@@ -13,6 +13,8 @@ export const TONES = {
 export const toneOf = (status: BookingStatus): Tone => {
   if (status === BOOKING_STATUS.completed) return TONES.completed
   if (status === BOOKING_STATUS.noShow) return TONES.missed
+  // A session a fault ended keeps its own words but counts as missed in the calendar.
+  if (status === BOOKING_STATUS.technicalFailure || status === BOOKING_STATUS.needsReview) return { ...TONES.missed, label: 'Cut short' }
   if (status === BOOKING_STATUS.cancelled) return TONES.cancelled
   return TONES.upcoming
 }

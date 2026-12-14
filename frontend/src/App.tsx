@@ -18,6 +18,7 @@ import { currentPath, ROUTES, type Route } from '@/lib/routes'
 import AppHomePage from '@/pages/app/AppHomePage'
 import AppSectionPage from '@/pages/app/AppSectionPage'
 import MessagesPage from '@/pages/app/MessagesPage'
+import SessionsPage from '@/pages/app/SessionsPage'
 import LogInPage from '@/pages/auth/LogInPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
 import SignUpPage from '@/pages/auth/SignUpPage'
@@ -64,7 +65,7 @@ const pages: Record<Route, { title: string; element: ReactNode }> = {
   [ROUTES.refunds]: { title: 'Refund policy | Wellora', element: <PolicyPage policy={refundPolicy} /> },
   [ROUTES.app]: { title: 'Home | Wellora', element: <AppHomePage /> },
   [ROUTES.find]: { title: 'Find | Wellora', element: <AppSectionPage title="Find a practitioner" /> },
-  [ROUTES.sessions]: { title: 'Sessions | Wellora', element: <AppSectionPage title="Your sessions" /> },
+  [ROUTES.sessions]: { title: 'Sessions | Wellora', element: <SessionsPage /> },
   [ROUTES.messages]: { title: 'Messages | Wellora', element: <MessagesPage /> },
   [ROUTES.settings]: { title: 'Settings | Wellora', element: <AppSectionPage title="Settings" /> },
   [ROUTES.start]: { title: 'Find your fit | Wellora', element: <StartPage /> },

@@ -1,5 +1,5 @@
 import { ASSISTANT } from './appNav'
-import { ROUTES } from '@/lib/routes'
+import { ROUTES, SESSION_TABS, sessionsTabHref } from '@/lib/routes'
 
 /*
  * Everything search can jump to, nested options included. `path` is the trail shown under the label;
@@ -17,9 +17,9 @@ export const SEARCH_ITEMS: SearchItem[] = [
   { label: 'Messages', path: [], href: ROUTES.messages, words: 'chat inbox' },
   { label: 'Cancel a session', path: ['Sessions'], href: ROUTES.sessions, words: 'refund' },
   { label: 'Reschedule a session', path: ['Sessions'], href: ROUTES.sessions, words: 'move change time' },
-  { label: 'Ask for a refund', path: ['Sessions'], href: ROUTES.sessions, words: 'money back' },
-  { label: 'Regular sessions', path: ['Sessions'], href: ROUTES.sessions, words: 'weekly monthly recurring subscription' },
-  { label: 'Online tests', path: ['Sessions'], href: ROUTES.sessions, words: 'assessment certificate' },
+  { label: 'Ask for a refund', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.past), words: 'money back' },
+  { label: 'Regular sessions', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.regular), words: 'weekly monthly recurring subscription' },
+  { label: 'Online tests', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.tests), words: 'assessment certificate' },
   { label: 'Settings', path: [], href: ROUTES.settings },
   ...settings('Your details', 'details', [['Name'], ['Email'], ['Phone number', 'mobile']]),
   ...settings('Language', 'language', [['Preferred session language', 'english pidgin yoruba igbo hausa']]),

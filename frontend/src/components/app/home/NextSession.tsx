@@ -1,5 +1,5 @@
 import { ArrowRightIcon } from '@phosphor-icons/react'
-import SessionActions, { type SessionHandlers } from './SessionActions'
+import SessionActions, { type SessionHandlers } from '../sessions/SessionActions'
 import EmptyArt from '../EmptyArt'
 import RaisedButton from '../../RaisedButton'
 import type { Session } from '@/lib/booking'

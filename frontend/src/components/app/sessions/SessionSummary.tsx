@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import { toneOf } from './status'
 import type { Session } from '@/lib/booking'
 import { time, TIME_ZONE_LABEL } from '@/lib/dates'
 
 /** Who and when, for the day popover. */
-export default function SessionSummary({ session }: { session: Session }) {
+export default function SessionSummary({ session, action }: { session: Session; action?: ReactNode }) {
   const tone = toneOf(session.status)
   return (
     <div>
@@ -17,6 +18,7 @@ export default function SessionSummary({ session }: { session: Session }) {
           <span aria-hidden className={`size-2 rounded-full ${tone.dot}`} />
           {tone.label}
         </span>
+        {action}
       </div>
       <p className="mt-2 text-small">
         {time(session.startsAt)} - {time(session.endsAt)} {TIME_ZONE_LABEL}
