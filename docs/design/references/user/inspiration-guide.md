@@ -1,78 +1,441 @@
-# Where and what to search for Wellora inspiration
+# Inspiration guide 2: the proposed home page, section by section
 
-Collect references for style and layout only. The words come from `docs/design/copy/` and the colours from `docs/design/design.md` (blue, green and white), so a reference in another colour is fine if its layout or feel is right.
+Status: proposal, 2026-12-10. Not yet approved, and not yet reflected in `design.md` or the copy files.
 
-Save each screenshot in this folder (`docs/design/references/user/`) and add a line for it in `notes.md`: which section it's for, and what you like about it.
+This guide shows the home page I'm proposing after your Headspace inspiration, the palette and illustration style A. For each section you get: its job, its block colour, exactly how it will look (described and drawn in text), its words (from the approved copy, with changes marked), and what to search for if you want more inspiration for it.
 
-## Where to look
+## The page at a glance
 
-| Site | Best for | Link |
-|---|---|---|
-| Land-book | Whole landing pages, filter by industry | https://land-book.com |
-| Godly | Polished, high-craft sites | https://godly.website |
-| Refero | Real product screens, searchable by pattern | https://refero.design |
-| Mobbin | Real app and web flows (booking, onboarding, settings) | https://mobbin.com |
-| Lapa Ninja | Landing pages by category | https://www.lapa.ninja |
-| Awwwards | Award-winning sites, more experimental | https://www.awwwards.com |
-| Saaspo | SaaS sections (hero, pricing, FAQ) | https://saaspo.com |
-| SaaS UI | Single components and sections | https://www.saasui.design |
-| Dribbble | Concepts and visual moods (treat as ideas, not real products) | https://dribbble.com |
-| Pinterest | Mood boards for the overall feel | https://www.pinterest.com |
-| Fonts in Use | Type pairings in real work | https://fontsinuse.com |
-| Typewolf | Font recommendations and pairings | https://typewolf.com |
+```
+┌──────────────────────────────────────────────┐
+│ Header (white)                               │
+├──────────────────────────────────────────────┤
+│ 1  Hero                    SKY    #30AFFF    │
+│ 2  Verification            MINT   #C4F7CA    │
+│ 3  Meet some practitioners WHITE  (later)    │
+│ 4  How it works            AQUA   #92EEFF    │
+│ 5  Who you can see         WHITE             │
+│ 6  Privacy promise         LIME   #D8FFC5    │
+│ 7  Pricing and refunds     AQUA   #92EEFF    │
+│ 8  FAQ                     WHITE             │
+│ 9  For practitioners       WHITE (one row)   │
+│ 10 Closing                 SKY    #30AFFF    │
+├──────────────────────────────────────────────┤
+│ Footer (white)                               │
+└──────────────────────────────────────────────┘
+```
 
-Industries worth browsing on any of these: health, clinics, insurance, banking and fintech, legal tech, government services, education. These handle trust, consent and money well. Skip "AI startup" and crypto galleries: that's the vibecoded look you want to avoid.
+Rules that apply everywhere:
 
-## The overall style
+- Page background is white. Coloured sections are big rounded blocks (32px corners on desktop, 24px on mobile), inset 24px from the page edge on desktop and 12px on mobile, with 16px between blocks.
+- Text on every block is dark ink `#14202E`. Buttons are deep blue `#0055AA` with white text. White text never sits on a block colour.
+- Type is Nunito throughout, regular for headings, medium at most.
+- One idea per block. No section has more than one main button.
+- Illustrations are style A, flat rounded characters, never on a block of their own colour.
 
-Search terms: "editorial health website", "calm healthcare landing page", "serif headline minimal website", "trust and security website", "Swiss style website", "clinic website minimal".
+---
 
-For each reference, note:
+## Header (white)
 
-- **Headings:** serif or sans, size, how tight
-- **White space:** generous or dense
-- **Section separation:** colour bands, thin rules, or nothing
-- **Containers:** cards with borders, or flat and typographic
-- **Imagery:** none, illustration, product objects, or photography
-- **Temperature:** clinical, editorial, warm, or playful
+**Job:** find your way, crisis help in one tap.
 
-## Section by section
+**Desktop**
 
-| # | Section | Its job | Search terms | Look for |
-|---|---|---|---|---|
-| 1 | Header | Find your way, crisis help in one tap | "minimal navigation bar", "website header two buttons" | A second action sitting beside the main one without competing |
-| 2 | Hero | Say what Wellora is, get a first-timer started | "hero with product card", "editorial hero serif", "hero without photo" | Heroes showing an object (card, document, receipt) instead of people |
-| 3 | How it works | Take the fear out of each step | "process steps section", "how it works timeline", "numbered steps minimal" | Steps that read like text, not a feature-tile grid |
-| 4 | Verification (signature) | Make "every practitioner is checked" believable | "certificate design web", "credential card UI", "spec sheet layout", "verified badge UI" | Proof or a credential presented elegantly |
-| 5 | Services | Say what you can do, in everyday words | "services list minimal", "index layout website", "menu style list" | Lists separated by rules, like a well-set menu |
-| 6 | Pricing | Remove the money fear | "refund policy timeline", "fee breakdown UI", "pricing explained" | Rules and timelines, not plan cards |
-| 7 | Privacy promise | Answer the confidentiality fear | "privacy section website", "security page minimal", "Q and A layout editorial" | Readable, calm answers; no shield-icon clutter |
-| 8 | FAQ | Clear the last objections | "FAQ accordion minimal" | Spacing and the open/close detail |
-| 9 | Closing call to action | One clear next step | "closing CTA section minimal", "footer CTA band" | Quiet endings, no gradient or stock photo |
-| 10 | Footer | Not-an-emergency notice, every policy link | "footer many links clean" | Calm footers that hold many links |
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Wellora    Find a practitioner  How it works  Pricing  For practitioners │
+│                                   [☎ Need help now?]  Log in  [Find a practitioner →] │
+└──────────────────────────────────────────────────────────────────────────┘
+```
 
-## App screens (when you're ready)
+- White bar, 72px tall, wordmark left in Nunito.
+- "Need help now?" is an outlined button with a phone icon: ink outline, never red.
+- "Find a practitioner" is the only filled blue button in the header.
+- No shadow; a thin grey line appears under the bar once you scroll.
 
-Mobbin and Refero are best for these. Search the pattern names:
+**Mobile**
 
-| Screen | Search terms |
+```
+┌─────────────────────────────┐
+│ Wellora          [☎]  [☰]  │
+└─────────────────────────────┘
+```
+
+**Search for:** "minimal navigation bar", "header with secondary outline button".
+
+---
+
+## 1. Hero: sky block
+
+**Job:** say what Wellora is and get a first-timer moving with one question.
+
+**Desktop**
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  Talk to someone qualified.                    [illustration:        │
+│  Privately.                                     two characters       │
+│                                                 talking in           │
+│  Every Wellora practitioner is verified.        armchairs, plant     │
+│  Book, pay and meet on video, all in one place. between them]        │
+│                                                                      │
+│  What would you like to talk about?                                  │
+│  ┌──────────┐ ┌──────────┐ ┌──────────────────┐                      │
+│  │ Stress → │ │Low mood →│ │ Worry or anxiety →│                     │
+│  └──────────┘ └──────────┘ └──────────────────┘                      │
+│  ┌───────────────┐ ┌───────────────┐ ┌──────────────┐                │
+│  │Relationships →│ │Work or study →│ │ Not sure yet →│               │
+│  └───────────────┘ └───────────────┘ └──────────────┘                │
+│                                                                      │
+│  Or browse every practitioner →                                      │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Sky block `#30AFFF`, heading 52px on two lines, subtitle in ink.
+- Six white tiles, 20px corners, the arrow in blue nudges right on hover.
+- Each tile opens the guided questions with that answer already picked.
+- Illustration on the right, about 45% of the width.
+
+**Mobile**
+
+```
+╭───────────────────────────╮
+│ Talk to someone           │
+│ qualified. Privately.     │
+│                           │
+│ Every Wellora practitioner│
+│ is verified. Book, pay    │
+│ and meet on video.        │
+│                           │
+│ What would you like to    │
+│ talk about?               │
+│ ┌──────────┐┌──────────┐  │
+│ │ Stress → ││Low mood →│  │
+│ └──────────┘└──────────┘  │
+│ ┌──────────┐┌──────────┐  │
+│ │ Worry  → ││Relation-→│  │
+│ └──────────┘└──────────┘  │
+│ ┌──────────┐┌──────────┐  │
+│ │ Work   → ││Not sure →│  │
+│ └──────────┘└──────────┘  │
+│ Or browse every           │
+│ practitioner →            │
+│      [illustration]       │
+╰───────────────────────────╯
+```
+
+**Words:** heading and subtitle unchanged. Change: the question "What would you like to talk about?" and the six tiles come from the preferences copy; "Or browse every practitioner" replaces the hero buttons; "No need to carry it alone" moves to the closing block.
+
+**Search for:** "hero with choice tiles", "quiz hero landing page", "Headspace hero".
+
+---
+
+## 2. Verification: mint block (the signature)
+
+**Job:** make "every practitioner is checked" believable, right after the hero.
+
+**Desktop**
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  [illustration:               Every practitioner is checked first    │
+│   character holding a                                                │
+│   licence card with a         You shouldn't have to wonder who's on  │
+│   green check, friend         the other side of the screen.          │
+│   giving a thumbs up]                                                │
+│                               Before anyone appears on Wellora, we   │
+│                               invite them and check their licence on │
+│                               NAMMS. We check again each year.       │
+│                                                                      │
+│                               On every profile you'll see:           │
+│                               ✓ their profession                     │
+│                               ✓ the licence we checked on NAMMS      │
+│                               ✓ when we last checked                 │
+│                                                                      │
+│                               [See how we verify →]                  │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Mint block `#C4F7CA`. Illustration on the left this time, so the page zig-zags.
+- The green tick appears here and only here (and on profiles), because green means checked.
+
+**Mobile:** heading, text, list, button, then the illustration underneath.
+
+**Words:** unchanged from `public/04-verification.md`.
+
+**Search for:** "credential section website", "trust section with illustration", "verified badge explainer".
+
+---
+
+## 3. Meet some practitioners: white (added later)
+
+**Job:** show real, verified people once they exist. Never sample people on the live site.
+
+```
+  Meet some of our practitioners                       See all →
+
+  ┌──────────────────┐ ┌──────────────────┐ ┌──────────────────┐
+  │ [AO] Adaeze O.   │ │ [IB] Ibrahim B.  │ │ [FN] Funmi N.    │
+  │ Psychologist     │ │ Occupational th. │ │ Psychologist     │
+  │ ✓ Verified on    │ │ ✓ Verified on    │ │ ✓ Verified on    │
+  │   NAMMS, Nov 26  │ │   NAMMS, Oct 26  │ │   NAMMS, Nov 26  │
+  │ English, Yoruba  │ │ English, Hausa   │ │ English, Igbo    │
+  │ From ₦15,000     │ │ From ₦12,500     │ │ From ₦14,000     │
+  │ [Book a session] │ │ [Book a session] │ │ [Book a session] │
+  └──────────────────┘ └──────────────────┘ └──────────────────┘
+```
+
+- White cards with a thin border, 20px corners. On mobile they scroll sideways.
+- Names and prices above are placeholders for layout only.
+
+**Decision needed:** plan the space now, or add after the pilot.
+
+**Search for:** "doctor profile cards", "team cards minimal".
+
+---
+
+## 4. How it works: aqua block
+
+**Job:** take the fear out of each step.
+
+**Desktop**
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  From first visit to first session          [illustration:           │
+│                                              waving to someone on    │
+│  ① Tell us what you need                     a laptop video call]    │
+│    A few questions about what's on your                              │
+│    mind, your language, schedule and                                 │
+│    budget. Skip any you like.                                        │
+│                                                                      │
+│  ② Pick a practitioner                                               │
+│    Read their profile, see their price,                              │
+│    and check they're verified.                                       │
+│                                                                      │
+│  ③ Book and pay                                                      │
+│    Choose a time in your timezone. You'll see                        │
+│    the total and the refund rules before you pay.                    │
+│                                                                      │
+│  ④ Meet on video                                                     │
+│    Join from your phone or laptop, right here on                     │
+│    Wellora. Message your practitioner between sessions.              │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Aqua block `#92EEFF`. Steps as a numbered list, not cards: number in a white circle, title in medium weight, two lines of text.
+- No button: the hero already did that job.
+
+**Mobile:** steps stacked with a thin connecting line between the numbers; illustration at the bottom.
+
+**Words:** unchanged from `public/03-how-it-works.md`.
+
+**Search for:** "numbered steps section minimal", "how it works vertical steps".
+
+---
+
+## 5. Who you can see: white
+
+**Job:** say who helps with what, on plain white so the page breathes between two colour blocks.
+
+**See it live:** [previews/who-you-can-see.html](../../previews/who-you-can-see.html)
+
+**Desktop**
+
+```
+  Who you can see
+  Every practitioner on Wellora is verified.
+
+  ─────────────────────────────────────────────────────────────────────────
+  ┌────┐  Psychologist                                 Find a psychologist →
+  │ 💬 │  Talk through stress, low mood, worry or
+  └────┘  something you can't quite name.
+  ─────────────────────────────────────────────────────────────────────────
+  ┌────┐  Occupational therapist             Find an occupational therapist →
+  │ 🌱 │  Build the daily routines and skills that
+  └────┘  help you cope and get things done.
+  ─────────────────────────────────────────────────────────────────────────
+
+  📋 Online tests          📅 Regular sessions        💬 Private chat
+  A psychologist scores    See the same               Message your
+  it, explains the         practitioner each week     practitioner between
+  results, and you get     without rebooking.         sessions.
+  a certificate.           Pay monthly.
+```
+
+- Two big rows, one per profession, between thin grey lines. Each row: a small rounded icon tile on the left (aqua for psychologist, lime for occupational therapist), the name in large type with one line on what they help with, and a blue text link on the right that opens the directory filtered to that profession.
+- Underneath, three smaller items side by side, each with an icon, a short title and two lines. These are extras, not professions, so they are deliberately smaller.
+- No cards and no block colour. The icons in the drawing are stand-ins for Phosphor icons.
+
+**Mobile:** everything stacks. Each profession row puts its link under the text; the three extras stack one under another.
+
+**Words:** from `public/05-services.md`. Change: heading "Support that fits how you live" becomes "Who you can see", with "Every practitioner on Wellora is verified." under it; the two professions lead, and each gets a "Find a ..." link.
+
+**Search for:** "services list with icons minimal", "two column feature rows", "editorial list layout".
+
+---
+
+## 6. Privacy promise: lime block
+
+**Job:** answer the confidentiality fear in plain words.
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  Your sessions stay yours                      [illustration:        │
+│  Plain answers first. The full policy is        character resting    │
+│  one click away.                                in a private room,   │
+│                                                 padlock bubble]      │
+│  Who sees what you share?                                            │
+│  You and your practitioner. Our admin team can also see your         │
+│  details and chat when we need to resolve a refund, a report or      │
+│  a safety concern. We log every time they do.                        │
+│                                                                      │
+│  Are sessions recorded?          Can I leave?                        │
+│  No. Wellora doesn't record      Yes. Change your consents or close  │
+│  video sessions.                 your account in Settings, any time. │
+│                                                                      │
+│  [Read our privacy policy]                                           │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Lime block `#D8FFC5`. All answers open: no accordions here, because hiding privacy answers undermines them.
+- On mobile everything stacks, illustration last.
+
+**Words:** from `public/07-privacy.md`; all five answers shown (three drawn above for space).
+
+**Search for:** "privacy section plain language", "editorial Q and A layout".
+
+---
+
+## 7. Pricing and refunds: aqua block
+
+**Job:** remove the money fear just before the final push.
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  Prices you can see before you book                                  │
+│  Each practitioner sets their own rate. You'll see the total in      │
+│  naira before you pay.                                               │
+│                                                                      │
+│  Sessions from ₦{lowest} to ₦{highest}                               │
+│                                                                      │
+│  If you cancel                                                       │
+│  ●────────────────────────●──────────────────────● your session      │
+│  24 hours or more before   Less than 24 hours                        │
+│  Full refund               No refund                                 │
+│                                                                      │
+│  Practitioner didn't show, or a technical fault? Full refund or a    │
+│  free rebooking.                                                     │
+│                                                                      │
+│  [See practitioner rates]   Read the full refund policy              │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Aqua block. The refund rule is drawn as a simple timeline, not a table.
+- The price line shows only once real rates exist; until then it says "Each practitioner sets their own rate".
+
+**Words:** from `public/06-pricing.md`.
+
+**Search for:** "refund policy timeline UI", "pricing explained one plan".
+
+---
+
+## 8. FAQ: white
+
+```
+  Questions people ask us
+
+  Do I have to be in crisis to use Wellora?                          +
+  ─────────────────────────────────────────────────────────────────────
+  What's the difference between a psychologist and an occupational  +
+  therapist?
+  ─────────────────────────────────────────────────────────────────────
+  What do I need for a video session?                                +
+  ─────────────────────────────────────────────────────────────────────
+  ...
+```
+
+- Single narrow column (640px), question in medium weight, plus sign turns to a minus, answer slides open.
+
+**Words:** from `public/09-faq.md`.
+
+**Search for:** "FAQ accordion minimal".
+
+---
+
+## 9. For practitioners: one white row
+
+```
+  ─────────────────────────────────────────────────────────────────────
+  Are you a psychologist or occupational therapist?
+  We invite and verify every practitioner.        Get in touch →
+  ─────────────────────────────────────────────────────────────────────
+```
+
+**Words:** new, needs a copy file.
+
+---
+
+## 10. Closing: sky block
+
+**Job:** one gentle last step.
+
+```
+╭──────────────────────────────────────────────────────────────────────╮
+│                                                                      │
+│  [illustration:               Ready when you are                     │
+│   character waving from                                              │
+│   an open doorway]            No need to carry it alone.             │
+│                                                                      │
+│                               [Find a practitioner →]                │
+│                                                                      │
+╰──────────────────────────────────────────────────────────────────────╯
+```
+
+- Sky block, same as the hero, so the page opens and closes in one colour.
+
+**Words:** heading from `public/10-final-cta.md`; subtitle changes to "No need to carry it alone." (moved from the hero).
+
+**Search for:** "closing CTA with illustration".
+
+---
+
+## Footer (white)
+
+```
+  Wellora isn't an emergency service. If you need help right now, see crisis help.
+  ─────────────────────────────────────────────────────────────────────────
+  Wellora                Find care           Wellora              Policies
+  Verified psychologists How it works        Verification         Privacy policy
+  and occupational       Pricing             How we rank          Terms of service
+  therapists in Nigeria. For practitioners   Help and support     Refund policy
+                                                                  Crisis help
+  ─────────────────────────────────────────────────────────────────────────
+  © {year} Wellora · Administered by SRHIN (once approved)
+```
+
+- The crisis line sits at the top of the footer, not in small print.
+
+**Search for:** "clean footer many links".
+
+---
+
+## Changes to approved copy this would need
+
+| File | Change |
 |---|---|
-| Onboarding questions | "onboarding one question per screen", "quiz flow" |
-| Directory and profile | "doctor profile", "booking marketplace profile", "provider directory filters" |
-| Booking and payment | "appointment booking", "checkout review step", "time slot picker" |
-| Consent | "consent screen", "permission request", "terms acceptance" |
-| Sessions list | "appointments list", "upcoming bookings" |
-| Video session | "video call waiting room", "pre-join screen" |
-| Chat | "messaging app minimal", "support chat" |
-| Settings and delete account | "account settings", "delete account flow" |
-| Practitioner earnings | "payouts dashboard", "earnings balance UI" |
-
-## notes.md format
-
-```
-## 02-hero-ref-1.png
-Section: Hero
-Source: [link]
-Like: big serif headline, the card on the right, lots of space
-Don't like: the gradient background
-```
+| public/02-hero.md | Buttons replaced by the question, six tiles and "Or browse every practitioner"; Naija line removed |
+| public/05-services.md | Heading becomes "Who you can see"; professions lead |
+| public/10-final-cta.md | Subtitle becomes "No need to carry it alone." |
+| New: public/13-for-practitioners.md | One-row invite note |
+| New: public/14-meet-practitioners.md | Only if planned now |
