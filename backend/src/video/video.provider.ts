@@ -57,4 +57,9 @@ export interface VideoProvider {
    * Record attendance event (joined/left) for a session
    */
   recordAttendance(options: RecordAttendanceOptions): Promise<void>;
+
+  /**
+   * Health check for the video provider service
+   */
+  healthCheck(): Promise<boolean>;
 }

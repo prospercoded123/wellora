@@ -63,11 +63,11 @@ This spike was deprioritized per product decision. Daily.co configuration defaul
 
 ## Next Steps
 
-### M5-T5: Provider outage handling (next priority)
-- Video provider health checks
-- Graceful degradation strategy
-- Automatic retry logic
-- User notification on provider issues
+### M5-T5: Provider outage handling ✅ PARTIALLY COMPLETE (Non-fallback)
+- [x] Video provider health checks (`healthCheck()` on DailyService, `GET /video/health`)
+- [ ] Graceful degradation strategy (Skipped per product direction: no fallback provider yet)
+- [x] Automatic retry logic with exponential backoff (`src/video/retry.util.ts`)
+- [x] User notification on provider issues (`ProviderHealthMonitorProcessor` + `video_provider_issue` notification type)
 
 ### M5-T6: Custom call screen (post-pilot features)
 - Custom video UI components
@@ -79,4 +79,4 @@ This spike was deprioritized per product decision. Daily.co configuration defaul
 
 ## M5 Status
 
-**M5-T2 (Join flow) is complete. M5-T3 (Attendance and outcomes) is now complete.**
+**M5-T1, M5-T2, M5-T3, M5-T4 are complete. M5-T5 is implemented for health checks, retry logic, and user notifications (graceful degradation deferred until a secondary provider is chosen).**

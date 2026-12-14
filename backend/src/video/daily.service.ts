@@ -16,6 +16,7 @@ import type {
   CreateRoomOptions,
 } from './video.provider';
 import { randomUUID } from 'node:crypto';
+import { fetchWithRetry } from './retry.util';
 
 const DAILY_API_BASE = 'https://api.daily.co';
 
@@ -136,7 +137,7 @@ export class DailyService implements VideoProvider {
     role: 'client' | 'practitioner',
   ): Promise<string> {
     try {
-      const response = await fetch(
+      const response = await fetchWithRetry(
         `${this.dailyApiUrl}/1/grids/${roomName}/access_token`,
         {
           method: 'POST',
@@ -158,6 +159,10 @@ export class DailyService implements VideoProvider {
             },
             expires_in: 24 * 60 * 60, // 24 hours
           }),
+        },
+        {
+          maxAttempts: 3,
+          baseDelayMs: 500,
         },
       );
 
@@ -183,11 +188,18 @@ export class DailyService implements VideoProvider {
     roomName: string,
   ): Promise<{ exists: boolean; status: string }> {
     try {
-      const response = await fetch(`${this.dailyApiUrl}/1/rooms/${roomName}`, {
-        headers: {
-          Authorization: `Bearer ${this.dailyApiKey}`,
+      const response = await fetchWithRetry(
+        `${this.dailyApiUrl}/1/rooms/${roomName}`,
+        {
+          headers: {
+            Authorization: `Bearer ${this.dailyApiKey}`,
+          },
         },
-      });
+        {
+          maxAttempts: 3,
+          baseDelayMs: 500,
+        },
+      );
 
       if (response.status === 404) {
         return { exists: false, status: 'not_found' };
@@ -248,6 +260,27 @@ export class DailyService implements VideoProvider {
       throw new Error(
         error.message || `Failed to create room: ${response.status}`,
       );
+    }
+  }
+
+  async healthCheck(): Promise<boolean> {
+    if (!this.dailyApiKey) {
+      return false;
+    }
+    try {
+      const response = await fetchWithRetry(
+        `${this.dailyApiUrl}/1/rooms`,
+        {
+          headers: {
+            Authorization: `Bearer ${this.dailyApiKey}`,
+          },
+        },
+        { maxAttempts: 2, baseDelayMs: 500 },
+      );
+      return response.ok;
+    } catch (error) {
+      this.logger.error('Daily.co health check failed', error);
+      return false;
     }
   }
 
