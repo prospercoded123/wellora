@@ -84,13 +84,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </ul>
         </nav>
 
-        <div className="mt-auto rounded-tile border border-border p-3">
-          <p className="text-small text-muted-foreground">Wellora isn't an emergency service.</p>
-          <CrisisButton className="mt-2 w-full justify-center" />
+        <div className="mt-auto pt-3">
+          <CrisisButton className="w-full justify-center" />
         </div>
       </aside>
 
-      <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:justify-end lg:gap-2 lg:border-0 lg:px-8 lg:pt-5">
+      <header className="sticky top-0 z-20 flex items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:justify-end lg:gap-2 lg:border-0 lg:px-6 lg:pt-3">
         <span className="mr-auto lg:hidden">
           <Logo />
         </span>
@@ -103,7 +102,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         <AccountMenu onAsk={() => setDialog(DIALOGS.ask)} />
       </header>
 
-      <main className="px-4 pb-28 pt-4 lg:px-8 lg:pb-10 lg:pt-2">
+      <main className="px-4 pb-24 pt-3 lg:px-6 lg:pb-6 lg:pt-0">
         <div className="mx-auto max-w-[1100px]">{children}</div>
       </main>
 

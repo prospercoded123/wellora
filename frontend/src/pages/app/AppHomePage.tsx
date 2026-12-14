@@ -28,27 +28,28 @@ export default function AppHomePage() {
 
   return (
     <AppShell>
-      <p className="text-[17px] text-muted-foreground">{greeting()},</p>
-      <h1 className="text-[36px] font-normal leading-[1.1] md:text-[44px]">{CLIENT.firstName}</h1>
+      <h1 className="text-[24px] font-normal leading-tight">
+        {greeting()}, {CLIENT.firstName}
+      </h1>
 
       <p role="status" className={notice ? 'settle-in mt-4 flex items-center gap-2 rounded-input border border-border px-4 py-3 text-small' : 'sr-only'}>
         {notice && <CheckCircleIcon size={18} weight="fill" className="shrink-0 text-positive" aria-hidden />}
         {notice}
       </p>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] rounded-card bg-card ring-1 ring-foreground/10 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:divide-x xl:divide-border">
+      <div className="mt-3 grid grid-cols-[minmax(0,1fr)] rounded-card bg-card ring-1 ring-foreground/10 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:divide-x xl:divide-border">
         <NextSession session={next} {...handlers} />
         <div className="border-t border-border xl:border-t-0">
           <MessagesCard />
         </div>
       </div>
 
-      <div className="mt-4">
+      <div className="mt-3">
         <SessionCalendar sessions={sessions} {...handlers} />
       </div>
 
       {(SUGGEST_WHEN_BOOKED || !next) && (
-        <section aria-labelledby="for-you" className="mt-8">
+        <section aria-labelledby="for-you" className="mt-5">
           <div className="flex items-baseline justify-between gap-3">
             <h2 id="for-you" className="text-h3 font-normal">
               Practitioners for you
@@ -58,7 +59,7 @@ export default function AppHomePage() {
               <ArrowRightIcon size={14} aria-hidden className="transition-transform duration-[180ms] group-hover:translate-x-1" />
             </a>
           </div>
-          <div className="mt-4">
+          <div className="mt-3">
             <Suggestions grid />
           </div>
         </section>

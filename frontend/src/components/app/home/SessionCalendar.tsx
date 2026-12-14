@@ -49,14 +49,12 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
   }
 
   return (
-    <section aria-labelledby="calendar-title" className="rounded-card bg-card p-4 ring-1 ring-foreground/10 md:p-6">
+    <section aria-labelledby="calendar-title" className="rounded-card bg-card p-4 ring-1 ring-foreground/10">
       <div className="flex flex-wrap items-center gap-3">
         <div className="mr-auto">
           <h2 id="calendar-title" className="text-h3 font-normal">
             Sessions for {monthTitle(cursor)}
           </h2>
-          <p className="mt-0.5 hidden text-small text-muted-foreground lg:block">Click a day for details. Right-click to reschedule or cancel.</p>
-          <p className="mt-0.5 text-small text-muted-foreground lg:hidden">Tap a day for details.</p>
         </div>
         <div className="flex items-center gap-2">
           {cursor !== today && (
@@ -76,7 +74,7 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-7 gap-y-1 text-center">
+      <div className="mt-2 grid select-none grid-cols-7 gap-y-0.5 text-center">
         {WEEKDAYS.map(day => (
           <span key={day} className="pb-1 text-caption font-medium text-subtle">
             {day}
@@ -97,7 +95,7 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
                 aria-disabled={!list.length}
                 aria-current={day === today ? 'date' : undefined}
                 aria-label={[longDay(day), ...list.map(s => `${toneOf(s.status).label} session with ${s.practitionerName} at ${time(s.startsAt)}`)].join(', ')}
-                className={`relative grid size-10 place-items-center rounded-full border-2 text-[15px] transition-colors md:size-12 ${
+                className={`relative grid size-9 place-items-center rounded-full border-2 text-small transition-colors ${
                   tone ? `${tone.ring} cursor-pointer font-medium hover:bg-foreground/[0.08]` : 'cursor-default border-transparent'
                 } ${day === today ? 'bg-foreground/[0.1]' : ''} ${outside ? 'text-subtle opacity-50' : 'text-foreground'}`}
               >
@@ -111,7 +109,7 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
         })}
       </div>
 
-      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 border-t border-border pt-4 text-caption text-muted-foreground">
+      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-caption text-muted-foreground">
         {Object.values(TONES).map(t => (
           <li key={t.key} className="flex items-center gap-1.5">
             <span aria-hidden className={`size-3 rounded-full border-2 ${t.ring}`} />
@@ -121,12 +119,12 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
       </ul>
 
       {open?.kind === POPOVERS.details && (
-        <Popover anchor={open.anchor} onClose={close} label={`Sessions on ${longDay(open.day)}`}>
-          <p className="border-b border-border px-4 py-3 text-small font-medium">{longDay(open.day)}</p>
+        <Popover anchor={open.anchor} onClose={close} label={`Sessions on ${longDay(open.day)}`} width={336}>
+          <p className="border-b border-border px-3 py-2 text-small font-medium">{longDay(open.day)}</p>
           {on(open.day).map(session => (
-            <div key={session.id} className="border-b border-border p-4 last:border-b-0">
+            <div key={session.id} className="border-b border-border p-3 last:border-b-0">
               <SessionSummary session={session} />
-              <SessionActions session={session} onReschedule={then(onReschedule)} onCancel={then(onCancel)} className="mt-4" />
+              <SessionActions session={session} onReschedule={then(onReschedule)} onCancel={then(onCancel)} className="mt-3" />
             </div>
           ))}
         </Popover>

@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ShieldCheckIcon } from '@phosphor-icons/react'
+import { ArrowRightIcon } from '@phosphor-icons/react'
 import SessionActions, { type SessionHandlers } from './SessionActions'
 import RaisedButton from '../../RaisedButton'
 import ThemedIllustration from '../../ThemedIllustration'
@@ -25,23 +25,19 @@ export default function NextSession({ session, ...handlers }: SessionHandlers & 
     )
 
   return (
-    <div className="p-5 md:p-6">
+    <div className="p-4">
       <h2 className="text-small text-muted-foreground">Your next session</h2>
-      <p className="mt-1 text-[24px] leading-tight">
+      <p className="text-[20px] leading-tight">
         {relativeDay(session.startsAt)}, {time(session.startsAt)} <span className="text-small text-muted-foreground">{TIME_ZONE_LABEL}</span>
       </p>
-      <div className="mt-4 flex items-center gap-3">
-        <img src={session.photo} alt="" className="size-12 rounded-full object-cover object-top" />
+      <div className="mt-3 flex items-center gap-3">
+        <img src={session.photo} alt="" className="size-10 rounded-full object-cover object-top" />
         <div>
-          <p className="text-[17px] font-medium">{session.practitionerName}</p>
+          <p className="text-[15px] font-medium">{session.practitionerName}</p>
           <p className="text-small text-muted-foreground">{session.serviceName}</p>
         </div>
       </div>
-      <SessionActions session={session} {...handlers} className="mt-5" />
-      <p className="mt-4 flex gap-2 border-t border-border pt-4 text-small text-muted-foreground">
-        <ShieldCheckIcon size={18} className="mt-0.5 shrink-0 text-positive" aria-hidden />
-        Your camera and mic are only used during the session. Nothing is recorded.
-      </p>
+      <SessionActions session={session} {...handlers} className="mt-3" />
     </div>
   )
 }

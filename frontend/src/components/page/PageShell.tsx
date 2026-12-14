@@ -3,7 +3,7 @@ import Footer from '../Footer'
 import Header from '../Header'
 
 /** Header, page body and footer: the frame of every page other than home. */
-export default function PageShell({ children }: { children: ReactNode }) {
+export default function PageShell({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   return (
     <div className="min-h-screen bg-background">
       <div className="px-5 pt-5 md:px-10 md:pt-6">
@@ -12,7 +12,7 @@ export default function PageShell({ children }: { children: ReactNode }) {
         </div>
       </div>
       <main>{children}</main>
-      <Footer />
+      {footer && <Footer />}
     </div>
   )
 }

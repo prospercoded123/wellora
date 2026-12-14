@@ -1,18 +1,10 @@
 import { toneOf } from './status'
 import type { Session } from '@/lib/booking'
-import { minutesBetween, shortDay, time, TIME_ZONE_LABEL } from '@/lib/dates'
-import { naira } from '@/lib/format'
+import { time, TIME_ZONE_LABEL } from '@/lib/dates'
 
-/** Everything about one session, for the day popover. */
+/** Who and when, for the day popover. */
 export default function SessionSummary({ session }: { session: Session }) {
   const tone = toneOf(session.status)
-  const rows = [
-    ['Date', shortDay(session.startsAt)],
-    ['Time', `${time(session.startsAt)} - ${time(session.endsAt)} ${TIME_ZONE_LABEL}`],
-    ['Length', `${minutesBetween(session.startsAt, session.endsAt)} minutes, video`],
-    ['Fee', naira(session.feeKobo / 100)],
-  ]
-
   return (
     <div>
       <div className="flex items-center gap-3">
@@ -26,14 +18,9 @@ export default function SessionSummary({ session }: { session: Session }) {
           {tone.label}
         </span>
       </div>
-      <dl className="mt-3 grid grid-cols-[64px_1fr] gap-y-1 text-small">
-        {rows.map(([term, value]) => (
-          <div key={term} className="contents">
-            <dt className="text-muted-foreground">{term}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <p className="mt-2 text-small">
+        {time(session.startsAt)} - {time(session.endsAt)} {TIME_ZONE_LABEL}
+      </p>
     </div>
   )
 }

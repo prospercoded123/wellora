@@ -37,7 +37,7 @@ export default function NotFoundPage() {
   const goBack = () => (window.history.length > 1 ? window.history.back() : window.location.assign(homeHref))
 
   return (
-    <PageShell>
+    <PageShell footer={false}>
       <section className="overflow-x-clip px-5 py-16 text-center md:py-24">
         <div role="img" aria-label="404" className="mx-auto flex max-w-[560px] items-center gap-1 md:gap-3">
           <Four className="meet-left min-w-0 flex-[204]" />
