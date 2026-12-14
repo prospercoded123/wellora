@@ -1,42 +1,22 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { MagnifyingGlassIcon, StarFourIcon } from '@phosphor-icons/react'
+import { MagnifyingGlassIcon } from '@phosphor-icons/react'
 import AskDialog from './AskDialog'
 import SearchDialog from './SearchDialog'
+import Sidebar from './Sidebar'
 import TabBar from './TabBar'
 import { AccountMenu, Notifications } from './TopMenus'
 import CrisisButton from '../CrisisButton'
 import Logo from '../Logo'
-import { ASSISTANT, SECTIONS_NAV, TOOLS_NAV, type AppLink } from '@/data/appNav'
+import { SECTIONS_NAV } from '@/data/appNav'
 import { dayKey, longDay } from '@/lib/dates'
-import { currentPath, ROUTES } from '@/lib/routes'
+import { isCurrentSection } from '@/lib/routes'
+import { useSidebarPin } from '@/lib/useSidebarPin'
 
 const DIALOGS = { search: 'search', ask: 'ask' } as const
 type OpenDialog = (typeof DIALOGS)[keyof typeof DIALOGS] | null
 
-const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent)
-
-const isCurrent = (href: string) => {
-  const path = currentPath()
-  return href === ROUTES.app ? path === href : path === href || path.startsWith(`${href}/`)
-}
-
-const row = 'flex h-11 w-full items-center gap-3 rounded-input px-3 text-[15px] transition-colors'
-const rowState = (on: boolean) => (on ? 'bg-foreground/[0.08] font-medium text-foreground' : 'text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground')
-
-function NavRow({ link: { label, href, icon: LinkIcon } }: { link: AppLink }) {
-  const on = isCurrent(href)
-  return (
-    <li>
-      <a href={href} aria-current={on ? 'page' : undefined} className={`${row} ${rowState(on)}`}>
-        <LinkIcon size={20} weight="light" aria-hidden />
-        {label}
-      </a>
-    </li>
-  )
-}
-
 /*
- * The signed-in frame. Desktop: a floating sidebar (search, the four sections, tools) and a top line with
+ * The signed-in frame. Desktop: the sidebar (Sidebar.tsx, open or collapsed to icons) and a top line with
  * the date, notifications and account. Phones: a top bar and bottom tabs. Crisis help is one tap on both.
  * Ctrl K or Cmd K opens search from anywhere.
  */
@@ -47,6 +27,7 @@ function NavRow({ link: { label, href, icon: LinkIcon } }: { link: AppLink }) {
 export default function AppShell({ children, immersive = false, fill = false }: { children: ReactNode; immersive?: boolean; fill?: boolean }) {
   const [dialog, setDialog] = useState<OpenDialog>(null)
   const close = () => setDialog(null)
+  const { pinned, toggle } = useSidebarPin()
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -60,39 +41,8 @@ export default function AppShell({ children, immersive = false, fill = false }: 
   }, [])
 
   return (
-    <div className={`min-h-dvh bg-background lg:pl-[264px] ${fill ? 'lg:flex lg:h-dvh lg:flex-col' : ''}`}>
-      <aside className="fixed inset-y-3 left-3 hidden w-[240px] flex-col overflow-y-auto rounded-card bg-card p-4 ring-1 ring-foreground/10 lg:flex">
-        <Logo />
-        <button type="button" onClick={() => setDialog(DIALOGS.search)} className="mt-6 flex h-10 items-center gap-2 rounded-input border border-border bg-background/50 px-3 text-small text-muted-foreground hover:border-foreground/30">
-          <MagnifyingGlassIcon size={16} aria-hidden />
-          <span className="flex-1 text-left">Search</span>
-          <kbd className="rounded-[6px] bg-foreground/[0.08] px-1.5 font-sans text-caption">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-        </button>
-
-        <nav aria-label="Main" className="mt-5">
-          <ul className="flex flex-col gap-1">
-            {SECTIONS_NAV.map(link => (
-              <NavRow key={link.href} link={link} />
-            ))}
-          </ul>
-          <p className="mt-6 px-3 text-caption font-medium uppercase tracking-[0.12em] text-subtle">Tools</p>
-          <ul className="mt-2 flex flex-col gap-1">
-            <li>
-              <button type="button" onClick={() => setDialog(DIALOGS.ask)} className={`${row} ${rowState(false)}`}>
-                <StarFourIcon size={20} weight="light" aria-hidden />
-                Ask {ASSISTANT}
-              </button>
-            </li>
-            {TOOLS_NAV.map(link => (
-              <NavRow key={link.href} link={link} />
-            ))}
-          </ul>
-        </nav>
-
-        <div className="mt-auto pt-3">
-          <CrisisButton className="w-full justify-center" />
-        </div>
-      </aside>
+    <div className={`min-h-dvh bg-background transition-[padding] duration-200 ${pinned ? 'lg:pl-[264px]' : 'lg:pl-[96px]'} ${fill ? 'lg:flex lg:h-dvh lg:flex-col' : ''}`}>
+      <Sidebar pinned={pinned} onTogglePin={toggle} onSearch={() => setDialog(DIALOGS.search)} onAsk={() => setDialog(DIALOGS.ask)} />
 
       <header className={`${immersive ? 'hidden' : 'flex'} sticky top-0 z-20 items-center gap-1 border-b border-border bg-background px-4 py-2 lg:static lg:flex lg:justify-end lg:gap-2 lg:border-0 ${fill ? 'lg:px-3 lg:py-1' : 'lg:px-6 lg:pt-3'}`}>
         <span className="mr-auto lg:hidden">
@@ -111,7 +61,7 @@ export default function AppShell({ children, immersive = false, fill = false }: 
         <div className={fill ? 'lg:h-full' : 'mx-auto max-w-[1100px]'}>{children}</div>
       </main>
 
-      <TabBar items={SECTIONS_NAV} current={SECTIONS_NAV.findIndex(link => isCurrent(link.href))} className={`${immersive ? 'hidden' : ''} z-20 lg:hidden`} />
+      <TabBar items={SECTIONS_NAV} current={SECTIONS_NAV.findIndex(link => isCurrentSection(link.href))} className={`${immersive ? 'hidden' : ''} z-20 lg:hidden`} />
 
       {dialog === DIALOGS.search && <SearchDialog onClose={close} />}
       {dialog === DIALOGS.ask && <AskDialog onClose={close} />}

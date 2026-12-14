@@ -26,6 +26,8 @@ Search: Search pages and settings. Nothing matches "{query}".
 
 Sections not built yet: Nothing here yet.
 
+Sidebar toggle: Collapse the sidebar automatically / Keep the sidebar open.
+
 ## Notes (not shown)
 
 - Owner: keep Home compact. No disclaimers, hints or fees here; they have their own pages.

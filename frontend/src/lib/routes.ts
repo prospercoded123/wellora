@@ -34,3 +34,9 @@ export const homeHref = (href: string) =>
 
 /** True inside the signed-in dashboard. */
 export const isAppPath = (path: string) => path === ROUTES.app || path.startsWith(`${ROUTES.app}/`)
+
+/** Whether a dashboard link is the section you're in (Home only on its own path). */
+export const isCurrentSection = (href: string) => {
+  const path = currentPath()
+  return href === ROUTES.app ? path === href : path === href || path.startsWith(`${href}/`)
+}
