@@ -1,6 +1,6 @@
 # App pages: client, practitioner, admin
 
-One place to see every signed-in screen, its words, its requirements and what the backend offers today. None of these screens is built yet. Suggested paths are proposals.
+One place to see every signed-in screen, its words, its requirements and what the backend offers today. Only the client sign up, log in and reset screens are built (UI only, not connected). Suggested paths are proposals.
 
 "API" lists route decorators found in `backend/src/**/*.controller.ts` on 2026-12-14, all under `/v1`. Their behaviour wasn't checked. "None" means no controller route exists.
 

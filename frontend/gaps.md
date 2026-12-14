@@ -26,6 +26,8 @@ Not checked in light:
 - [ ] How we rank leaves out the weights until the formula is final.
 - [ ] Sample practitioners are made up but shown as verified. Replace.
 - [ ] Social links are placeholders.
+- [ ] Auth screens are not connected: wire Firebase in `src/lib/auth.ts`, enable Google and Apple there (Apple needs a developer account).
+- [ ] "10+ practitioners" and its faces on the auth pages are placeholders.
 
 ## Home page
 

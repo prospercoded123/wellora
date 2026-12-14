@@ -62,7 +62,24 @@ Success: Your password is changed. We've logged you out everywhere else, so log 
 
 Link expired: That link has expired or was already used. Ask for a new one.
 
+### Added with the built screens (2026-12-14, needs approval)
+
+Sign up and log in: Continue with Google, Continue with Apple, or.
+
+Sign up, second step: Signing up as {email}. Change. Field: Your name. Button: Create account.
+
+Log in, under the form: New to Wellora? Create an account
+
+Reset, new password: Field: New password. Button: Save password. Title after success: Password changed. Link: Back to log in
+
+Side panel: Talk to someone qualified. Privately. / Sessions are never recorded. Practitioners don't see your email or phone number. You choose what to share. / 10+ practitioners across all your needs
+
+Until accounts are wired: Accounts aren't open yet. Please check back soon.
+
 ## Notes (not shown)
+
+- "10+" and the three faces are placeholders (owner, 2026-12-14). Make them real before launch.
+- Google and Apple sign-in come from the owner's reference; PRD FR-1 lists email and password only.
 
 - Job: Get a client in safely with each consent as its own choice.
 - Line budget: headings 1 line, subtitles 2

@@ -6,8 +6,8 @@ import { useTokenColours } from '@/lib/useTokenColours'
 
 /*
  * The left side of the auth pages (desktop): logo, a short promise and the practitioner strip,
- * over a faint Scanner sweep in brand blue, sky and aqua. It stays in the background: low
- * opacity, slow, no pointer or click effects; still under reduced motion (Scanner).
+ * over Scanner sweeps in brand blue, sky and aqua. Several scans run at once; the lines bend
+ * round the pointer and a click sends a ring through them. Still under reduced motion (Scanner).
  */
 export default function AuthPanel() {
   const { theme } = useTheme()
@@ -22,16 +22,21 @@ export default function AuthPanel() {
             color1={colours[0]}
             color2={colours[1]}
             color3={light ? colours[0] : colours[2]}
-            speed={0.25}
-            sweepSpeed={0.12}
-            opacity={light ? 0.28 : 0.4}
+            speed={0.5}
+            sweepSpeed={0.22}
+            // Scans sit close with long tails, so several are on screen at once.
+            sweepWidth={0.6}
+            trail={0.75}
+            bandDensity={13}
+            lineWidth={1.5}
+            glow={0.9}
+            brightness={1.25}
+            opacity={light ? 0.55 : 0.8}
             lightMode={light}
             scanline={false}
             grain={false}
             colorSpread={0.3}
-            vignette={0.6}
-            mouseInteraction={false}
-            clickEffect="none"
+            vignette={0.35}
           />
         </div>
       )}
