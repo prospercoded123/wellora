@@ -17,6 +17,14 @@ export interface CreateRoomOptions {
   practitionerUserId: string;
 }
 
+export interface RecordAttendanceOptions {
+  roomId: string;
+  providerEventId: string;
+  participantRole: 'client' | 'practitioner';
+  eventType: 'joined' | 'left';
+  occurredAt: Date;
+}
+
 export interface VideoProvider {
   /**
    * Create a video room for a session
@@ -36,10 +44,17 @@ export interface VideoProvider {
   /**
    * Check if a room exists and is accessible
    */
-  checkRoomStatus(roomName: string): Promise<{ exists: boolean; status: string }>;
+  checkRoomStatus(
+    roomName: string,
+  ): Promise<{ exists: boolean; status: string }>;
 
   /**
    * Get room expiration time
    */
   getRoomExpiry(roomName: string): Promise<Date | null>;
+
+  /**
+   * Record attendance event (joined/left) for a session
+   */
+  recordAttendance(options: RecordAttendanceOptions): Promise<void>;
 }

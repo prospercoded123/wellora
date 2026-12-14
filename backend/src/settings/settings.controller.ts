@@ -37,10 +37,7 @@ export class SettingsController {
   @Roles('admin')
   @UseGuards(RolesGuard)
   async getPlatformFee() {
-    const [config] = await this.db
-      .select()
-      .from(platformFeeConfig)
-      .limit(1);
+    const [config] = await this.db.select().from(platformFeeConfig).limit(1);
 
     if (!config) {
       // Return default if no config exists

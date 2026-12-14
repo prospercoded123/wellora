@@ -25,7 +25,9 @@ import { CancelSessionDto } from './dto/cancel-session.dto';
 import { JoinSessionDto } from './dto/join-session.dto';
 import type { BookingStatus } from '../bookings/booking.schema';
 import { DailyService } from '../video/daily.service';
-import { videoRoom } from './session.schema';
+import { videoRoom, attendanceEvent, sessionOutcome } from './session.schema';
+import type { RecordAttendanceDto } from './dto/record-attendance.dto';
+import type { RecordOutcomeDto } from './dto/record-outcome.dto';
 
 export type NotificationType =
   | 'account_update'
@@ -382,11 +384,13 @@ export class SessionsService {
     // Check if there's a payment to refund
     const payment = await this.paymentsService.getPaymentByBookingId(bookingId);
 
-    let refundInfo: {
-      refundRequestID: string;
-      refundablePercentage: number;
-      amountKobo: number;
-    } | undefined;
+    let refundInfo:
+      | {
+          refundRequestID: string;
+          refundablePercentage: number;
+          amountKobo: number;
+        }
+      | undefined;
 
     // Process refund if payment exists and was successful
     // Only refund if payment has actually been completed
@@ -594,19 +598,9 @@ export class SessionsService {
 
     // Verify user authorization based on role
     let userAuthorized = false;
-    let clientId: string | null = null;
-    let practitionerUserId: string | null = null;
 
     if (dto.role === 'client') {
       userAuthorized = bookingRecord.clientId === userId;
-      clientId = userId;
-      // Get practitioner user ID for token generation
-      const [practitionerProfileRecord] = await this.db
-        .select()
-        .from(practitionerProfile)
-        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
-        .limit(1);
-      practitionerUserId = practitionerProfileRecord?.userId ?? null;
     } else {
       // practitioner role - verify user is the practitioner for this booking
       const [practitionerProfileRecord] = await this.db
@@ -615,8 +609,6 @@ export class SessionsService {
         .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
         .limit(1);
       userAuthorized = practitionerProfileRecord?.userId === userId;
-      practitionerUserId = userId;
-      clientId = bookingRecord.clientId;
     }
 
     // Pre-join connectivity checks
@@ -772,6 +764,344 @@ export class SessionsService {
       roomUrl: videoRoomRecord
         ? `https://wellora.daily.co/${videoRoomRecord.providerRoomName}`
         : undefined,
+    };
+  }
+
+  // ========================================
+  // M5-T3: Attendance and outcomes
+  // ========================================
+
+  async recordAttendance(
+    userId: string,
+    bookingId: string,
+    dto: RecordAttendanceDto,
+    role: 'client' | 'practitioner',
+  ): Promise<{
+    success: boolean;
+    attendance: {
+      id: string;
+      eventType: 'joined' | 'left';
+      occurredAt: Date;
+    };
+  }> {
+    // Verify booking exists and is confirmed
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (bookingRecord.status !== 'confirmed') {
+      throw new ConflictException({
+        error: {
+          code: 'SESSION_NOT_CONFIRMED',
+          message: 'Cannot record attendance for non-confirmed session',
+        },
+      });
+    }
+
+    // Verify user authorization based on role
+    if (role === 'client') {
+      if (bookingRecord.clientId !== userId) {
+        throw new UnauthorizedException('User not authorized for this session');
+      }
+    } else {
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+
+      if (practitionerProfileRecord?.userId !== userId) {
+        throw new UnauthorizedException('User not authorized for this session');
+      }
+    }
+
+    // Get video room record
+    const [videoRoomRecord] = await this.db
+      .select()
+      .from(videoRoom)
+      .where(eq(videoRoom.bookingId, bookingId))
+      .limit(1);
+
+    if (!videoRoomRecord) {
+      throw new NotFoundException('Video room not found for this session');
+    }
+
+    // Record attendance event
+    const occurredAt = dto.occurredAt ?? new Date();
+
+    const [savedEvent] = await this.db
+      .insert(attendanceEvent)
+      .values({
+        id: randomUUID(),
+        roomId: videoRoomRecord.id,
+        providerEventId: dto.providerEventId,
+        participantRole: role,
+        eventType: dto.eventType,
+        occurredAt,
+      })
+      .returning();
+
+    return {
+      success: true,
+      attendance: {
+        id: savedEvent.id,
+        eventType: savedEvent.eventType,
+        occurredAt: savedEvent.occurredAt,
+      },
+    };
+  }
+
+  async getSessionAttendance(
+    userId: string,
+    bookingId: string,
+    role: 'client' | 'practitioner',
+  ): Promise<{
+    joinedAt?: Date;
+    leftAt?: Date;
+    durationMinutes?: number;
+    clientJoined: boolean;
+    practitionerJoined: boolean;
+    clientLeft: boolean;
+    practitionerLeft: boolean;
+  }> {
+    // Verify booking exists
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    // Verify user authorization
+    if (role === 'client') {
+      if (bookingRecord.clientId !== userId) {
+        throw new UnauthorizedException('User not authorized for this session');
+      }
+    } else {
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+
+      if (practitionerProfileRecord?.userId !== userId) {
+        throw new UnauthorizedException('User not authorized for this session');
+      }
+    }
+
+    // Get video room record
+    const [videoRoomRecord] = await this.db
+      .select()
+      .from(videoRoom)
+      .where(eq(videoRoom.bookingId, bookingId))
+      .limit(1);
+
+    if (!videoRoomRecord) {
+      throw new NotFoundException('Video room not found for this session');
+    }
+
+    // Get all attendance events for this room
+    const events = await this.db
+      .select()
+      .from(attendanceEvent)
+      .where(eq(attendanceEvent.roomId, videoRoomRecord.id))
+      .orderBy(attendanceEvent.occurredAt);
+
+    // Find client and practitioner events
+    const clientJoined = events.find(
+      (e) => e.participantRole === 'client' && e.eventType === 'joined',
+    );
+    const clientLeft = events.find(
+      (e) => e.participantRole === 'client' && e.eventType === 'left',
+    );
+    const practitionerJoined = events.find(
+      (e) => e.participantRole === 'practitioner' && e.eventType === 'joined',
+    );
+    const practitionerLeft = events.find(
+      (e) => e.participantRole === 'practitioner' && e.eventType === 'left',
+    );
+
+    // Calculate duration (time between first join and last leave, or session end)
+    let durationMinutes: number | undefined;
+    const firstJoin =
+      clientJoined?.occurredAt ?? practitionerJoined?.occurredAt;
+    const lastEvent =
+      clientLeft?.occurredAt ??
+      practitionerLeft?.occurredAt ??
+      bookingRecord.endsAt;
+
+    if (firstJoin && lastEvent) {
+      durationMinutes = Math.round(
+        (lastEvent.getTime() - firstJoin.getTime()) / 60000,
+      );
+    }
+
+    return {
+      ...(clientJoined ? { joinedAt: clientJoined.occurredAt } : {}),
+      ...(clientLeft ? { leftAt: clientLeft.occurredAt } : {}),
+      ...(practitionerJoined
+        ? { joinedAt: practitionerJoined.occurredAt }
+        : {}),
+      ...(practitionerLeft ? { leftAt: practitionerLeft.occurredAt } : {}),
+      durationMinutes: durationMinutes,
+      clientJoined: !!clientJoined,
+      practitionerJoined: !!practitionerJoined,
+      clientLeft: !!clientLeft,
+      practitionerLeft: !!practitionerLeft,
+    };
+  }
+
+  async recordOutcome(
+    practitionerId: string,
+    bookingId: string,
+    dto: RecordOutcomeDto,
+    adminUserId?: string,
+  ): Promise<{
+    bookingId: string;
+    outcome: string;
+    decidedAt: Date;
+  }> {
+    // Verify practitioner exists and is approved
+    const [practitioner] = await this.db
+      .select()
+      .from(practitionerProfile)
+      .where(eq(practitionerProfile.id, practitionerId))
+      .limit(1);
+
+    if (!practitioner || practitioner.status !== 'approved') {
+      throw new UnauthorizedException('Practitioner not found or not approved');
+    }
+
+    // Verify booking exists and belongs to this practitioner
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    if (bookingRecord.practitionerId !== practitionerId) {
+      throw new UnauthorizedException(
+        'Practitioner not authorized for this booking',
+      );
+    }
+
+    // Record the session outcome
+    const [savedOutcome] = await this.db
+      .insert(sessionOutcome)
+      .values({
+        bookingId,
+        outcome: dto.outcome,
+        decidedBy: adminUserId ? 'admin' : 'system',
+        reviewedBy: adminUserId,
+        reasonCode: dto.reasonCode,
+        practitionerNotes: dto.notes,
+      })
+      .returning();
+
+    // Update booking status based on outcome
+    const newBookingStatus =
+      dto.outcome === 'completed'
+        ? 'completed'
+        : dto.outcome === 'client_no_show'
+          ? 'no_show'
+          : dto.outcome === 'practitioner_no_show'
+            ? 'no_show'
+            : dto.outcome === 'technical_failure'
+              ? 'technical_failure'
+              : 'needs_review';
+
+    await this.db
+      .update(booking)
+      .set({
+        status: newBookingStatus,
+        updatedAt: new Date(),
+      })
+      .where(eq(booking.id, bookingId));
+
+    // Queue notification to client
+    const clientId = bookingRecord.clientId ?? '';
+    if (clientId) {
+      await this.notificationsService.send({
+        userId: clientId,
+        type: 'booking_update',
+        resourceType: 'booking',
+        resourceId: bookingId,
+      });
+    }
+
+    return {
+      bookingId: savedOutcome.bookingId,
+      outcome: savedOutcome.outcome,
+      decidedAt: savedOutcome.decidedAt,
+    };
+  }
+
+  async getSessionOutcome(
+    userId: string,
+    bookingId: string,
+    role: 'client' | 'practitioner',
+  ): Promise<{
+    outcome?: string;
+    decidedAt?: Date;
+    reasonCode?: string;
+    practitionerNotes?: string;
+  }> {
+    // Verify booking exists
+    const [bookingRecord] = await this.db
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .limit(1);
+
+    if (!bookingRecord) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    // Verify user authorization
+    if (role === 'client') {
+      if (bookingRecord.clientId !== userId) {
+        throw new UnauthorizedException('User not authorized for this booking');
+      }
+    } else {
+      const [practitionerProfileRecord] = await this.db
+        .select()
+        .from(practitionerProfile)
+        .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+        .limit(1);
+
+      if (practitionerProfileRecord?.userId !== userId) {
+        throw new UnauthorizedException('User not authorized for this booking');
+      }
+    }
+
+    const [outcomeRecord] = await this.db
+      .select()
+      .from(sessionOutcome)
+      .where(eq(sessionOutcome.bookingId, bookingId))
+      .limit(1);
+
+    if (!outcomeRecord) {
+      return {};
+    }
+
+    return {
+      outcome: outcomeRecord.outcome,
+      decidedAt: outcomeRecord.decidedAt,
+      reasonCode: outcomeRecord.reasonCode ?? undefined,
+      practitionerNotes: outcomeRecord.practitionerNotes ?? undefined,
     };
   }
 }

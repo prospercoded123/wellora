@@ -17,8 +17,7 @@ export const platformFeeSetting = pgTable(
   'platform_fee_setting',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    effectivePercentage: smallint('effective_percentage')
-      .notNull(),
+    effectivePercentage: smallint('effective_percentage').notNull(),
     status: text('status')
       .$type<PlatformFeeStatus>()
       .notNull()
@@ -58,8 +57,7 @@ export const platformFeeConfig = pgTable(
   'platform_fee_config',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    feePercentage: smallint('fee_percentage')
-      .notNull(),
+    feePercentage: smallint('fee_percentage').notNull(),
     lastUpdatedAt: timestamp('last_updated_at', { withTimezone: true })
       .notNull()
       .defaultNow(),

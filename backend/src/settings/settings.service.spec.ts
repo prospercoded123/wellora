@@ -78,7 +78,8 @@ describe('SettingsService', () => {
       const resultZero = await service.validateServiceFeeAgainstPlatform(0);
       expect(resultZero.valid).toBe(false);
 
-      const resultNegative = await service.validateServiceFeeAgainstPlatform(-100);
+      const resultNegative =
+        await service.validateServiceFeeAgainstPlatform(-100);
       expect(resultNegative.valid).toBe(false);
     });
 

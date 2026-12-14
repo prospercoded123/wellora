@@ -1,8 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
@@ -25,10 +21,7 @@ export class SettingsService {
    * Returns default if no config exists
    */
   async getCurrentPlatformFeeBps(): Promise<number> {
-    const [config] = await this.db
-      .select()
-      .from(platformFeeConfig)
-      .limit(1);
+    const [config] = await this.db.select().from(platformFeeConfig).limit(1);
 
     if (!config) {
       return this.DEFAULT_PLATFORM_FEE_BPS;
@@ -56,7 +49,9 @@ export class SettingsService {
   ): Promise<{ feeBps: number }> {
     // Validate fee percentage
     if (newFeeBps < 0 || newFeeBps > 10000) {
-      throw new UnauthorizedException('Platform fee must be between 0% and 100%');
+      throw new UnauthorizedException(
+        'Platform fee must be between 0% and 100%',
+      );
     }
 
     await this.db.transaction(async (tx) => {
@@ -99,7 +94,7 @@ export class SettingsService {
         await tx
           .update(platformFeeConfig)
           .set({
-            feePercentage: newFeeBps as any,
+            feePercentage: newFeeBps,
             lastUpdatedAt: new Date(),
             lastUpdatedBy: updatedByUserId,
           })
@@ -141,9 +136,7 @@ export class SettingsService {
    * @param grossAmountKobo - The full amount paid by client
    * @returns { practitionerShareKobo, platformFeeKobo, totalKobo }
    */
-  async calculateAmountsWithPlatformFee(
-    grossAmountKobo: number,
-  ): Promise<{
+  async calculateAmountsWithPlatformFee(grossAmountKobo: number): Promise<{
     grossAmountKobo: number;
     platformFeeKobo: number;
     practitionerShareKobo: number;

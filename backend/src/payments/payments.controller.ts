@@ -98,7 +98,8 @@ export class PaymentsController {
         }
 
         // Find payment by booking ID
-        const payment = await this.paymentsService.getPaymentByBookingId(bookingId);
+        const payment =
+          await this.paymentsService.getPaymentByBookingId(bookingId);
         if (!payment) {
           return { status: 'ignored', reason: 'payment_not_found' };
         }
@@ -118,7 +119,8 @@ export class PaymentsController {
           return { status: 'ignored', reason: 'no_booking_id' };
         }
 
-        const payment = await this.paymentsService.getPaymentByBookingId(bookingId);
+        const payment =
+          await this.paymentsService.getPaymentByBookingId(bookingId);
         if (!payment) {
           return { status: 'ignored', reason: 'payment_not_found' };
         }
@@ -126,7 +128,7 @@ export class PaymentsController {
         await this.paymentsService.failPayment(
           payment.id,
           data.provider_ref,
-          data.gateway_response as string,
+          data.gateway_response,
         );
 
         return { status: 'processed' };

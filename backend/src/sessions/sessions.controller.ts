@@ -15,6 +15,8 @@ import { SessionsService } from './sessions.service';
 import { CreateSessionDto } from './dto/create-session.dto';
 import { CancelSessionDto } from './dto/cancel-session.dto';
 import { JoinSessionDto } from './dto/join-session.dto';
+import { RecordAttendanceDto } from './dto/record-attendance.dto';
+import { RecordOutcomeDto } from './dto/record-outcome.dto';
 import type { BookingStatus } from '../bookings/booking.schema';
 
 @Controller({
@@ -126,5 +128,94 @@ export class SessionsController {
     @Param('id') id: string,
   ) {
     return this.sessionsService.getPrejoinCheck(user.id, id, 'practitioner');
+  }
+
+  // ========================================
+  // M5-T3: Attendance and outcomes
+  // ========================================
+
+  @Post('clients/me/sessions/:id/attendance')
+  @Roles('client')
+  async recordClientAttendance(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: RecordAttendanceDto,
+  ) {
+    return this.sessionsService.recordAttendance(user.id, id, dto, 'client');
+  }
+
+  @Post('practitioners/me/sessions/:id/attendance')
+  @Roles('practitioner')
+  async recordPractitionerAttendance(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: RecordAttendanceDto,
+  ) {
+    return this.sessionsService.recordAttendance(
+      user.id,
+      id,
+      dto,
+      'practitioner',
+    );
+  }
+
+  @Get('clients/me/sessions/:id/attendance')
+  @Roles('client')
+  async getSessionAttendanceAsClient(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getSessionAttendance(user.id, id, 'client');
+  }
+
+  @Get('practitioners/me/sessions/:id/attendance')
+  @Roles('practitioner')
+  async getSessionAttendanceAsPractitioner(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getSessionAttendance(
+      user.id,
+      id,
+      'practitioner',
+    );
+  }
+
+  @Post('practitioners/me/sessions/:id/outcome')
+  @Roles('practitioner')
+  async recordSessionOutcome(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: RecordOutcomeDto,
+  ) {
+    return this.sessionsService.recordOutcome(user.id, id, dto);
+  }
+
+  @Post('admin/sessions/:id/outcome')
+  @Roles('admin')
+  async recordSessionOutcomeByAdmin(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+    @Body() dto: RecordOutcomeDto,
+  ) {
+    return this.sessionsService.recordOutcome(user.id, id, dto, user.id);
+  }
+
+  @Get('clients/me/sessions/:id/outcome')
+  @Roles('client')
+  async getSessionOutcomeAsClient(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getSessionOutcome(user.id, id, 'client');
+  }
+
+  @Get('practitioners/me/sessions/:id/outcome')
+  @Roles('practitioner')
+  async getSessionOutcomeAsPractitioner(
+    @CurrentUser() user: { id: string; role: string },
+    @Param('id') id: string,
+  ) {
+    return this.sessionsService.getSessionOutcome(user.id, id, 'practitioner');
   }
 }

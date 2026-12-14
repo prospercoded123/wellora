@@ -68,7 +68,7 @@ describe('PaymentsService', () => {
       const result = service.calculateRefund(
         sessionStart,
         100000, // 100,000 kobo = ₦1,000
-        1500,   // 15% platform fee = 15,000 kobo
+        1500, // 15% platform fee = 15,000 kobo
         1500 + 100, // merchant fee = 1,500 + 100 = 1,600 kobo
       );
 
@@ -82,12 +82,7 @@ describe('PaymentsService', () => {
       const sessionStart = new Date();
       sessionStart.setHours(sessionStart.getHours() + 12);
 
-      const result = service.calculateRefund(
-        sessionStart,
-        100000,
-        1500,
-        1600,
-      );
+      const result = service.calculateRefund(sessionStart, 100000, 1500, 1600);
 
       expect(result.amountKobo).toBe(0);
       expect(result.refundablePercentage).toBe(0);

@@ -34,23 +34,49 @@ This spike was deprioritized per product decision. Daily.co configuration defaul
 - [x] Waiting room implementation (room exists check, session time validation, user authorization)
 - [x] SessionsModule imports VideoModule
 
-## M5-T3: Attendance and outcomes
+## M5-T3: Attendance and outcomes ✅ COMPLETE
 
-- [ ] Attendance tracking (joined, left, duration)
-- [ ] Session outcome recording (completed, no-show, technical issues)
-- [ ] Outcome submission flow
-- [ ] Practitioner notes field
+- [x] Attendance tracking (joined, left, duration)
+- [x] Session outcome recording (completed, no-show, technical issues)
+- [x] Outcome submission flow
+- [x] Practitioner notes field
 
-## M5-T5: Provider outage handling
+### Implementation details:
+- Added `recordAttendance()` method in SessionsService for recording join/leave events
+- Added `getSessionAttendance()` method for retrieving attendance data with duration calculation
+- Added `recordOutcome()` method for practitioners and admins to record session outcomes
+- Added `getSessionOutcome()` method to retrieve outcomes with practitionerNotes
+- Created DTOs: `RecordAttendanceDto` and `RecordOutcomeDto` using Zod validation
+- Added `practitionerNotes` column to `session_outcome` table schema
+- Added 8 new controller endpoints for attendance and outcomes
+- Created migration 0007_vibrant_coral.sql for video_room, attendance_event, session_outcome tables
 
-- [ ] Video provider health checks
-- [ ] Graceful degradation strategy
-- [ ] Automatic retry logic
-- [ ] User notification on provider issues
+### API Endpoints:
+- `POST /v1/clients/me/sessions/:id/attendance` - Record client attendance
+- `POST /v1/practitioners/me/sessions/:id/attendance` - Record practitioner attendance
+- `GET /v1/clients/me/sessions/:id/attendance` - Get session attendance
+- `GET /v1/practitioners/me/sessions/:id/attendance` - Get session attendance
+- `POST /v1/practitioners/me/sessions/:id/outcome` - Record session outcome (practitioner)
+- `POST /v1/admin/sessions/:id/outcome` - Record session outcome (admin)
+- `GET /v1/clients/me/sessions/:id/outcome` - Get session outcome
+- `GET /v1/practitioners/me/sessions/:id/outcome` - Get session outcome
 
-## M5-T6: Custom call screen (could, after pilot)
+## Next Steps
 
-- [ ] Custom video UI components
-- [ ] Screen sharing controls
-- [ ] Recording consent flow
-- [ ] Layout customization options
+### M5-T5: Provider outage handling (next priority)
+- Video provider health checks
+- Graceful degradation strategy
+- Automatic retry logic
+- User notification on provider issues
+
+### M5-T6: Custom call screen (post-pilot features)
+- Custom video UI components
+- Screen sharing controls
+- Recording consent flow
+- Layout customization options
+
+---
+
+## M5 Status
+
+**M5-T2 (Join flow) is complete. M5-T3 (Attendance and outcomes) is now complete.**

@@ -40,7 +40,8 @@ export class DailyService implements VideoProvider {
   }
 
   async createRoom(options: CreateRoomOptions): Promise<VideoRoomCredentials> {
-    const { bookingId, durationMinutes, clientId, practitionerUserId } = options;
+    const { bookingId, durationMinutes, clientId, practitionerUserId } =
+      options;
 
     // Verify booking exists
     const [bookingRecord] = await this.db
@@ -84,7 +85,9 @@ export class DailyService implements VideoProvider {
     // Generate unique room name
     const roomName = `wellora-${randomUUID()}`;
     const roomExpiresAt = new Date(
-      bookingRecord.startsAt.getTime() + durationMinutes * 60 * 1000 + 24 * 60 * 60 * 1000, // 24 hours after session ends
+      bookingRecord.startsAt.getTime() +
+        durationMinutes * 60 * 1000 +
+        24 * 60 * 60 * 1000, // 24 hours after session ends
     );
 
     // Create room via Daily.co API
@@ -108,7 +111,9 @@ export class DailyService implements VideoProvider {
       .returning();
 
     if (!savedRoom) {
-      throw new InternalServerErrorException('Failed to save video room record');
+      throw new InternalServerErrorException(
+        'Failed to save video room record',
+      );
     }
 
     // Generate tokens for both participants
@@ -240,24 +245,26 @@ export class DailyService implements VideoProvider {
 
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      throw new Error(error.message || `Failed to create room: ${response.status}`);
+      throw new Error(
+        error.message || `Failed to create room: ${response.status}`,
+      );
     }
   }
 
-  async recordAttendance(
-    roomId: string,
-    providerEventId: string,
-    participantRole: 'client' | 'practitioner',
-    eventType: 'joined' | 'left',
-    occurredAt: Date,
-  ): Promise<void> {
+  async recordAttendance(options: {
+    roomId: string;
+    providerEventId: string;
+    participantRole: 'client' | 'practitioner';
+    eventType: 'joined' | 'left';
+    occurredAt: Date;
+  }): Promise<void> {
     await this.db.insert(attendanceEvent).values({
       id: randomUUID(),
-      roomId,
-      providerEventId,
-      participantRole,
-      eventType,
-      occurredAt,
+      roomId: options.roomId,
+      providerEventId: options.providerEventId,
+      participantRole: options.participantRole,
+      eventType: options.eventType,
+      occurredAt: options.occurredAt,
     });
   }
 }

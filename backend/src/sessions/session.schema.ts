@@ -99,6 +99,7 @@ export const sessionOutcome = pgTable(
       onDelete: 'set null',
     }),
     reasonCode: text('reason_code'),
+    practitionerNotes: text('practitioner_notes'),
     decidedAt: timestamp('decided_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
