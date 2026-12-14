@@ -14,12 +14,17 @@ export default function MessagesCard() {
               <img src={m.photo} alt="" className="size-9 shrink-0 rounded-full object-cover object-top" />
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className={`truncate text-[15px] ${m.unread ? 'font-medium' : ''}`}>{m.name}</span>
+                  <span className={`truncate text-[15px] ${m.unread > 0 ? 'font-medium' : ''}`}>{m.name}</span>
                   <span className="shrink-0 text-caption text-subtle">{m.when}</span>
                 </span>
                 <span className="block truncate text-small text-muted-foreground">{m.preview}</span>
               </span>
-              {m.unread && <span className="size-2.5 shrink-0 rounded-full bg-sky" role="img" aria-label="Unread" />}
+              {m.unread > 0 && (
+                <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand px-1.5 text-caption font-medium text-brand-foreground">
+                  {m.unread}
+                  <span className="sr-only"> unread</span>
+                </span>
+              )}
             </a>
           </li>
         ))}

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
 import { ArrowRightIcon, IdentificationCardIcon } from '@phosphor-icons/react'
 import ProfileCard from './profile/ProfileCard'
 import RaisedButton from './RaisedButton'
+import RowDashes from './row/RowDashes'
+import { useRowPosition } from './row/useRowPosition'
 import { useTheme } from '@/lib/theme'
 import { samplePractitioners } from '@/data/samplePractitioners'
 import { SECTIONS } from '@/lib/sections'
@@ -10,71 +11,14 @@ import { SECTIONS } from '@/lib/sections'
 
 const DIRECTORY_HREF = '#find'
 
-// Tracks which card sits at the left edge of the row, and whether the row can scroll further.
-function useRowPosition(count: number) {
-  const rowRef = useRef<HTMLUListElement>(null)
-  const [index, setIndex] = useState(0)
-  const [atEnd, setAtEnd] = useState(false)
-  const [stops, setStops] = useState(count)
-
-  useEffect(() => {
-    const row = rowRef.current
-    if (!row) return
-    const update = () => {
-      const card = row.firstElementChild as HTMLElement | null
-      const step = card ? card.offsetWidth + parseFloat(getComputedStyle(row).columnGap) : row.clientWidth
-      const last = Math.round((row.scrollWidth - row.clientWidth) / step)
-      setStops(Math.min(count, last + 1))
-      setIndex(Math.min(last, Math.round(row.scrollLeft / step)))
-      setAtEnd(row.scrollLeft + row.clientWidth >= row.scrollWidth - 4)
-    }
-    update()
-    row.addEventListener('scroll', update, { passive: true })
-    window.addEventListener('resize', update)
-    return () => {
-      row.removeEventListener('scroll', update)
-      window.removeEventListener('resize', update)
-    }
-  }, [count])
-
-  const scrollToCard = (i: number) => {
-    const card = rowRef.current?.children[i] as HTMLElement | undefined
-    card?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'start',
-    })
-  }
-
-  return { rowRef, index, atEnd, stops, scrollToCard }
-}
-
 export default function MeetPractitioners() {
   const { theme } = useTheme()
   const { rowRef, index, atEnd, stops, scrollToCard } = useRowPosition(samplePractitioners.length)
   const arrow = <ArrowRightIcon size={16} weight="bold" aria-hidden />
   const verifiedIcon = <IdentificationCardIcon size={19} className="text-positive" aria-hidden />
 
-  // One dash per scroll stop; the current one is long. Top right on desktop, under the row on phones.
   const dashes = (
-    <div className="flex items-center gap-1">
-      {samplePractitioners.slice(0, stops).map((p, i) => (
-        <button
-          key={p.name}
-          type="button"
-          onClick={() => scrollToCard(i)}
-          aria-label={`Show ${p.name}`}
-          aria-current={i === index}
-          className="group py-3"
-        >
-          <span
-            className={`block h-1 rounded-btn transition-all duration-300 ease-out ${
-              i === index ? 'w-8 bg-foreground' : 'w-4 bg-border group-hover:bg-on-ink-muted'
-            }`}
-          />
-        </button>
-      ))}
-    </div>
+    <RowDashes labels={samplePractitioners.map(p => p.name)} stops={stops} index={index} onPick={scrollToCard} />
   )
 
   return (

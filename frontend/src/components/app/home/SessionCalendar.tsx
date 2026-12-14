@@ -18,7 +18,7 @@ const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const POPOVERS = { details: 'details', menu: 'menu' } as const
 type Open = { kind: (typeof POPOVERS)[keyof typeof POPOVERS]; day: string; anchor: DOMRect }
 
-const arrow = 'grid size-9 place-items-center rounded-btn border border-border hover:border-foreground/40'
+const arrow = 'grid size-8 shrink-0 place-items-center rounded-btn border border-border hover:border-foreground/40'
 
 export default function SessionCalendar({ sessions, onReschedule, onCancel }: SessionHandlers & { sessions: Session[] }) {
   const desktop = useMediaQuery(LARGE_SCREEN)
@@ -49,29 +49,21 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
   }
 
   return (
-    <section aria-labelledby="calendar-title" className="rounded-card bg-card p-4 ring-1 ring-foreground/10">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h2 id="calendar-title" className="text-h3 font-normal">
+    <section aria-labelledby="calendar-title" className="rounded-card bg-card p-3 ring-1 ring-foreground/10 md:p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h2 id="calendar-title" className="whitespace-nowrap text-small font-medium md:text-[17px]">
             Sessions for {monthTitle(cursor)}
           </h2>
         </div>
-        <div className="flex items-center gap-2">
-          {cursor !== today && (
-            <button type="button" onClick={() => setCursor(today)} className="h-9 rounded-btn px-3 text-small font-medium text-link hover:underline">
-              Today
-            </button>
-          )}
-          <button type="button" onClick={() => step(-1)} aria-label={month ? 'Previous month' : 'Previous week'} className={arrow}>
-            <CaretLeftIcon size={16} aria-hidden />
+        {cursor !== today && (
+          <button type="button" onClick={() => setCursor(today)} className="ml-auto text-small font-medium text-link hover:underline">
+            Today
           </button>
-          <button type="button" onClick={() => step(1)} aria-label={month ? 'Next month' : 'Next week'} className={arrow}>
-            <CaretRightIcon size={16} aria-hidden />
-          </button>
-          <button type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Show one week' : 'Show the whole month'} className={`${arrow} lg:hidden`}>
-            {expanded ? <ArrowsInSimpleIcon size={16} aria-hidden /> : <ArrowsOutSimpleIcon size={16} aria-hidden />}
-          </button>
-        </div>
+        )}
+        <button type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Show one week' : 'Show the whole month'} className={`${arrow} lg:hidden`}>
+          {expanded ? <ArrowsInSimpleIcon size={16} aria-hidden /> : <ArrowsOutSimpleIcon size={16} aria-hidden />}
+        </button>
       </div>
 
       <div className="mt-2 grid select-none grid-cols-7 gap-y-0.5 text-center">
@@ -109,14 +101,23 @@ export default function SessionCalendar({ sessions, onReschedule, onCancel }: Se
         })}
       </div>
 
-      <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3 text-caption text-muted-foreground">
-        {Object.values(TONES).map(t => (
-          <li key={t.key} className="flex items-center gap-1.5">
-            <span aria-hidden className={`size-3 rounded-full border-2 ${t.ring}`} />
-            {t.label}
-          </li>
-        ))}
-      </ul>
+      {/* Phones: back and forward at the two ends, the colour key between. Desktop: key left, both arrows right. */}
+      <div className="mt-3 flex items-center gap-2 border-t border-border pt-3">
+        <button type="button" onClick={() => step(-1)} aria-label={month ? 'Previous month' : 'Previous week'} className={arrow}>
+          <CaretLeftIcon size={16} aria-hidden />
+        </button>
+        <ul className="flex min-w-0 flex-1 items-center justify-center gap-x-2 whitespace-nowrap lg:order-first lg:justify-start text-[10px] text-muted-foreground max-[359px]:flex-wrap md:gap-x-4">
+          {Object.values(TONES).map(t => (
+            <li key={t.key} className="flex items-center gap-1">
+              <span aria-hidden className={`size-2 rounded-full border-[1.5px] ${t.ring}`} />
+              {t.label}
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => step(1)} aria-label={month ? 'Next month' : 'Next week'} className={arrow}>
+          <CaretRightIcon size={16} aria-hidden />
+        </button>
+      </div>
 
       {open?.kind === POPOVERS.details && (
         <Popover anchor={open.anchor} onClose={close} label={`Sessions on ${longDay(open.day)}`} width={336}>

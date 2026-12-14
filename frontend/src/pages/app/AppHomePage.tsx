@@ -3,10 +3,10 @@ import { ArrowRightIcon, CheckCircleIcon } from '@phosphor-icons/react'
 import AppShell from '@/components/app/AppShell'
 import MessagesCard from '@/components/app/home/MessagesCard'
 import NextSession from '@/components/app/home/NextSession'
+import PractitionerRow from '@/components/app/home/PractitionerRow'
 import SessionCalendar from '@/components/app/home/SessionCalendar'
 import { CancelDialog, RescheduleDialog } from '@/components/app/home/SessionDialogs'
 import { useSessions } from '@/components/app/home/useSessions'
-import Suggestions from '@/components/start/Suggestions'
 import { CLIENT } from '@/data/sampleDashboard'
 import type { Session } from '@/lib/booking'
 import { greeting } from '@/lib/dates'
@@ -60,7 +60,7 @@ export default function AppHomePage() {
             </a>
           </div>
           <div className="mt-3">
-            <Suggestions grid />
+            <PractitionerRow />
           </div>
         </section>
       )}

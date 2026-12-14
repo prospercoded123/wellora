@@ -37,8 +37,8 @@ export const sampleSessions: Session[] = [
 ]
 
 export const sampleMessages = [
-  { id: 'm1', name: adaeze.name, photo: adaeze.photo, preview: 'See you tomorrow. Find a quiet spot if you can.', when: '1:20 pm', unread: true },
-  { id: 'm2', name: ibrahim.name, photo: ibrahim.photo, preview: 'Thanks for the note. We can talk it through.', when: 'Mon', unread: false },
+  { id: 'm1', name: adaeze.name, photo: adaeze.photo, preview: 'See you tomorrow. Find a quiet spot if you can.', when: '1:20 pm', unread: 2 },
+  { id: 'm2', name: ibrahim.name, photo: ibrahim.photo, preview: 'Thanks for the note. We can talk it through.', when: 'Mon', unread: 0 },
 ]
 
 export const sampleNotifications = [

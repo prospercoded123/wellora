@@ -16,7 +16,7 @@ Calendar: Sessions for {month}. Upcoming, Missed, Completed, Cancelled. Today.
 
 After a change: Your session is cancelled. We've emailed you the details. / Your session is now {date} at {time}.
 
-Below: Practitioners for you. See more. Book now.
+Below: Practitioners for you. See more. Book.
 
 Notifications: Notifications. Mark all read.
 
