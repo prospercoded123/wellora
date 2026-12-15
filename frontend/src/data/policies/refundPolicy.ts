@@ -12,7 +12,7 @@ export const refundPolicy: Policy = {
   title: 'Refund policy',
   updated: '11 December 2026',
   draft: true,
-  summary: `Cancel 24 hours or more before your session and you're refunded in full. Cancel less than 24 hours before and there's no refund. If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking. Refunds go back to the card you paid with. Ask for a refund from your booking and we'll reply within ${REPLY_WORKING_DAYS} working days.`,
+  summary: `Cancel 24 hours or more before your session and you're refunded in full. Cancel less than 24 hours before and there's no refund. If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking. Refunds go back to the card you paid with. Request refund from your booking and we'll reply within ${REPLY_WORKING_DAYS} working days.`,
   glance: {
     title: 'At a glance',
     rows: [
@@ -118,7 +118,7 @@ export const refundPolicy: Policy = {
       blocks: [
         {
           steps: [
-            'Open the session in Your sessions and choose Ask for a refund.',
+            'Open the session in Your sessions and choose Request refund.',
             "Tell us what happened. Please don't include health details or what was said in your session.",
             `A person on our team reads every request. We reply within ${REPLY_WORKING_DAYS} working days with our decision and the reason for it.`,
           ],

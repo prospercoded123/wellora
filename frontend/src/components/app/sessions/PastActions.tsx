@@ -17,12 +17,11 @@ function Action({ icon: ActionIcon, label, onClick }: { icon: Icon; label: strin
 
 const REFUND_LABELS = { [REFUND_STATUS.underReview]: 'Refund under review', [REFUND_STATUS.approved]: 'Refund on its way' }
 
-/** What can still be done with a session that's over: rate, refund, receipt, book again. */
-export default function PastActions({ session, onRate, onRefund, onReceipt, className = '' }: PastHandlers & { session: Session; className?: string }) {
+/** What can still be done with a session that's over: refund, receipt, book again. Rating sits by the status (RateButton). */
+export default function PastActions({ session, onRefund, onReceipt, className = '' }: PastHandlers & { session: Session; className?: string }) {
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      {session.status === BOOKING_STATUS.completed && <Action icon={StarIcon} label={session.rating ? `Rated ${session.rating} of ${MAX_STARS}` : 'Rate'} onClick={() => onRate(session)} />}
-      {canAskRefund(session, REFUND_WINDOW_DAYS) && <Action icon={ArrowCounterClockwiseIcon} label="Ask for a refund" onClick={() => onRefund(session)} />}
+      {canAskRefund(session, REFUND_WINDOW_DAYS) && <Action icon={ArrowCounterClockwiseIcon} label="Request refund" onClick={() => onRefund(session)} />}
       {wasCharged(session) && <Action icon={ReceiptIcon} label="Receipt" onClick={() => onReceipt(session)} />}
       <a href={bookByName(session.practitionerName)} className={smallOutline}>
         {session.status === BOOKING_STATUS.cancelled ? <CalendarDotsIcon size={16} aria-hidden /> : <ArrowUUpLeftIcon size={16} aria-hidden />}
@@ -30,5 +29,16 @@ export default function PastActions({ session, onRate, onRefund, onReceipt, clas
       </a>
       {session.refund && <span className="text-caption font-medium text-muted-foreground">{REFUND_LABELS[session.refund]}</span>}
     </div>
+  )
+}
+
+/** Rate a completed session. Sits under its status, apart from the other actions. */
+export function RateButton({ session, onRate }: { session: Session; onRate: (session: Session) => void }) {
+  if (session.status !== BOOKING_STATUS.completed) return null
+  return (
+    <button type="button" onClick={() => onRate(session)} className={`${smallOutline} whitespace-nowrap`}>
+      <StarIcon size={15} weight={session.rating ? 'fill' : 'regular'} className={session.rating ? 'text-star' : ''} aria-hidden />
+      {session.rating ? `Rated ${session.rating} of ${MAX_STARS}` : 'Rate'}
+    </button>
   )
 }

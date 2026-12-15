@@ -52,7 +52,7 @@ Note: Rescheduling 24 hours or more before your session is free. Less than 24 ho
 
 ### Refund request
 
-Heading: Ask for a refund
+Heading: Request refund
 
 Subtitle: Tell us what happened. A person on our team will read it.
 
@@ -80,7 +80,7 @@ Tabs: Upcoming, Past, Regular, Tests. Button: Book a session. Empty day: Nothing
 
 Needs you: Your session with {name} on {date} was cut short by a technical fault. Refund me, Rebook for free. / How was your session with {name} on {date}? Rate.
 
-Past actions: Rate, Ask for a refund, Receipt, Book again. Refund under review. Refund on its way.
+Past actions: Rate, Request refund, Receipt, Book again. Refund under review. Refund on its way.
 
 Receipt: Amount, Date, Service, Practitioner, Reference. Download.
 

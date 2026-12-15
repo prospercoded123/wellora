@@ -56,7 +56,7 @@ export function RefundDialog({ session, onClose, onSend }: Props & { onSend: () 
   }
 
   return (
-    <Dialog title="Ask for a refund" onClose={onClose}>
+    <Dialog title="Request refund" onClose={onClose}>
       <form onSubmit={submit} className="px-6 pb-6">
         <p className="mt-1 text-small text-muted-foreground">
           {naira(session.feeKobo / 100)} for your session with {session.practitionerName}. A person on our team will read it and reply within {REPLY_WORKING_DAYS} working days.

@@ -1,4 +1,5 @@
 import MessageLink from './MessageLink'
+import { RateButton } from './PastActions'
 import SessionControls, { type AllHandlers } from './SessionControls'
 import SessionSummary from './SessionSummary'
 import { isUpcoming, type Session } from '@/lib/booking'
@@ -14,7 +15,7 @@ export default function DayPanel({ day, sessions, handlers }: { day: string; ses
       {list.length ? (
         list.map(session => (
           <div key={session.id} className="step-swap border-b border-border p-4 last:border-b-0">
-            <SessionSummary session={session} action={isUpcoming(session) && <MessageLink name={session.practitionerName} className="self-start" />} />
+            <SessionSummary session={session} action={isUpcoming(session) && <MessageLink name={session.practitionerName} className="self-start" />} below={<RateButton session={session} onRate={handlers.onRate} />} />
             <SessionControls session={session} handlers={handlers} className="mt-3" />
           </div>
         ))

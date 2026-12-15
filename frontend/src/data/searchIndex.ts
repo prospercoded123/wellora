@@ -17,7 +17,7 @@ export const SEARCH_ITEMS: SearchItem[] = [
   { label: 'Messages', path: [], href: ROUTES.messages, words: 'chat inbox' },
   { label: 'Cancel a session', path: ['Sessions'], href: ROUTES.sessions, words: 'refund' },
   { label: 'Reschedule a session', path: ['Sessions'], href: ROUTES.sessions, words: 'move change time' },
-  { label: 'Ask for a refund', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.past), words: 'money back' },
+  { label: 'Request refund', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.past), words: 'money back' },
   { label: 'Regular sessions', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.regular), words: 'weekly monthly recurring subscription' },
   { label: 'Online tests', path: ['Sessions'], href: sessionsTabHref(SESSION_TABS.tests), words: 'assessment certificate' },
   { label: 'Settings', path: [], href: ROUTES.settings },

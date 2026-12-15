@@ -1,4 +1,5 @@
 import MessageLink from './MessageLink'
+import { RateButton } from './PastActions'
 import SessionControls, { type AllHandlers } from './SessionControls'
 import { toneOf } from './status'
 import EmptyArt from '../EmptyArt'
@@ -30,10 +31,16 @@ export default function SessionList({ sessions, handlers, empty }: { sessions: S
                     <p className="text-[15px] font-medium leading-snug">{session.practitionerName}</p>
                     <p className="text-small text-muted-foreground">{session.serviceName}</p>
                   </div>
-                  <span className="flex h-8 shrink-0 items-center gap-1.5 text-caption font-medium text-muted-foreground">
-                    <span aria-hidden className={`size-2 rounded-full ${tone.dot}`} />
-                    {tone.label}
-                  </span>
+                  <div className="relative shrink-0">
+                    <span className="flex h-8 items-center gap-1.5 text-caption font-medium text-muted-foreground">
+                      <span aria-hidden className={`size-2 rounded-full ${tone.dot}`} />
+                      {tone.label}
+                    </span>
+                    {/* Floats under the status, so it doesn't push the date down */}
+                    <span className="absolute right-0 top-full">
+                      <RateButton session={session} onRate={handlers.onRate} />
+                    </span>
+                  </div>
                   {isUpcoming(session) && <MessageLink name={session.practitionerName} />}
                 </div>
                 <p className="whitespace-nowrap text-small text-muted-foreground">

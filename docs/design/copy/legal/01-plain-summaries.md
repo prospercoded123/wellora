@@ -14,7 +14,7 @@ Wellora connects adults with verified practitioners. Practitioners are independe
 
 ### Refund policy, in short
 
-Cancel 24 hours or more before your session and you're refunded in full. Cancel less than 24 hours before and there's no refund. If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking. Refunds go back to the card you paid with. Ask for a refund from your booking and we'll reply within {working_days} working days.
+Cancel 24 hours or more before your session and you're refunded in full. Cancel less than 24 hours before and there's no refund. If your practitioner doesn't show, or a technical fault ends your session, you get a full refund or a free rebooking. Refunds go back to the card you paid with. Request refund from your booking and we'll reply within {working_days} working days.
 
 ### Practitioner agreement, in short
 
