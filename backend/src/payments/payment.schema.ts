@@ -92,7 +92,8 @@ export const paymentAllocation = pgTable(
       .notNull()
       .references(() => booking.id, { onDelete: 'restrict' }),
     amountKobo: bigint('amount_kobo', { mode: 'number' }).notNull(),
-    commissionKobo: bigint('commission_kobo', { mode: 'number' }).notNull(),
+    platformFeeKobo: bigint('platform_fee_kobo', { mode: 'number' }).notNull(),
+    merchantFeeKobo: bigint('merchant_fee_kobo', { mode: 'number' }).notNull(),
     practitionerShareKobo: bigint('practitioner_share_kobo', {
       mode: 'number',
     }).notNull(),
@@ -103,8 +104,12 @@ export const paymentAllocation = pgTable(
     index('payment_allocation_payment_idx').on(table.paymentId),
     check('payment_allocation_amount_check', sql`${table.amountKobo} > 0`),
     check(
-      'payment_allocation_commission_check',
-      sql`${table.commissionKobo} >= 0`,
+      'payment_allocation_platform_fee_check',
+      sql`${table.platformFeeKobo} >= 0`,
+    ),
+    check(
+      'payment_allocation_merchant_fee_check',
+      sql`${table.merchantFeeKobo} >= 0`,
     ),
     check(
       'payment_allocation_practitioner_share_check',
@@ -112,7 +117,7 @@ export const paymentAllocation = pgTable(
     ),
     check(
       'payment_allocation_reconcile_check',
-      sql`${table.amountKobo} = ${table.commissionKobo} + ${table.practitionerShareKobo}`,
+      sql`${table.amountKobo} = ${table.platformFeeKobo} + ${table.merchantFeeKobo} + ${table.practitionerShareKobo}`,
     ),
   ],
 );

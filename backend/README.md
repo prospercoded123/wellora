@@ -1,6 +1,47 @@
 # Wellora API
 
-The Wellora API is a NestJS service for authentication, Neon PostgreSQL data access, and Firebase-backed user sessions.
+The Wellora API is a NestJS service for authentication, Neon PostgreSQL data access, Firebase authentication, session booking, payments, and platform administration.
+
+## Directory Structure
+
+```text
+src/
+├── auth/                # Firebase authentication and user management
+│   ├── auth.controller.ts    # Auth endpoints (profile, session)
+│   ├── auth.service.ts       # Firebase token verification
+│   ├── roles.guard.ts      # RBAC guard
+│   └── roles.decorator.ts  # @Roles decorator
+│
+├── database/              # Database configuration and schemas
+│   ├── database.schema.ts  # Schema exports aggregator
+│   ├── database.module.ts  # Drizzle ORM provider
+│   └── database.constants.ts # Injection tokens
+│
+├── bookings/              # Session booking logic
+│   ├── bookings.controller.ts
+│   ├── bookings.service.ts
+│   └── booking.schema.ts
+│
+├── payments/              # Payment processing (Paystack integration)
+│   ├── payments.controller.ts
+│   ├── payments.service.ts   # Creates payment intents, handles webhooks
+│   └── payment.schema.ts     # payment, paymentAllocation, refund tables
+│
+├── settings/              # Admin configuration (NEW: M2-T6.2)
+│   ├── settings.controller.ts  # /api/v1/settings/platform-fee endpoints
+│   ├── settings.service.ts     # Platform fee management
+│   └── settings.schema.ts      # platformFeeConfig, platformFeeSetting tables
+│
+├── sessions/              # Video sessions
+│   ├── sessions.controller.ts
+│   ├── sessions.service.ts
+│   └── session.schema.ts
+│
+├── reviews/               # Rating and review system
+├── notifications/         # In-app notifications
+├── catalog/               # Practitioner services and profiles
+├── payouts/               # Payout processing
+└── audit/                 # Audit logging
 
 ## Setup
 
@@ -118,6 +159,17 @@ npm run db:studio
 
 - `GET /v1/auth/notifications` - Lists user's in-app notifications (paginated).
 - `PATCH /v1/auth/notifications/:id/read` - Marks a notification as read.
+
+### Admin Settings (M2-T6.2: Platform Fee)
+
+- `GET /v1/settings/platform-fee` - Get current platform fee percentage (admin only)
+- `PATCH /v1/settings/platform-fee` - Update platform fee percentage (admin only)
+
+**Platform Fee Feature:**
+- Admin-configurable fee percentage (in basis points) deducted from practitioner earnings
+- Default: 15% (1500 bps) if no config exists
+- Stored in `platform_fee_config` (singleton) with audit trail in `platform_fee_setting`
+- Applied during payment creation: `practitionerShare = grossAmount - platformFee - merchantFee`
 
 ## Database Models
 

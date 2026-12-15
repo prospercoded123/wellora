@@ -3,6 +3,8 @@
  * Supports S3-compatible storage (Railway Object Storage, GCS, AWS S3).
  */
 
+export const FILE_STORAGE = Symbol('FileStorage');
+
 export interface PresignedUrlResponse {
   uploadUrl: string;
   headers: Record<string, string>;

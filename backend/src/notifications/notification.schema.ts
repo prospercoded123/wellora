@@ -26,7 +26,8 @@ export type NotificationType =
   | 'new_message'
   | 'licence_expiry'
   | 'test_completion'
-  | 'review_prompt';
+  | 'review_prompt'
+  | 'video_provider_issue';
 
 export type NotificationChannel = 'email' | 'in_app';
 export type NotificationDeliveryStatus =
@@ -52,7 +53,7 @@ export const notificationPreference = pgTable(
   (table) => [
     check(
       'notification_preference_type_check',
-      sql`${table.type} IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt')`,
+      sql`${table.type} IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt', 'video_provider_issue')`,
     ),
     check(
       'notification_preference_channel_check',
@@ -85,7 +86,7 @@ export const notification = pgTable(
   (table) => [
     check(
       'notification_type_check',
-      sql`${table.type} IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt')`,
+      sql`${table.type} IN ('account_update', 'verification_update', 'invitation_sent', 'booking_update', 'booking_reminder', 'payment_update', 'refund_update', 'recurring_payment_failed', 'new_message', 'licence_expiry', 'test_completion', 'review_prompt', 'video_provider_issue')`,
     ),
     uniqueIndex('notification_id_user_id_unique').on(table.id, table.userId),
     index('notification_user_created_at_idx').on(

@@ -10,8 +10,20 @@ import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { randomUUID } from 'node:crypto';
 import { DRIZZLE_DATABASE } from '../database/database.constants';
 import type { databaseSchema } from '../database/database.schema';
-import { payment, paymentAllocation, paymentEvent, refund, refundRequest } from './payment.schema';
+import {
+  payment,
+  paymentAllocation,
+  paymentEvent,
+  refund,
+  refundRequest,
+} from './payment.schema';
 import { booking, bookingEvent } from '../bookings/booking.schema';
+import { SettingsService } from '../settings/settings.service';
+import { DailyService } from '../video/daily.service';
+import {
+  practitionerProfile,
+  practitionerService,
+} from '../catalog/catalog.schema';
 
 export type CreatePaymentResult = {
   paymentId: string;
@@ -22,6 +34,7 @@ export type RefundCalculation = {
   amountKobo: number;
   refundablePercentage: number;
   merchantFeeRefundedKobo: number;
+  platformFeeRefundedKobo: number;
 };
 
 @Injectable()
@@ -29,10 +42,14 @@ export class PaymentsService {
   private readonly paystackPublicKey = process.env.PAYSTACK_PUBLIC_KEY;
   private readonly paystackSecretKey = process.env.PAYSTACK_SECRET_KEY;
   private readonly paystackIntegrationUrl = 'https://api.paystack.co';
+  // Default platform fee: 15% (1500 basis points)
+  private readonly DEFAULT_PLATFORM_FEE_BPS = 1500;
 
   constructor(
     @Inject(DRIZZLE_DATABASE)
     private readonly db: NodePgDatabase<typeof databaseSchema>,
+    private readonly settingsService: SettingsService,
+    private readonly dailyService: DailyService,
   ) {}
 
   async createPaymentIntent(
@@ -44,9 +61,7 @@ export class PaymentsService {
     const [bookingRecord] = await this.db
       .select()
       .from(booking)
-      .where(
-        and(eq(booking.id, bookingId), eq(booking.clientId, clientId)),
-      )
+      .where(and(eq(booking.id, bookingId), eq(booking.clientId, clientId)))
       .limit(1);
 
     if (!bookingRecord) {
@@ -54,8 +69,10 @@ export class PaymentsService {
     }
 
     // Allow payment creation for held or awaiting_payment bookings
-    if (!['held', 'awaiting_payment'].includes(bookingRecord.status as string)) {
-      throw new UnauthorizedException('Booking is not in a valid status for payment');
+    if (!['held', 'awaiting_payment'].includes(bookingRecord.status)) {
+      throw new UnauthorizedException(
+        'Booking is not in a valid status for payment',
+      );
     }
 
     const idempotencyKey = randomUUID();
@@ -82,9 +99,15 @@ export class PaymentsService {
       }
     }
 
-    // Calculate amounts: 1.5% + ₦100 merchant fee
+    // Get platform fee from settings (in basis points)
+    const platformFeeBps =
+      await this.settingsService.getCurrentPlatformFeeBps();
+
+    // Calculate amounts with platform fee and merchant fee
+    const platformFeeKobo = Math.floor(amountKobo * (platformFeeBps / 10000));
     const merchantFeeKobo = Math.floor(amountKobo * 0.015) + 100;
-    const practitionerShareKobo = amountKobo - merchantFeeKobo;
+    const practitionerShareKobo =
+      amountKobo - platformFeeKobo - merchantFeeKobo;
 
     // Create payment record in database first (pending status)
     const paymentRecord = await this.db.transaction(async (tx) => {
@@ -116,7 +139,8 @@ export class PaymentsService {
         paymentId: newPayment.id,
         bookingId,
         amountKobo,
-        commissionKobo: merchantFeeKobo,
+        platformFeeKobo,
+        merchantFeeKobo,
         practitionerShareKobo,
       });
 
@@ -230,6 +254,47 @@ export class PaymentsService {
             providerReference,
           } as Record<string, unknown>,
         });
+
+        // Get booking details for video room creation
+        const [bookingRecord] = await tx
+          .select()
+          .from(booking)
+          .where(eq(booking.id, allocation.bookingId))
+          .limit(1);
+
+        // Create video room for the session
+        if (bookingRecord) {
+          const [practitionerRecord] = await tx
+            .select()
+            .from(practitionerProfile)
+            .where(eq(practitionerProfile.id, bookingRecord.practitionerId))
+            .limit(1);
+
+          // Get service duration for room expiry calculation
+          const [practitionerSvcRecord] = await tx
+            .select()
+            .from(practitionerService)
+            .where(
+              eq(practitionerService.id, bookingRecord.practitionerServiceId),
+            )
+            .limit(1);
+
+          const durationMinutes = practitionerSvcRecord?.durationMinutes ?? 60;
+
+          if (practitionerRecord?.userId && bookingRecord.clientId) {
+            try {
+              await this.dailyService.createRoom({
+                bookingId: allocation.bookingId,
+                durationMinutes,
+                clientId: bookingRecord.clientId,
+                practitionerUserId: practitionerRecord.userId,
+              });
+            } catch (videoError) {
+              // Log error but don't fail the payment confirmation
+              console.error('Failed to create video room', videoError);
+            }
+          }
+        }
       }
 
       // Create payment event for confirmation
@@ -389,7 +454,9 @@ export class PaymentsService {
     });
   }
 
-  async getPaymentByBookingId(bookingId: string): Promise<(typeof payment.$inferSelect) | null> {
+  async getPaymentByBookingId(
+    bookingId: string,
+  ): Promise<typeof payment.$inferSelect | null> {
     const [allocation] = await this.db
       .select()
       .from(paymentAllocation)
@@ -417,16 +484,16 @@ export class PaymentsService {
     const [bookingRecord] = await this.db
       .select()
       .from(booking)
-      .where(
-        and(eq(booking.id, bookingId), eq(booking.clientId, clientId)),
-      )
+      .where(and(eq(booking.id, bookingId), eq(booking.clientId, clientId)))
       .limit(1);
 
     if (!bookingRecord) {
       throw new NotFoundException('Booking not found');
     }
 
-    if (!['held', 'awaiting_payment', 'cancelled'].includes(bookingRecord.status)) {
+    if (
+      !['held', 'awaiting_payment', 'cancelled'].includes(bookingRecord.status)
+    ) {
       throw new UnauthorizedException('Booking cannot be cancelled');
     }
 
@@ -450,7 +517,8 @@ export class PaymentsService {
     const calculation = this.calculateRefund(
       bookingRecord.startsAt,
       allocation.amountKobo,
-      allocation.commissionKobo,
+      allocation.platformFeeKobo ?? 0,
+      allocation.merchantFeeKobo ?? 0,
     );
 
     // Create refund request
@@ -484,10 +552,14 @@ export class PaymentsService {
   calculateRefund(
     sessionStart: Date,
     amountKobo: number,
+    platformFeeKobo: number,
     merchantFeeKobo: number,
   ): RefundCalculation {
     const now = new Date();
-    const sessionStartsInHours = Math.max(0, (sessionStart.getTime() - now.getTime()) / (1000 * 60 * 60));
+    const sessionStartsInHours = Math.max(
+      0,
+      (sessionStart.getTime() - now.getTime()) / (1000 * 60 * 60),
+    );
 
     // Refund policy:
     // - More than 24 hours before session: 100% refund
@@ -498,17 +570,27 @@ export class PaymentsService {
       refundablePercentage = 100;
     }
 
-    const refundAmountKobo = Math.floor((amountKobo * refundablePercentage) / 100);
-    const merchantFeeRefundedKobo = Math.floor((merchantFeeKobo * refundablePercentage) / 100);
+    const refundAmountKobo = Math.floor(
+      (amountKobo * refundablePercentage) / 100,
+    );
+    const platformFeeRefundedKobo = Math.floor(
+      (platformFeeKobo * refundablePercentage) / 100,
+    );
+    const merchantFeeRefundedKobo = Math.floor(
+      (merchantFeeKobo * refundablePercentage) / 100,
+    );
 
     return {
       amountKobo: refundAmountKobo,
       refundablePercentage,
+      platformFeeRefundedKobo,
       merchantFeeRefundedKobo,
     };
   }
 
-  async processRefund(refundRequestId: string): Promise<{ status: 'initiated' | 'processed' | 'failed' }> {
+  async processRefund(
+    refundRequestId: string,
+  ): Promise<{ status: 'initiated' | 'processed' | 'failed' }> {
     const [refundRequestRecord] = await this.db
       .select()
       .from(refundRequest)
@@ -524,7 +606,9 @@ export class PaymentsService {
     }
 
     // Get payment info
-    const paymentRecord = await this.getPaymentByBookingId(refundRequestRecord.bookingId!);
+    const paymentRecord = await this.getPaymentByBookingId(
+      refundRequestRecord.bookingId!,
+    );
     if (!paymentRecord || paymentRecord.status !== 'succeeded') {
       throw new NotFoundException('Payment not found');
     }
@@ -553,7 +637,8 @@ export class PaymentsService {
     const calculation = this.calculateRefund(
       bookingRecord.startsAt,
       allocation.amountKobo,
-      allocation.commissionKobo,
+      allocation.platformFeeKobo ?? 0,
+      allocation.merchantFeeKobo ?? 0,
     );
 
     if (calculation.amountKobo <= 0) {

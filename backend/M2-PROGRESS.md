@@ -43,7 +43,7 @@ This tracker separates backend implementation from frontend ownership and enviro
 - [x] Link specialty (POST `/practitioners/me/specialties`)
 - [x] Unlink specialty (DELETE `/practitioners/me/specialties/:specialtyId`)
 - [ ] Bio, photo, session languages fields (frontend-owned) - NOT STARTED
-- [ ] Services fee validation against admin fee range (frontend validation + backend check needed) - NOT STARTED (deferred to M2-T6.2)
+- [x] Services fee validation against admin fee range (M2-T6.2) - COMPLETE
 
 ## M2-T7: Availability (COMPLETE)
 
@@ -61,7 +61,8 @@ This tracker separates backend implementation from frontend ownership and enviro
 ## Verification
 
 - Backend build: ✅ Passes
-- Backend unit tests: ✅ 85 tests pass (16 new tests in availability-slot-calculator.service.spec.ts)
-- Database schema in sync: ✅ No new migrations needed
-- API endpoints: ✅ All endpoints implemented with proper RBAC
+- Backend unit tests: ✅ 95 tests pass (7 new tests in settings.service.spec.ts, 3 tests in payments.service.spec.ts)
+- Database schema migration: ✅ `backend/drizzle/0006_medical_absorbing_man.sql` includes settings tables
+- API endpoints: ✅ Settings endpoints implemented at GET/PATCH `/settings/platform-fee`
 - DTOs: ✅ All DTOs created with Zod schemas
+- Settings module: ✅ Global module with SettingsService injected into PaymentsModule

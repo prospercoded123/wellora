@@ -1,0 +1,189 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "platform_fee_setting": {
+      "name": "platform_fee_setting",
+      "schema": "public",
+      "columns": [
+        { "name": "id", "dataType": "uuid", "primaryKey": true, "notNull": true },
+        { "name": "effective_percentage", "dataType": "smallint", "notNull": true },
+        { "name": "status", "dataType": "text", "notNull": true, "default": "'active'" },
+        { "name": "effective_from", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "effective_until", "dataType": "timestamp(3)" },
+        { "name": "reason_code", "dataType": "text" },
+        { "name": "updated_by", "dataType": "uuid", "notNull": true },
+        { "name": "created_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "updated_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["updated_by"],
+          "references": { "table": "user", "schema": "public" },
+          "onDelete": "restrict"
+        }
+      ],
+      "indices": [
+        { "name": "platform_fee_setting_status_effective_idx", "columns": ["status", "effective_from"] }
+      ],
+      "checks": [
+        { "name": "platform_fee_status_check", "expression": "status IN ('active', 'deprecated')" },
+        { "name": "platform_fee_percentage_check", "expression": "effective_percentage BETWEEN 0 AND 10000" }
+      ]
+    },
+    "platform_fee_config": {
+      "name": "platform_fee_config",
+      "schema": "public",
+      "columns": [
+        { "name": "id", "dataType": "uuid", "primaryKey": true, "notNull": true },
+        { "name": "fee_percentage", "dataType": "smallint", "notNull": true },
+        { "name": "last_updated_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "last_updated_by", "dataType": "uuid", "notNull": true }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["last_updated_by"],
+          "references": { "table": "user", "schema": "public" },
+          "onDelete": "restrict"
+        }
+      ],
+      "checks": [
+        { "name": "platform_fee_config_percentage_check", "expression": "fee_percentage BETWEEN 0 AND 10000" }
+      ]
+    },
+    "payment_allocation": {
+      "name": "payment_allocation",
+      "schema": "public",
+      "columns": [
+        { "name": "id", "dataType": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        { "name": "payment_id", "dataType": "uuid", "notNull": true },
+        { "name": "booking_id", "dataType": "uuid", "notNull": true },
+        { "name": "amount_kobo", "dataType": "bigint", "notNull": true },
+        { "name": "platform_fee_kobo", "dataType": "bigint", "notNull": true },
+        { "name": "merchant_fee_kobo", "dataType": "bigint", "notNull": true },
+        { "name": "practitioner_share_kobo", "dataType": "bigint", "notNull": true },
+        { "name": "created_at", "dataType": "timestamp(3)", "notNull": true }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["payment_id"],
+          "references": { "table": "payment", "schema": "public" },
+          "onDelete": "restrict"
+        },
+        {
+          "columns": ["booking_id"],
+          "references": { "table": "booking", "schema": "public" },
+          "onDelete": "restrict"
+        }
+      ],
+      "indices": [
+        { "name": "payment_allocation_booking_unique", "columns": ["booking_id"], "unique": true },
+        { "name": "payment_allocation_payment_idx", "columns": ["payment_id"] }
+      ],
+      "checks": [
+        { "name": "payment_allocation_amount_check", "expression": "amount_kobo > 0" },
+        { "name": "payment_allocation_platform_fee_check", "expression": "platform_fee_kobo >= 0" },
+        { "name": "payment_allocation_merchant_fee_check", "expression": "merchant_fee_kobo >= 0" },
+        { "name": "payment_allocation_practitioner_share_check", "expression": "practitioner_share_kobo >= 0" },
+        { "name": "payment_allocation_reconcile_check", "expression": "amount_kobo = platform_fee_kobo + merchant_fee_kobo + practitioner_share_kobo" }
+      ]
+    },
+    "video_room": {
+      "name": "video_room",
+      "schema": "public",
+      "columns": [
+        { "name": "id", "dataType": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        { "name": "booking_id", "dataType": "uuid", "notNull": true },
+        { "name": "provider", "dataType": "text", "notNull": true, "default": "'daily'" },
+        { "name": "provider_room_name", "dataType": "text", "notNull": true },
+        { "name": "status", "dataType": "text", "notNull": true, "default": "'pending'" },
+        { "name": "expires_at", "dataType": "timestamp(3)" },
+        { "name": "failure_code", "dataType": "text" },
+        { "name": "created_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "updated_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["booking_id"],
+          "references": { "table": "booking", "schema": "public" },
+          "onDelete": "restrict"
+        }
+      ],
+      "indices": [
+        { "name": "video_room_booking_unique", "columns": ["booking_id"], "unique": true },
+        { "name": "video_room_provider_room_name_unique", "columns": ["provider_room_name"], "unique": true },
+        { "name": "video_room_status_created_idx", "columns": ["status", "created_at"] }
+      ],
+      "checks": [
+        { "name": "video_room_provider_check", "expression": "provider = 'daily'" },
+        { "name": "video_room_status_check", "expression": "status IN ('pending', 'ready', 'failed', 'expired')" }
+      ]
+    },
+    "attendance_event": {
+      "name": "attendance_event",
+      "schema": "public",
+      "columns": [
+        { "name": "id", "dataType": "uuid", "primaryKey": true, "notNull": true, "default": "gen_random_uuid()" },
+        { "name": "room_id", "dataType": "uuid", "notNull": true },
+        { "name": "provider_event_id", "dataType": "text", "notNull": true },
+        { "name": "participant_role", "dataType": "text", "notNull": true },
+        { "name": "event_type", "dataType": "text", "notNull": true },
+        { "name": "occurred_at", "dataType": "timestamp(3)", "notNull": true },
+        { "name": "created_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["room_id"],
+          "references": { "table": "video_room", "schema": "public" },
+          "onDelete": "restrict"
+        }
+      ],
+      "indices": [
+        { "name": "attendance_event_provider_event_id_unique", "columns": ["provider_event_id"], "unique": true },
+        { "name": "attendance_event_room_occurred_idx", "columns": ["room_id", "occurred_at"] }
+      ],
+      "checks": [
+        { "name": "attendance_event_role_check", "expression": "participant_role IN ('client', 'practitioner')" },
+        { "name": "attendance_event_type_check", "expression": "event_type IN ('joined', 'left')" }
+      ]
+    },
+    "session_outcome": {
+      "name": "session_outcome",
+      "schema": "public",
+      "columns": [
+        { "name": "booking_id", "dataType": "uuid", "primaryKey": true, "notNull": true },
+        { "name": "outcome", "dataType": "text", "notNull": true },
+        { "name": "decided_by", "dataType": "text", "notNull": true },
+        { "name": "reviewed_by", "dataType": "uuid" },
+        { "name": "reason_code", "dataType": "text" },
+        { "name": "practitioner_notes", "dataType": "text" },
+        { "name": "decided_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "resolved_at", "dataType": "timestamp(3)" },
+        { "name": "created_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" },
+        { "name": "updated_at", "dataType": "timestamp(3)", "notNull": true, "default": "now()" }
+      ],
+      "foreignKeys": [
+        {
+          "columns": ["booking_id"],
+          "references": { "table": "booking", "schema": "public" },
+          "onDelete": "restrict"
+        },
+        {
+          "columns": ["reviewed_by"],
+          "references": { "table": "user", "schema": "public" },
+          "onDelete": "set null"
+        }
+      ],
+      "indices": [
+        { "name": "session_outcome_booking_id_idx", "columns": ["booking_id"] }
+      ],
+      "checks": [
+        { "name": "session_outcome_value_check", "expression": "outcome IN ('completed', 'client_no_show', 'practitioner_no_show', 'technical_failure', 'needs_review')" },
+        { "name": "session_outcome_decider_check", "expression": "decided_by IN ('system', 'admin')" }
+      ]
+    }
+  },
+  "enums": {},
+  "views": {},
+  "indexes": {}
+}
