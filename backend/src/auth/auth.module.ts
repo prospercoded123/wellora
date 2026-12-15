@@ -23,6 +23,6 @@ import { RolesGuard } from './roles.guard';
     { provide: APP_GUARD, useClass: RateLimitGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
   ],
-  exports: [AuthService, OwnershipService, AccountDeletionService],
+  exports: [AuthService, OwnershipService, AccountDeletionService, FirebaseAdminService],
 })
 export class AuthModule {}

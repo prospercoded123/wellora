@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import {
   check,
   index,
+  integer,
   pgTable,
   primaryKey,
   text,
@@ -128,12 +129,71 @@ export const conversation = pgTable(
     practitionerId: uuid('practitioner_id')
       .notNull()
       .references(() => practitionerProfile.id, { onDelete: 'restrict' }),
-    ...withTimestamps(),
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    ...withCreatedAt(),
   },
   (table) => [
     uniqueIndex('conversation_participants_unique').on(
       table.clientId,
       table.practitionerId,
+    ),
+  ],
+);
+
+export const message = pgTable(
+  'message',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => conversation.id, { onDelete: 'cascade' }),
+    senderId: uuid('sender_id').references(() => user.id, {
+      onDelete: 'set null',
+    }),
+    clientMessageId: text('client_message_id').notNull(),
+    body: text('body'),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    ...withCreatedAt(),
+  },
+  (table) => [
+    uniqueIndex('message_sender_client_message_unique')
+      .on(table.senderId, table.clientMessageId)
+      .where(sql`${table.senderId} IS NOT NULL`),
+    index('message_conversation_created_idx').on(
+      table.conversationId,
+      table.createdAt.desc(),
+    ),
+    check(
+      'message_body_or_attachment_check',
+      sql`${table.body} IS NOT NULL OR EXISTS (
+        SELECT 1 FROM message_attachment WHERE message_id = ${table.id}
+      )`,
+    ),
+  ],
+);
+
+export const messageAttachment = pgTable(
+  'message_attachment',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    messageId: uuid('message_id')
+      .notNull()
+      .references(() => message.id, { onDelete: 'cascade' }),
+    objectKey: text('object_key').notNull(),
+    contentType: text('content_type').notNull(),
+    sizeBytes: integer('size_bytes').notNull(),
+    durationMs: integer('duration_ms'),
+    ...withCreatedAt(),
+  },
+  (table) => [
+    uniqueIndex('message_attachment_message_unique').on(table.messageId),
+    check(
+      'message_attachment_content_type_check',
+      sql`${table.contentType} IN ('image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'audio/ogg', 'audio/opus')`,
+    ),
+    check(
+      'message_attachment_size_check',
+      sql`${table.sizeBytes} BETWEEN 1 AND 10485760`, // 10 MB max
     ),
   ],
 );
@@ -154,32 +214,6 @@ export const conversationBooking = pgTable(
       columns: [table.conversationId, table.bookingId],
     }),
     index('conversation_booking_booking_idx').on(table.bookingId),
-  ],
-);
-
-export const message = pgTable(
-  'message',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    conversationId: uuid('conversation_id')
-      .notNull()
-      .references(() => conversation.id, { onDelete: 'cascade' }),
-    senderId: uuid('sender_id').references(() => user.id, {
-      onDelete: 'set null',
-    }),
-    clientMessageId: uuid('client_message_id').notNull(),
-    body: text('body').notNull(),
-    readAt: timestamp('read_at', { withTimezone: true }),
-    ...withCreatedAt(),
-  },
-  (table) => [
-    uniqueIndex('message_sender_client_message_unique')
-      .on(table.senderId, table.clientMessageId)
-      .where(sql`${table.senderId} IS NOT NULL`),
-    index('message_conversation_created_idx').on(
-      table.conversationId,
-      table.createdAt.desc(),
-    ),
   ],
 );
 
@@ -225,5 +259,6 @@ export const sessionSchema = {
   conversation,
   conversationBooking,
   message,
+  messageAttachment,
   messageReport,
 };
